@@ -909,7 +909,7 @@ function parseMagicPasteText(rawText) {
 }
 
 async function api(action, extra = {}, timeoutMs = null) {
-  const baseUrl = window.PRIORIDAD_CONFIG?.appsScriptUrl || "https://script.google.com/macros/s/AKfycby_mIt5VzEOZjKb6znpYXH_T0Q0jJfEqr5UB1Z8l0JpUiHfEC9CuRuK9z2s_Q3lNl6www/exec";
+  const baseUrl = window.PRIORIDAD_CONFIG?.appsScriptUrl || "https://creaciones-jj-api.creacionesjj10.workers.dev";
   const payload = { action, user: state.session?.name || "", userTipo: state.session?.tipo || "taller", token: state.session?.token || "", ...extra };
   
   // Timeout extendido para creación, fotos, actualización o eliminación (GAS + Drive suelen tardar 15-30s)
