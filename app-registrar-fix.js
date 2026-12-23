@@ -213,66 +213,32 @@ function applyTheme() {
   
   let cssRules = [];
   
-  // Aplicar tema VIP exclusivo si la sesión activa es de recepcionista
-  const isRecep = isReception();
-  const receptionTheme = store.get("pp_reception_theme", null);
-
-  if (isRecep && receptionTheme) {
-    if (receptionTheme.primary) {
-      cssRules.push(`--primary-color: ${receptionTheme.primary} !important;`);
-      cssRules.push(`--primary-hover: ${receptionTheme.primary} !important;`);
-    }
-    if (receptionTheme.bgMain) {
-      cssRules.push(`--bg-main: ${receptionTheme.bgMain} !important;`);
-    }
-    if (receptionTheme.bgCard) {
-      cssRules.push(`--bg-card: ${receptionTheme.bgCard} !important;`);
-      cssRules.push(`--card-bg: ${receptionTheme.bgCard} !important;`);
-    }
-    if (receptionTheme.textMain) {
-      cssRules.push(`--text-main: ${receptionTheme.textMain} !important;`);
-    }
-    if (receptionTheme.navBg) {
-      cssRules.push(`--nav-bg: ${receptionTheme.navBg} !important;`);
-    }
-    if (receptionTheme.decor) {
-      document.body.style.background = receptionTheme.decor;
-      document.body.style.backgroundAttachment = "fixed";
-    } else {
-      document.body.style.background = "";
-      document.body.style.backgroundAttachment = "";
-    }
+  // Aplicar colores personalizados si existen
+  if (customColors.primary) {
+    cssRules.push(`--primary-color: ${customColors.primary} !important;`);
+    cssRules.push(`--primary-hover: ${customColors.primary} !important;`);
   } else {
-    document.body.style.background = "";
-    document.body.style.backgroundAttachment = "";
-
-    // Aplicar colores personalizados estándar si existen
-    if (customColors.primary) {
-      cssRules.push(`--primary-color: ${customColors.primary} !important;`);
-      cssRules.push(`--primary-hover: ${customColors.primary} !important;`);
-    } else {
-      // Aplicar colores preestablecidos según el accent
-      const accentColors = {
-        blue: "#1e3a8a",
-        emerald: "#065f46", 
-        purple: "#581c87",
-        amber: "#78350f"
-      };
-      if (accentColors[currentAccent]) {
-        cssRules.push(`--primary-color: ${accentColors[currentAccent]} !important;`);
-        cssRules.push(`--primary-hover: ${accentColors[currentAccent]} !important;`);
-      }
+    // Aplicar colores preestablecidos según el accent
+    const accentColors = {
+      blue: "#1e3a8a",
+      emerald: "#065f46", 
+      purple: "#581c87",
+      amber: "#78350f"
+    };
+    if (accentColors[currentAccent]) {
+      cssRules.push(`--primary-color: ${accentColors[currentAccent]} !important;`);
+      cssRules.push(`--primary-hover: ${accentColors[currentAccent]} !important;`);
     }
-    
-    if (customColors.cardBg) {
-      cssRules.push(`--bg-card: ${customColors.cardBg} !important;`);
-    }
-    if (customColors.textMain) {
-      cssRules.push(`--text-main: ${customColors.textMain} !important;`);
-    }
-    if (customColors.mainBg) {
-      cssRules.push(`--bg-main: ${customColors.mainBg} !important;`);
-    }
+  }
+  
+  if (customColors.cardBg) {
+    cssRules.push(`--bg-card: ${customColors.cardBg} !important;`);
+  }
+  if (customColors.textMain) {
+    cssRules.push(`--text-main: ${customColors.textMain} !important;`);
+  }
+  if (customColors.mainBg) {
+    cssRules.push(`--bg-main: ${customColors.mainBg} !important;`);
   }
   
   if (cssRules.length > 0) {
@@ -337,50 +303,9 @@ window.resetDefaultTheme = resetDefaultTheme;
 window.setAccent = setAccent;
 window.resetCustomTheme = resetCustomTheme;
 window.saveCustomColor = saveCustomColor;
-
-// ==== TEMAS Y PERSONALIZACIÓN EXCLUSIVA PARA RECEPCIONISTAS ====
-const RECEPTION_PRESETS = {
-  rosegold: { name: "🌸 Rose Gold Boutique", primary: "#e11d48", bgMain: "#fff1f2", bgCard: "#ffffff", textMain: "#881337", navBg: "#ffe4e6", decor: "linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%)" },
-  lavender: { name: "💜 Lavanda Creativo", primary: "#7c3aed", bgMain: "#f5f3ff", bgCard: "#ffffff", textMain: "#4c1d95", navBg: "#ede9fe", decor: "linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%)" },
-  turquoise: { name: "🌊 Turquesa Caribe", primary: "#0891b2", bgMain: "#ecfeff", bgCard: "#ffffff", textMain: "#164e63", navBg: "#cffafe", decor: "linear-gradient(135deg, #ecfeff 0%, #cffafe 100%)" },
-  peach: { name: "🍑 Melocotón Pastel", primary: "#ea580c", bgMain: "#fff7ed", bgCard: "#ffffff", textMain: "#7c2d12", navBg: "#ffedd5", decor: "linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%)" },
-  mint: { name: "🍃 Menta & Salvia", primary: "#059669", bgMain: "#f0fdf4", bgCard: "#ffffff", textMain: "#064e3b", navBg: "#dcfce7", decor: "linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%)" },
-  darkluxury: { name: "🌙 Dark Velvet VIP", primary: "#ec4899", bgMain: "#09090b", bgCard: "#18181b", textMain: "#fafafa", navBg: "#18181b", decor: "linear-gradient(135deg, #09090b 0%, #18181b 100%)" },
-  stitch: { name: "✨ Stitch & Angel", primary: "#2563eb", bgMain: "#eff6ff", bgCard: "#ffffff", textMain: "#1e3a8a", navBg: "#dbeafe", decor: "linear-gradient(135deg, #eff6ff 0%, #fce7f3 100%)" }
-};
-window.RECEPTION_PRESETS = RECEPTION_PRESETS;
-
-window.setReceptionPresetTheme = function(themeId) {
-  if (!isReception()) {
-    showToast("⚠️ La personalización VIP está activa solo para el perfil de Recepcionista.");
-    return;
-  }
-  const theme = RECEPTION_PRESETS[themeId];
-  if (!theme) return;
-  store.set("pp_reception_theme", theme);
-  applyTheme();
-  showToast(`🎨 Tema de Recepción aplicado: ${theme.name}`);
-  if (typeof render === "function") render();
-};
-
-window.saveReceptionCustomTheme = function(customObj) {
-  if (!isReception()) return;
-  const current = store.get("pp_reception_theme", {}) || {};
-  const merged = Object.assign({}, current, customObj);
-  store.set("pp_reception_theme", merged);
-  applyTheme();
-  showToast("💾 Personalización de Recepción guardada.");
-  if (typeof render === "function") render();
-};
-
-window.resetReceptionTheme = function() {
-  store.remove("pp_reception_theme");
-  document.body.style.background = "";
-  applyTheme();
-  showToast("Tema de Recepción restablecido por defecto.");
-  if (typeof render === "function") render();
-};
-
+window.setAccent = setAccent;
+window.saveCustomColor = saveCustomColor;
+window.resetCustomTheme = resetCustomTheme;
 
 function cleanPhoneNumber(phone = "") {
   let num = String(phone || "").replace(/\D/g, "");
@@ -517,11 +442,11 @@ const normalizeOrder = (o) => {
     cliente: String(o.cliente || o.Cliente || "Sin cliente").trim(),
     tipo: String(o.tipo || o['Tipo de trabajo'] || o.Tipo || o.trabajo || "Sin tipo").trim(),
     motivo: String(o.motivo || o.Motivo || o['Temática'] || o.tematica || "").trim(),
-    descripcion: String(o.descripcion || o['Descripción'] || o['Descripcion'] || "").trim(),
+    descripcion: String(o.descripcion || o.Descripción || "").trim(),
     entrega: String(o.entrega || o['Fecha entrega'] || o.Entrega || "").trim(),
     responsable: resp,
     estado: String(o.estado || o.Estado || "Pendiente").trim(),
-    diseno: String(o.diseno || o['diseño'] || o['diseno'] || "No").trim(),
+    diseno: String(o.diseno || o.diseño || "No").trim(),
     material: String(o.material || o.Material || "No").trim(),
     notas: String(o.notas || o.Notas || o.observaciones || o.Observaciones || "").trim(),
     telefono: phone,
@@ -633,12 +558,6 @@ const isLead = () => {
   const r = String(state.session?.role || "").toLowerCase().trim();
   return ["manager", "jefe", "jefa"].includes(r);
 };
-const isManagerOnly = () => {
-  const r = String(state.session?.role || "").toLowerCase().trim();
-  const n = String(state.session?.name || state.session?.nombre || "").toLowerCase().trim();
-  return r === "manager" || n.includes("moises") || n.includes("moisés");
-};
-window.isManagerOnly = isManagerOnly;
 const isReception = () => {
   const r = String(state.session?.role || "").toLowerCase().trim();
   return r === "recepcionista" || r === "mostrador";
@@ -716,7 +635,7 @@ function formatRoleLabel(roleStr) {
 }
 
 function getLocalDateStr(d = new Date()) {
-  const dateObj = (typeof d === "string" || typeof d === "number") ? (safeParseDate(d) || new Date(d)) : d;
+  const dateObj = (typeof d === "string" || typeof d === "number") ? new Date(d) : d;
   if (!dateObj || isNaN(dateObj.getTime())) return "";
   const year = dateObj.getFullYear();
   const month = (dateObj.getMonth() + 1).toString().padStart(2, "0");
@@ -1044,9 +963,7 @@ async function refresh(showMessage = true) {
     const rawClients = rawData.frequentClients || rawData.clients || rawData.clientes || rawData.telefonos || [];
     const rawTypes = rawData.frequentTypes || rawData.types || rawData.tipos || rawData.tiposTrabajo || [];
     
-    state.frequentClients = rawClients.map(normalizeClient)
-      .filter(c => c.name && c.name.toLowerCase() !== "nombre")
-      .sort((a, b) => (a.name || "").localeCompare(b.name || "", 'es', { sensitivity: 'base' }));
+    state.frequentClients = rawClients.map(normalizeClient).filter(c => c.name && c.name.toLowerCase() !== "nombre");
     state.frequentTypes = rawTypes.map(normalizeType).filter(t => t && t.toLowerCase() !== "tipo");
     
     const rawMotivos = rawData.motivos || rawData.frequentMotivos || [];
@@ -1353,11 +1270,6 @@ function orderCard(order, position) {
       <span>${escapeHtml(order.responsable)}</span>
       ${order.telefono ? `<span>·</span><span>📞 ${escapeHtml(order.telefono)}</span>` : ''}
     </div>
-    ${order.descripcion ? `
-      <div class="cc-desc-snippet" style="font-size:11.5px; color:var(--text-muted); background:rgba(0,0,0,0.03); border-left:3px solid var(--primary-color); padding:4px 8px; margin-top:4px; border-radius:4px; max-height:55px; overflow:hidden; text-overflow:ellipsis;">
-        ${escapeHtml(order.descripcion).replace(/\n/g, '<br/>')}
-      </div>
-    ` : ''}
     ${deadlineInterno ? `<div class="cc-delivery-warning">${deadlineInterno}</div>` : ''}
     ${order.notas ? `
       <div style="font-size:11px; color:#d97706; background:rgba(217,119,6,.1); border:1px solid rgba(217,119,6,.3); border-radius:6px; padding:4px 8px; margin-top:4px; font-weight:600; line-height:1.4; overflow-wrap:anywhere; word-break:break-word; width:100%; box-sizing:border-box;">
@@ -1621,15 +1533,8 @@ function historyView() {
 
               ${refLinks.length ? `
                 <div style="margin-top:6px;">
-                  <strong style="font-size:12px;">🖼️ / 🎥 Referencias del Cliente:</strong><br/>
-                  ${refLinks.map((link, idx) => {
-                    const lLower = link.toLowerCase();
-                    const isVid = lLower.includes('.mp4') || lLower.includes('.webm') || lLower.includes('.mov') || lLower.includes('tiktok.com') || lLower.includes('instagram.com') || lLower.includes('youtube.com');
-                    if (isVid) {
-                      return `<button type="button" class="ref-video-badge" onclick="event.stopPropagation(); window.openVideoRefModal('${escapeHtml(link)}')" style="cursor:pointer; display:inline-flex; align-items:center; gap:4px; font-size:11px; padding:2px 8px; border-radius:12px; background:#111827; color:#38bdf8; border:1px solid #38bdf8; font-weight:bold;">🎥 Video Ref ${idx + 1} ▶</button>`;
-                    }
-                    return `<a href="${escapeHtml(link)}" target="_blank" rel="noopener" class="ref-photo-badge" onclick="event.stopPropagation();">🖼️ Ref ${idx + 1}</a>`;
-                  }).join("")}
+                  <strong style="font-size:12px;">🖼️ Fotos de Referencia del Cliente:</strong><br/>
+                  ${refLinks.map((link, idx) => `<a href="${escapeHtml(link)}" target="_blank" rel="noopener" class="ref-photo-badge">🖼️ Ref ${idx + 1}</a>`).join("")}
                 </div>
               ` : ''}
               
@@ -1669,13 +1574,62 @@ function teamView() {
       return (ov.length > 0 || urg.length > 0) ? `
         <div class="critical-banner" style="margin-bottom:12px;">
           <div class="critical-banner-inner">
-            ${ov.length > 0 ? `<span class="banner-overdue">🚨 ${ov.length} RETRASADO${ov.length>1?'S':''}</span>` : ''}
-            ${urg.length > 0 ? `<span class="banner-urgent">⚡ ${urg.length} URGENTE${urg.length>1?'S':''}</span>` : ''}
+            ${ov.length > 0 ? `<span class="banner-overdue">\ud83d\udea8 ${ov.length} RETRASADO${ov.length>1?'S':''}</span>` : ''}
+            ${urg.length > 0 ? `<span class="banner-urgent">\u26a1 ${urg.length} URGENTE${urg.length>1?'S':''}</span>` : ''}
           </div>
         </div>` : '';
     })()}
     <div style="display:flex; justify-content:space-between; gap:12px; margin-bottom:16px; flex-wrap:wrap;">
       <button class="primary-button" data-action="new-order">＋ Registrar pedido</button>
+    </div>
+    
+    <!-- PANEL DE CORTES GERENCIALES (JEFES CREACIONES JJ) -->
+    <div style="background:var(--bg-card, #ffffff); border:1.5px solid var(--border-color, #e5e7eb); border-radius:14px; padding:14px 16px; margin-bottom:16px; box-shadow:0 4px 12px rgba(0,0,0,0.04);">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+        <div>
+          <strong style="color:var(--text-main); font-size:14px; display:flex; align-items:center; gap:6px;">
+            <i class="fas fa-chart-pie" style="color:#0ea5e9;"></i> CORTE DE PEDIDOS &amp; RENDIMIENTO:
+          </strong>
+          <span style="font-size:12px; color:var(--text-muted);">Visualiza trabajos completados según el rango seleccionado.</span>
+        </div>
+        
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="secondary-button" style="padding:4px 10px; font-size:11.5px; border-radius:8px; font-weight:700; ${window._jjHistoryCut === 'hoy' ? 'background:#0ea5e9; color:white; border:none;' : ''}" onclick="window.setHistoryCut('hoy')">📅 Hoy</button>
+          <button type="button" class="secondary-button" style="padding:4px 10px; font-size:11.5px; border-radius:8px; font-weight:700; ${window._jjHistoryCut === 'semana' ? 'background:#0ea5e9; color:white; border:none;' : ''}" onclick="window.setHistoryCut('semana')">⚡ Esta Semana</button>
+          <button type="button" class="secondary-button" style="padding:4px 10px; font-size:11.5px; border-radius:8px; font-weight:700; ${window._jjHistoryCut === 'mes' ? 'background:#0ea5e9; color:white; border:none;' : ''}" onclick="window.setHistoryCut('mes')">📆 Este Mes</button>
+          <button type="button" class="secondary-button" style="padding:4px 10px; font-size:11.5px; border-radius:8px; font-weight:700; ${window._jjHistoryCut === 'todos' ? 'background:#0ea5e9; color:white; border:none;' : ''}" onclick="window.setHistoryCut('todos')">🌐 Todos</button>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:10px;">
+        <div style="background:rgba(14,165,233,0.08); border-left:3.5px solid #0ea5e9; padding:8px 12px; border-radius:8px;">
+          <span style="font-size:11px; font-weight:800; color:#0284c7;">TOTAL CORTE</span>
+          <div style="font-size:17px; font-weight:900; color:var(--text-main); margin-top:2px;">${orders.length} pedidos</div>
+        </div>
+        <div style="background:rgba(16,185,129,0.08); border-left:3.5px solid #10b981; padding:8px 12px; border-radius:8px;">
+          <span style="font-size:11px; font-weight:800; color:#059669;">TOPPERS 3D</span>
+          <div style="font-size:17px; font-weight:900; color:var(--text-main); margin-top:2px;">${orders.filter(o => String(o.tipo).toLowerCase().includes('topper')).length}</div>
+        </div>
+        <div style="background:rgba(168,85,247,0.08); border-left:3.5px solid #a855f7; padding:8px 12px; border-radius:8px;">
+          <span style="font-size:11px; font-weight:800; color:#7e22ce;">DTF &amp; SUBLIMACIÓN</span>
+          <div style="font-size:17px; font-weight:900; color:var(--text-main); margin-top:2px;">${orders.filter(o => String(o.tipo).toLowerCase().includes('dtf') || String(o.tipo).toLowerCase().includes('sublim')).length}</div>
+        </div>
+        <div style="background:rgba(245,158,11,0.08); border-left:3.5px solid #f59e0b; padding:8px 12px; border-radius:8px;">
+          <span style="font-size:11px; font-weight:800; color:#d97706;">CAJAS &amp; PAPELERÍA</span>
+          <div style="font-size:17px; font-weight:900; color:var(--text-main); margin-top:2px;">${orders.filter(o => !String(o.tipo).toLowerCase().includes('topper') && !String(o.tipo).toLowerCase().includes('dtf')).length}</div>
+        </div>
+      </div>
+
+      <div style="margin-top:10px; display:flex; gap:6px; align-items:center; flex-wrap:wrap; font-size:12px;">
+        <span style="color:var(--text-muted); font-weight:bold;">Filtrar tipo:</span>
+        <select onchange="window.setHistoryType(this.value)" style="padding:4px 8px; border-radius:6px; border:1px solid var(--border-color); background:var(--bg-main); color:var(--text-main); font-size:12px;">
+          <option value="todos" ${window._jjHistoryType === 'todos' ? 'selected' : ''}>Todos los tipos</option>
+          <option value="topper" ${window._jjHistoryType === 'topper' ? 'selected' : ''}>Toppers 3D &amp; Pastelería</option>
+          <option value="dtf" ${window._jjHistoryType === 'dtf' ? 'selected' : ''}>DTF Textil &amp; Sublimación</option>
+          <option value="caja" ${window._jjHistoryType === 'caja' ? 'selected' : ''}>Cajas Sorpresa &amp; Regalos</option>
+          <option value="birrete" ${window._jjHistoryType === 'birrete' ? 'selected' : ''}>Birretes &amp; Académico</option>
+        </select>
+      </div>
     </div>
 
     <div class="search-bar-container" style="margin-bottom:16px;">
@@ -2189,27 +2143,16 @@ function modulesView() {
   const userName = state.session?.nombre || state.session?.name || state.session?.username || 'Colaborador';
   const leadUser = isLead();
 
-  // Alerta de deudas vencidas para gerencia (SOLO deudas reales con saldo pendiente)
+  // Alerta de deudas vencidas para gerencia
   let debtAlert = '';
   if (leadUser) {
     const invoices = getStoredProvidersData();
     const hoy = new Date();
-    hoy.setHours(0, 0, 0, 0);
     const overdueDebts = invoices.filter(inv => {
-      const saldo = parseFloat(inv.saldoPendiente !== undefined ? inv.saldoPendiente : (Number(inv.montoTotal || 0) - Number(inv.abonado || 0)));
-      const estado = String(inv.estado || "").toLowerCase().trim();
-      // Si el saldo pendiente es 0 o está pagada/archivada, NUNCA es deuda vencida
-      if (saldo <= 0.01 || estado === "pagada" || estado === "archivada") {
-        return false;
-      }
-      const rawDate = inv.fechaVencimiento || inv.fechaEntrega;
-      if (!rawDate) return false;
-      const vence = new Date(rawDate);
-      if (isNaN(vence.getTime())) return false;
-      vence.setHours(0, 0, 0, 0);
+      const vence = new Date(inv.fechaVencimiento);
       const diasParaVencer = Math.ceil((vence - hoy) / (1000 * 60 * 60 * 24));
-      // Alertar SOLO si tiene saldo pendiente real > 0 Y vence en 5 días o menos (o ya venció)
-      return diasParaVencer <= 5;
+      // Alertar si: vencida, o vence en 5 días o menos, o tiene abono parcial y vence pronto
+      return (diasParaVencer <= 5 && inv.saldoPendiente > 0) || (inv.abonado > 0 && diasParaVencer <= 2);
     });
     
     if (overdueDebts.length > 0) {
@@ -2219,7 +2162,7 @@ function modulesView() {
             <div style="font-size:24px;">🚨</div>
             <div style="flex:1;">
               <div style="font-weight:bold; font-size:14px;">¡ALERTA DE DEUDAS VENCIDAS!</div>
-              <div style="font-size:12px; opacity:0.9;">Tienes ${overdueDebts.length} cuenta(s) por pagar con saldo pendiente próximas a vencer o vencidas.</div>
+              <div style="font-size:12px; opacity:0.9;">Tienes ${overdueDebts.length} cuenta(s) por pagar vencida(s), próximas a vencer o con abonos parciales pendientes.</div>
             </div>
             <button type="button" onclick="navigate('providers')" style="background:white; color:#ef4444; border:none; padding:6px 12px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:12px;">Ver Deudas</button>
           </div>
@@ -2498,18 +2441,13 @@ function reportsView() {
     });
   };
 
-  const isCancelled = (o) => String(o.estado || "").toLowerCase().trim() === "cancelado";
-  const realFinishedOrders = finishedOrders.filter(o => !isCancelled(o));
-  const cancelledOrders = finishedOrders.filter(isCancelled);
+  const periodFinishedOrders = filterByPeriod(finishedOrders);
 
-  const periodFinishedOrders = filterByPeriod(realFinishedOrders);
-  const periodCancelledOrders = filterByPeriod(cancelledOrders);
-
-  // Casos del período seleccionado (activos + completados reales + cancelados del filtro vigente)
+  // Casos del período seleccionado (activos + completados del filtro vigente)
   const periodActiveOrders = filterByPeriod(activeOrders);
-  const casesThisPeriod = periodActiveOrders.length + periodFinishedOrders.length + periodCancelledOrders.length;
+  const casesThisPeriod = periodActiveOrders.length + periodFinishedOrders.length;
 
-  // Cumplimiento a tiempo - Solo sobre pedidos finalizados con éxito
+  // Cumplimiento a tiempo - Mejorado para usar finProduccion cuando fechaCierre no está disponible
   const onTimeFinished = periodFinishedOrders.filter(o => {
     const ent = safeParseDate(o.entrega);
     // Usar fechaCierre si está disponible, sino usar finProduccion
@@ -2526,7 +2464,7 @@ function reportsView() {
   });
   const complianceRate = periodFinishedOrders.length ? Math.round((onTimeFinished.length / periodFinishedOrders.length) * 100) : 100;
 
-  // Promedio en mesa - Solo sobre pedidos completados reales
+  // Promedio en mesa
   const durations = periodFinishedOrders.map(o => Number(o.duracionRealMin || 0)).filter(d => d > 0);
   const avgMins = durations.length ? Math.round(durations.reduce((a,b)=>a+b, 0) / durations.length) : 0;
 
@@ -2561,48 +2499,6 @@ function reportsView() {
     }
   });
 
-  // Resumen Financiero Ejecutivo del Período
-  const allPeriodCases = [...periodActiveOrders, ...periodFinishedOrders];
-  let periodTotalBilled = 0;
-  let periodTotalCollected = 0;
-  let periodTotalReceivable = 0;
-  let periodQuotedCount = 0;
-
-  allPeriodCases.forEach(o => {
-    const f = getOrderFinances(o);
-    if (f.total > 0) {
-      periodTotalBilled += f.total;
-      periodTotalCollected += f.abono;
-      periodTotalReceivable += f.saldo;
-      periodQuotedCount++;
-    }
-  });
-  const periodAvgTicket = periodQuotedCount > 0 ? (periodTotalBilled / periodQuotedCount) : 0;
-  const periodCollectionRate = periodTotalBilled > 0 ? Math.round((periodTotalCollected / periodTotalBilled) * 100) : 100;
-
-  // Desglose de Producción por Categoría
-  const categoryStats = {
-    "Toppers 3D": 0,
-    "Papelería & Cajas": 0,
-    "DTF & Sublimación": 0,
-    "Diseño & Varios": 0
-  };
-  allPeriodCases.forEach(o => {
-    const t = String(o.tipo || "").toLowerCase();
-    const m = String(o.motivo || "").toLowerCase();
-    const str = `${t} ${m}`;
-    if (str.includes("topper")) {
-      categoryStats["Toppers 3D"]++;
-    } else if (str.includes("caja") || str.includes("papel") || str.includes("invitaci") || str.includes("bander") || str.includes("letra") || str.includes("cotill")) {
-      categoryStats["Papelería & Cajas"]++;
-    } else if (str.includes("dtf") || str.includes("sublim") || str.includes("taza") || str.includes("franela") || str.includes("estamp")) {
-      categoryStats["DTF & Sublimación"]++;
-    } else {
-      categoryStats["Diseño & Varios"]++;
-    }
-  });
-  const totalCatSum = allPeriodCases.length || 1;
-
   return `
     <div style="max-width:1100px; margin:0 auto; padding-bottom:30px;">
       <!-- Filtros de Tipo de Vista y Fecha -->
@@ -2615,9 +2511,6 @@ function reportsView() {
         </button>
         <button type="button" class="secondary-button" onclick="window.setReportsViewType('overdue')" style="background:${viewType === 'overdue' ? '#ef4444; color:white;' : 'var(--bg-card)'}; font-weight:bold; font-size:12px; padding:6px 12px;">
           <i class="fas fa-exclamation-circle"></i> Rezagados (${overdueOrders.length})
-        </button>
-        <button type="button" class="secondary-button" onclick="window.setReportsViewType('cancelled')" style="background:${viewType === 'cancelled' ? '#ef4444; color:white;' : 'var(--bg-card)'}; font-weight:bold; font-size:12px; padding:6px 12px;">
-          <i class="fas fa-ban"></i> Cancelados (${periodCancelledOrders.length})
         </button>
         <button type="button" class="secondary-button" onclick="window.setReportsViewType('all')" style="background:${viewType === 'all' ? '#8b5cf6; color:white;' : 'var(--bg-card)'}; font-weight:bold; font-size:12px; padding:6px 12px;">
           <i class="fas fa-layer-group"></i> Todos (${casesThisPeriod})
@@ -2664,7 +2557,7 @@ function reportsView() {
             <i class="fas fa-calendar-check"></i> CASOS DEL PERÍODO
           </div>
           <div style="font-size:28px; font-weight:900; color:var(--text-main);">${casesThisPeriod}</div>
-          <div style="font-size:11px; color:var(--text-muted);">${activeOrders.length} activos · ${periodFinishedOrders.length} completados${periodCancelledOrders.length ? ` · <span style="color:#ef4444; font-weight:bold;">${periodCancelledOrders.length} cancelados</span>` : ''}</div>
+          <div style="font-size:11px; color:var(--text-muted);">${activeOrders.length} activos + ${periodFinishedOrders.length} completados</div>
         </div>
 
         <div class="sics-metric-card">
@@ -2696,65 +2589,6 @@ function reportsView() {
         </div>
       </div>
 
-      <!-- Balance Económico y Distribución por Categoría del Período -->
-      <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:12px; padding:16px; margin-bottom:20px; box-shadow:var(--shadow-sm);">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
-          <h3 style="margin:0; font-size:15px; color:#059669; display:flex; align-items:center; gap:8px;">
-            <i class="fas fa-coins"></i> Balance Económico y Rendimiento Financiero del Período
-          </h3>
-          <span style="font-size:11.5px; font-weight:700; color:var(--text-muted);">
-            ${periodQuotedCount} cotizados de ${allPeriodCases.length} pedidos
-          </span>
-        </div>
-
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:12px; margin-bottom:16px;">
-          <div style="background:rgba(2,132,199,0.06); border:1px solid #0284c7; padding:12px; border-radius:8px; text-align:center;">
-            <span style="font-size:10.5px; font-weight:700; color:#0284c7; text-transform:uppercase;">Facturación Período</span>
-            <div style="font-size:22px; font-weight:900; color:#0284c7; margin-top:2px;">$${periodTotalBilled.toFixed(2)}</div>
-            <small style="font-size:10.5px; color:var(--text-muted);">${periodQuotedCount} órdenes con precio</small>
-          </div>
-          <div style="background:rgba(16,185,129,0.06); border:1px solid #059669; padding:12px; border-radius:8px; text-align:center;">
-            <span style="font-size:10.5px; font-weight:700; color:#059669; text-transform:uppercase;">Cobranza Efectiva</span>
-            <div style="font-size:22px; font-weight:900; color:#059669; margin-top:2px;">$${periodTotalCollected.toFixed(2)}</div>
-            <small style="font-size:10.5px; color:#059669; font-weight:bold;">${periodCollectionRate}% recaudado</small>
-          </div>
-          <div style="background:rgba(239,68,68,0.06); border:1px solid #ef4444; padding:12px; border-radius:8px; text-align:center;">
-            <span style="font-size:10.5px; font-weight:700; color:#ef4444; text-transform:uppercase;">Saldo por Cobrar</span>
-            <div style="font-size:22px; font-weight:900; color:#ef4444; margin-top:2px;">$${periodTotalReceivable.toFixed(2)}</div>
-            <small style="font-size:10.5px; color:#ef4444; font-weight:bold;">Pendiente de liquidación</small>
-          </div>
-          <div style="background:rgba(147,51,234,0.06); border:1px solid #9333ea; padding:12px; border-radius:8px; text-align:center;">
-            <span style="font-size:10.5px; font-weight:700; color:#9333ea; text-transform:uppercase;">Ticket Promedio</span>
-            <div style="font-size:22px; font-weight:900; color:#9333ea; margin-top:2px;">$${periodAvgTicket.toFixed(2)}</div>
-            <small style="font-size:10.5px; color:var(--text-muted);">Por trabajo cotizado</small>
-          </div>
-        </div>
-
-        <!-- Desglose de Producción por Categoría -->
-        <div style="border-top:1px dashed var(--border-color); padding-top:12px;">
-          <div style="font-size:12px; font-weight:800; color:var(--text-muted); margin-bottom:10px; display:flex; align-items:center; gap:6px;">
-            <i class="fas fa-chart-pie"></i> DISTRIBUCIÓN DE PRODUCCIÓN POR LÍNEA DE PRODUCTO (${allPeriodCases.length} PEDIDOS)
-          </div>
-          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:10px;">
-            ${Object.entries(categoryStats).map(([catName, count]) => {
-              const pct = Math.round((count / totalCatSum) * 100);
-              const barColor = catName === 'Toppers 3D' ? '#0ea5e9' : catName === 'Papelería & Cajas' ? '#8b5cf6' : catName === 'DTF & Sublimación' ? '#f59e0b' : '#10b981';
-              return `
-                <div style="background:var(--bg-main); padding:8px 12px; border-radius:8px; border:1px solid var(--border-color);">
-                  <div style="display:flex; justify-content:space-between; font-size:11.5px; font-weight:700; margin-bottom:4px;">
-                    <span>${catName}</span>
-                    <span style="color:${barColor}; font-weight:900;">${count} (${pct}%)</span>
-                  </div>
-                  <div style="background:rgba(255,255,255,0.1); height:6px; border-radius:10px; overflow:hidden;">
-                    <div style="background:${barColor}; width:${pct}%; height:100%; border-radius:10px;"></div>
-                  </div>
-                </div>
-              `;
-            }).join('')}
-          </div>
-        </div>
-      </div>
-
       <!-- Detalles de Pedidos según Filtro -->
       <div class="sics-table-card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
@@ -2762,14 +2596,12 @@ function reportsView() {
             <h3 style="margin:0; font-size:16px; color:var(--text-main);">
               ${viewType === 'completed' ? '✅ Pedidos Completados' : 
                 viewType === 'active' ? '⚡ Pedidos Activos' : 
-                viewType === 'overdue' ? '🚨 Pedidos Rezagados' : 
-                viewType === 'cancelled' ? '🚫 Pedidos Cancelados' : '📋 Todos los Pedidos'}
+                viewType === 'overdue' ? '🚨 Pedidos Rezagados' : '📋 Todos los Pedidos'}
             </h3>
             <div style="font-size:11.5px; color:var(--text-muted);">
-              ${viewType === 'completed' ? `Órdenes finalizadas exitosamente en el período seleccionado (${periodFinishedOrders.length})` :
+              ${viewType === 'completed' ? `Órdenes finalizadas en el período seleccionado (${periodFinishedOrders.length})` :
                 viewType === 'active' ? `Órdenes actualmente en producción (${periodActiveOrders.length})` :
                 viewType === 'overdue' ? `Órdenes con entrega vencida (${overdueOrders.length})` :
-                viewType === 'cancelled' ? `Órdenes anuladas o canceladas en el período (${periodCancelledOrders.length})` :
                 `Todos los casos del período (${casesThisPeriod})`}
             </div>
           </div>
@@ -2795,8 +2627,7 @@ function reportsView() {
               ${(viewType === 'completed' ? periodFinishedOrders : 
                  viewType === 'active' ? periodActiveOrders : 
                  viewType === 'overdue' ? overdueOrders : 
-                 viewType === 'cancelled' ? periodCancelledOrders : 
-                 [...periodActiveOrders, ...periodFinishedOrders, ...periodCancelledOrders]).map(o => `
+                 [...periodActiveOrders, ...periodFinishedOrders]).map(o => `
                 <tr onclick="navigate('team'); setTimeout(() => document.querySelector('[data-id="${escapeHtml(o.id)}"]')?.click(), 100);" style="cursor:pointer;">
                   <td style="font-family:monospace; font-weight:bold;">${escapeHtml(o.id)}</td>
                   <td style="font-weight:bold;">${escapeHtml(o.cliente)}</td>
@@ -2804,7 +2635,7 @@ function reportsView() {
                   <td>${escapeHtml(o.responsable)}</td>
                   <td>${escapeHtml(formatDate(o.entrega))}</td>
                   <td>
-                    <span style="padding:2px 8px; border-radius:10px; font-size:10.5px; font-weight:bold; background:${String(o.estado || '').toLowerCase().includes('cancel') ? 'rgba(239,68,68,0.2); color:#ef4444;' : o.estado === 'Terminado' || o.estado === 'Entregado' ? 'rgba(16,185,129,0.2); color:#10b981;' : o.estado === 'En proceso' ? 'rgba(59,130,246,0.2); color:#3b82f6;' : 'rgba(245,158,11,0.2); color:#f59e0b;'}">
+                    <span style="padding:2px 8px; border-radius:10px; font-size:10.5px; font-weight:bold; background:${o.estado === 'Terminado' || o.estado === 'Entregado' ? 'rgba(16,185,129,0.2); color:#10b981;' : o.estado === 'En proceso' ? 'rgba(59,130,246,0.2); color:#3b82f6;' : 'rgba(245,158,11,0.2); color:#f59e0b;'}">
                       ${escapeHtml(o.estado)}
                     </span>
                   </td>
@@ -3048,7 +2879,7 @@ function schedulesView() {
           <button type="button" class="secondary-button" onclick="navigate('modules')" style="padding:5px 12px; font-size:12px; margin-bottom:8px; border-radius:20px;">
             <i class="fas fa-arrow-left"></i> Volver a Módulos
           </button>
-          <h2 style="margin:0; font-size:22px;">📅 Horarios y Guardias del Equipo</h2>
+          <h2 style="margin:0; font-size:22px;">📅 Horarios y Guardias del Equipo (SICS)</h2>
           <p style="font-size:13px; color:var(--text-muted); margin-top:4px;">
             Turnos rotativos semanales filtrados por cargo y asignación personal.
           </p>
@@ -3137,726 +2968,17 @@ function schedulesView() {
     </div>
   `;
 }
-// =========================================================================
-// MÓDULO FINANCIERO EJECUTIVO & P&L DE DIRECCIÓN (EXCLUSIVO MANAGER)
-// =========================================================================
-window.setManagerFinSubtab = function(tab) {
-  state.managerFinSubtab = tab;
-  if (typeof render === "function") render();
-};
-
-window.setQuotesFilter = function(f) {
-  state.quotesFilter = f;
-  if (typeof render === "function") render();
-};
-
-function renderManagerFinancesExecutiveSuite() {
-  const currentTf = state.financesTimeframe || 'month';
-  const subtab = state.managerFinSubtab || 'pl';
-  const now = new Date();
-  const currentTasa = parseFloat(store.get("pp_tasa_bcv", 798.33));
-
-  // 1. Consolidar todas las órdenes activas y terminadas no canceladas
-  const allOrders = state.data?.allOrders || [];
-  const finishedOrders = state.data?.finishedOrders || [];
-  const isNotCancelled = (o) => String(o.estado || "").toLowerCase().trim() !== "cancelado";
-  
-  const orderMap = new Map();
-  [...finishedOrders.filter(isNotCancelled), ...allOrders.filter(o => active(o) && isNotCancelled(o))].forEach(o => {
-    if (o && o.id) orderMap.set(String(o.id).trim(), o);
-  });
-  const consolidated = Array.from(orderMap.values());
-
-  // 2. Filtro temporal
-  const parseFinDate = (o) => safeParseDate(o.finProduccion || o.fechaCierre || o.entrega || o.creado);
-  const day = now.getDay();
-  const diffToMon = (day === 0 ? -6 : 1 - day);
-  const monday = new Date(now);
-  monday.setDate(now.getDate() + diffToMon);
-  monday.setHours(0,0,0,0);
-  const sunday = new Date(monday);
-  sunday.setDate(monday.getDate() + 6);
-  sunday.setHours(23,59,59,999);
-
-  const timeFiltered = consolidated.filter(o => {
-    if (currentTf === 'all') return true;
-    const d = parseFinDate(o);
-    if (!d) return true;
-    if (currentTf === 'today') {
-      return d.toDateString() === now.toDateString();
-    } else if (currentTf === 'week') {
-      return d >= monday && d <= sunday;
-    } else if (currentTf === 'month') {
-      return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
-    }
-    return true;
-  });
-
-  // 3. Finanzas de órdenes
-  timeFiltered.forEach(o => {
-    o._fin = getOrderFinances(o);
-  });
-
-  let totalBilled = 0;       // Total Facturado
-  let totalCollected = 0;    // Cobrado Real (Caja/Bancos)
-  let totalReceivable = 0;   // Saldo en Calle (CxC)
-  let countQuoted = 0;
-  let countUnquoted = 0;
-  const methodTotals = {
-    "Punto de Venta": 0,
-    "Pago Móvil": 0,
-    "Efectivo USD": 0,
-    "Efectivo Bs": 0,
-    "Transferencia": 0,
-    "Otros": 0
-  };
-
-  const receivableOrders = [];
-  const unquotedOrders = [];
-  const quotedOrders = [];
-
-  timeFiltered.forEach(o => {
-    const f = o._fin;
-    if (f.total > 0) {
-      totalBilled += f.total;
-      countQuoted++;
-      quotedOrders.push(o);
-    } else {
-      countUnquoted++;
-      unquotedOrders.push(o);
-    }
-    totalCollected += f.abono;
-    totalReceivable += f.saldo;
-
-    if (f.saldo > 0.01) {
-      receivableOrders.push(o);
-    }
-
-    if (f.abono > 0) {
-      const met = String(f.metodo || "");
-      if (met.includes("Punto") || met.includes("POS") || met.includes("Tarjeta")) methodTotals["Punto de Venta"] += f.abono;
-      else if (met.includes("Móvil") || met.includes("Movil")) methodTotals["Pago Móvil"] += f.abono;
-      else if (met.includes("USD") || met.includes("Dólar") || met.includes("$")) methodTotals["Efectivo USD"] += f.abono;
-      else if (met.includes("Bs")) methodTotals["Efectivo Bs"] += f.abono;
-      else if (met.includes("Transferencia")) methodTotals["Transferencia"] += f.abono;
-      else methodTotals["Otros"] += f.abono;
-    }
-  });
-
-  const collectionRate = totalBilled > 0 ? ((totalCollected / totalBilled) * 100) : 100;
-  const avgTicket = countQuoted > 0 ? (totalBilled / countQuoted) : 0;
-
-  // 4. Insumos y Proveedores del período
-  const allInvoices = getStoredProvidersData();
-  const timeFilteredInvoices = allInvoices.filter(inv => {
-    if (currentTf === 'all') return true;
-    const rawDate = inv.fechaEntrega || inv.fechaVencimiento || inv.fechaRegistro || inv.fecha;
-    const d = safeParseDate(rawDate);
-    if (!d) return true;
-    if (currentTf === 'today') {
-      return d.toDateString() === now.toDateString();
-    } else if (currentTf === 'week') {
-      return d >= monday && d <= sunday;
-    } else if (currentTf === 'month') {
-      return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
-    }
-    return true;
-  });
-
-  let totalExpensesBilled = 0;  // Total Compras
-  let totalExpensesPaid = 0;    // Pagado a Proveedores
-  let totalExpensesPending = 0; // Deuda Proveedores
-  timeFilteredInvoices.forEach(inv => {
-    const tot = parseFloat(inv.montoTotal || 0);
-    const abo = parseFloat(inv.abonado || 0);
-    const sal = parseFloat(inv.saldoPendiente !== undefined ? inv.saldoPendiente : Math.max(0, tot - abo));
-    totalExpensesBilled += tot;
-    totalExpensesPaid += abo;
-    totalExpensesPending += sal;
-  });
-
-  // 5. Gastos Operativos / Caja Chica del período
-  const allExpenses = getStoredExpenses();
-  const timeFilteredExpenses = allExpenses.filter(exp => {
-    if (currentTf === 'all') return true;
-    const d = safeParseDate(exp.fecha);
-    if (!d) return true;
-    if (currentTf === 'today') {
-      return d.toDateString() === now.toDateString();
-    } else if (currentTf === 'week') {
-      return d >= monday && d <= sunday;
-    } else if (currentTf === 'month') {
-      return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
-    }
-    return true;
-  });
-
-  let totalOperationalExpenses = 0;
-  timeFilteredExpenses.forEach(exp => {
-    totalOperationalExpenses += parseFloat(exp.montoUSD || 0);
-  });
-
-  // 6. UTILIDAD OPERATIVA NETA REAL (Cobrado Real - Compras Pagadas - Gastos Operativos)
-  const realNetProfit = totalCollected - totalExpensesPaid - totalOperationalExpenses;
-  const netMargin = totalCollected > 0 ? Math.round((realNetProfit / totalCollected) * 100) : 0;
-
-  // 7. Inventario
-  const inventoryItems = (typeof getStoredInventory === "function") ? getStoredInventory() : [];
-  let totalInventoryValuation = 0;
-  let lowStockCount = 0;
-  inventoryItems.forEach(it => {
-    const qty = parseFloat(it.cantidad || it.stock || 0);
-    const cost = parseFloat(it.costo || it.precioCosto || 0);
-    totalInventoryValuation += (qty * cost);
-    if (qty <= parseFloat(it.minimo || 5)) lowStockCount++;
-  });
-
-  // 8. Proveedores con Deuda Real
-  const realDebts = allInvoices.filter(inv => {
-    const s = parseFloat(inv.saldoPendiente !== undefined ? inv.saldoPendiente : (Number(inv.montoTotal || 0) - Number(inv.abonado || 0)));
-    const st = String(inv.estado || "").toLowerCase().trim();
-    return s > 0.01 && st !== "pagada" && st !== "archivada";
-  });
-  const totalRealDebtUSD = realDebts.reduce((sum, inv) => sum + parseFloat(inv.saldoPendiente || (inv.montoTotal - inv.abonado)), 0);
-
-  return `
-    <div style="background:var(--bg-card); padding:22px; border-radius:var(--radius-lg); border:1px solid var(--border-color); box-shadow:var(--shadow-md); animation:sicsFadeIn 0.3s ease-out; margin-bottom:40px;">
-      
-      <!-- ENCABEZADO GERENCIAL EXCLUSIVO MANAGER -->
-      <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:14px; margin-bottom:18px; border-bottom:1px solid var(--border-color); padding-bottom:16px;">
-        <div>
-          <div style="display:flex; align-items:center; gap:8px;">
-            <span style="background:linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color:white; font-size:10px; font-weight:900; padding:3px 8px; border-radius:6px; text-transform:uppercase; letter-spacing:0.5px;">
-              👑 MÓDULO EXCLUSIVO MANAGER
-            </span>
-            <span style="font-size:12px; color:var(--text-muted); font-weight:600;">
-              Vista Privada de Moisés González
-            </span>
-          </div>
-          <h2 style="margin:6px 0 2px 0; font-size:23px; display:flex; align-items:center; gap:8px; color:var(--text-main);">
-            💼 Dirección Administrativa &amp; Control Financiero P&amp;L
-          </h2>
-          <p style="font-size:12.5px; color:var(--text-muted); margin:0;">
-            Supervisión integral de ingresos reales, costos, compras a proveedores, cotizaciones y caja chica sin intermediación.
-          </p>
-        </div>
-
-        <!-- Selector de Período -->
-        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-          <button type="button" class="secondary-button" onclick="window.setFinancesTimeframe('today')" style="font-size:11.5px; padding:6px 12px; border-radius:8px; ${currentTf === 'today' ? 'background:#059669; color:white; font-weight:bold;' : ''}">Hoy</button>
-          <button type="button" class="secondary-button" onclick="window.setFinancesTimeframe('week')" style="font-size:11.5px; padding:6px 12px; border-radius:8px; ${currentTf === 'week' ? 'background:#0284c7; color:white; font-weight:bold;' : ''}">Esta Semana</button>
-          <button type="button" class="secondary-button" onclick="window.setFinancesTimeframe('month')" style="font-size:11.5px; padding:6px 12px; border-radius:8px; ${currentTf === 'month' ? 'background:#9333ea; color:white; font-weight:bold;' : ''}">Este Mes</button>
-          <button type="button" class="secondary-button" onclick="window.setFinancesTimeframe('all')" style="font-size:11.5px; padding:6px 12px; border-radius:8px; ${currentTf === 'all' ? 'background:#d97706; color:white; font-weight:bold;' : ''}">Histórico Completo</button>
-        </div>
-      </div>
-
-      <!-- SUB-BARRA DE NAVEGACIÓN EJECUTIVA MANAGER -->
-      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px; background:var(--bg-main); padding:8px 12px; border-radius:12px; border:1px solid var(--border-color);">
-        <button type="button" onclick="window.setManagerFinSubtab('pl')" style="background:${subtab === 'pl' ? '#10b981' : 'transparent'}; color:${subtab === 'pl' ? 'white' : 'var(--text-main)'}; border:none; padding:8px 14px; border-radius:8px; font-weight:bold; font-size:12.5px; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
-          📊 Estado de Resultados (P&amp;L)
-        </button>
-        <button type="button" onclick="window.setManagerFinSubtab('quotes')" style="background:${subtab === 'quotes' ? '#3b82f6' : 'transparent'}; color:${subtab === 'quotes' ? 'white' : 'var(--text-main)'}; border:none; padding:8px 14px; border-radius:8px; font-weight:bold; font-size:12.5px; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
-          🏷️ Control de Cotizaciones ${countUnquoted > 0 ? `<span style="background:#ef4444; color:white; font-size:10px; padding:2px 6px; border-radius:10px;">${countUnquoted} sin cotizar</span>` : ''}
-        </button>
-        <button type="button" onclick="window.setManagerFinSubtab('expenses')" style="background:${subtab === 'expenses' ? '#ef4444' : 'transparent'}; color:${subtab === 'expenses' ? 'white' : 'var(--text-main)'}; border:none; padding:8px 14px; border-radius:8px; font-weight:bold; font-size:12.5px; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
-          💸 Gastos Operativos &amp; Caja Chica (${timeFilteredExpenses.length})
-        </button>
-        <button type="button" onclick="window.setManagerFinSubtab('inventory')" style="background:${subtab === 'inventory' ? '#8b5cf6' : 'transparent'}; color:${subtab === 'inventory' ? 'white' : 'var(--text-main)'}; border:none; padding:8px 14px; border-radius:8px; font-weight:bold; font-size:12.5px; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
-          📦 Inventario Valorizado ${lowStockCount > 0 ? `<span style="background:#f59e0b; color:white; font-size:10px; padding:2px 6px; border-radius:10px;">${lowStockCount} bajo stock</span>` : ''}
-        </button>
-        <button type="button" onclick="window.setManagerFinSubtab('debts')" style="background:${subtab === 'debts' ? '#f59e0b' : 'transparent'}; color:${subtab === 'debts' ? 'white' : 'var(--text-main)'}; border:none; padding:8px 14px; border-radius:8px; font-weight:bold; font-size:12.5px; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
-          🚚 Deudas Reales Proveedores (${realDebts.length})
-        </button>
-        <button type="button" onclick="window.setManagerFinSubtab('all_orders')" style="background:${subtab === 'all_orders' ? '#6366f1' : 'transparent'}; color:${subtab === 'all_orders' ? 'white' : 'var(--text-main)'}; border:none; padding:8px 14px; border-radius:8px; font-weight:bold; font-size:12.5px; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
-          📋 Auditoría de Pedidos (${timeFiltered.length})
-        </button>
-      </div>
-
-      <!-- CONTENIDO DEL SUBTAB SELECCIONADO -->
-      ${renderManagerSubtabContent(subtab, {
-        currentTf, currentTasa, totalBilled, totalCollected, totalReceivable, countQuoted, countUnquoted,
-        collectionRate, avgTicket, totalExpensesBilled, totalExpensesPaid, totalExpensesPending,
-        totalOperationalExpenses, realNetProfit, netMargin, timeFiltered, receivableOrders,
-        unquotedOrders, quotedOrders, methodTotals, timeFilteredExpenses, totalInventoryValuation,
-        lowStockCount, inventoryItems, realDebts, totalRealDebtUSD
-      })}
-    </div>
-  `;
-}
-
-function renderManagerSubtabContent(subtab, data) {
-  const {
-    currentTf, currentTasa, totalBilled, totalCollected, totalReceivable, countQuoted, countUnquoted,
-    collectionRate, avgTicket, totalExpensesBilled, totalExpensesPaid, totalExpensesPending,
-    totalOperationalExpenses, realNetProfit, netMargin, timeFiltered, receivableOrders,
-    unquotedOrders, quotedOrders, methodTotals, timeFilteredExpenses, totalInventoryValuation,
-    lowStockCount, inventoryItems, realDebts, totalRealDebtUSD
-  } = data;
-
-  // SUBTAB 1: P&L ESTADO DE RESULTADOS
-  if (subtab === 'pl') {
-    return `
-      <!-- BANNER DE FÓRMULA CLARA & TRANSPARENTE -->
-      <div style="background:rgba(16,185,129,0.08); border:1.5px solid #10b981; border-radius:12px; padding:14px 18px; margin-bottom:20px;">
-        <div style="font-size:11px; font-weight:800; color:#059669; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px;">
-          💡 FÓRMULA DE LIQUIDEZ Y RENTABILIDAD REAL
-        </div>
-        <div style="font-size:15px; font-weight:bold; color:var(--text-main); line-height:1.4;">
-          Utilidad Real = Cobrado en Caja (<span style="color:#10b981;">+$${totalCollected.toFixed(2)}</span>) 
-          - Insumos Pagados (<span style="color:#f59e0b;">-$${totalExpensesPaid.toFixed(2)}</span>) 
-          - Gastos Operativos (<span style="color:#ef4444;">-$${totalOperationalExpenses.toFixed(2)}</span>) 
-          = <span style="color:${realNetProfit >= 0 ? '#10b981' : '#ef4444'}; font-size:18px;">${realNetProfit >= 0 ? '+' : ''}$${realNetProfit.toFixed(2)} USD</span>
-        </div>
-        <div style="font-size:11.5px; color:var(--text-muted); margin-top:4px;">
-          Esta métrica representa el excedente líquido verdadero. No asume como ganancia cuentas por cobrar en la calle ni deudas pendientes de cancelar.
-        </div>
-      </div>
-
-      <!-- 6 TARJETAS FINANCIERAS CLARAS CON EXPLICACIÓN -->
-      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:12px; margin-bottom:22px;">
-        <div style="background:rgba(2,132,199,.08); border:1.5px solid #0284c7; padding:14px; border-radius:12px;">
-          <div style="font-size:11px; color:#0284c7; font-weight:800; text-transform:uppercase;">1. TOTAL FACTURADO</div>
-          <h2 style="color:#0284c7; margin:6px 0 2px 0; font-size:22px;">$${totalBilled.toFixed(2)}</h2>
-          <div style="font-size:11px; color:var(--text-muted); font-weight:600;">${countQuoted} cotizados / ${timeFiltered.length} pedidos</div>
-          <div style="font-size:10px; color:var(--text-muted); margin-top:4px; line-height:1.2;">Suma bruta cotizada a clientes (incluye cobrado y saldos).</div>
-        </div>
-
-        <div style="background:rgba(16,185,129,.08); border:1.5px solid #059669; padding:14px; border-radius:12px;">
-          <div style="font-size:11px; color:#059669; font-weight:800; text-transform:uppercase;">2. COBRADO REAL (CAJA)</div>
-          <h2 style="color:#059669; margin:6px 0 2px 0; font-size:22px;">$${totalCollected.toFixed(2)}</h2>
-          <div style="font-size:11px; color:#059669; font-weight:bold;">Tasa de Cobro: ${collectionRate.toFixed(1)}%</div>
-          <div style="font-size:10px; color:var(--text-muted); margin-top:4px; line-height:1.2;">Dinero que verdaderamente ingresó a cuentas y gaveta.</div>
-        </div>
-
-        <div style="background:rgba(239,68,68,.08); border:1.5px solid #ef4444; padding:14px; border-radius:12px;">
-          <div style="font-size:11px; color:#ef4444; font-weight:800; text-transform:uppercase;">3. CUENTAS POR COBRAR (CxC)</div>
-          <h2 style="color:#ef4444; margin:6px 0 2px 0; font-size:22px;">$${totalReceivable.toFixed(2)}</h2>
-          <div style="font-size:11px; color:#ef4444; font-weight:bold;">${receivableOrders.length} clientes con deuda</div>
-          <div style="font-size:10px; color:var(--text-muted); margin-top:4px; line-height:1.2;">Saldo en calle pendiente de liquidar por clientes.</div>
-        </div>
-
-        <div style="background:rgba(245,158,11,.08); border:1.5px solid #f59e0b; padding:14px; border-radius:12px;">
-          <div style="font-size:11px; color:#d97706; font-weight:800; text-transform:uppercase;">4. INSUMOS Y PROVEEDORES</div>
-          <h2 style="color:#d97706; margin:6px 0 2px 0; font-size:22px;">$${totalExpensesBilled.toFixed(2)}</h2>
-          <div style="font-size:11px; color:var(--text-muted); font-weight:600;">Pagado: $${totalExpensesPaid.toFixed(2)} | Deuda: $${totalExpensesPending.toFixed(2)}</div>
-          <div style="font-size:10px; color:var(--text-muted); margin-top:4px; line-height:1.2;">Compras a Blindac, Prodimarca, Américas, etc.</div>
-        </div>
-
-        <div style="background:rgba(239,68,68,.08); border:1.5px solid #dc2626; padding:14px; border-radius:12px;">
-          <div style="font-size:11px; color:#dc2626; font-weight:800; text-transform:uppercase;">5. GASTOS OPERATIVOS</div>
-          <h2 style="color:#dc2626; margin:6px 0 2px 0; font-size:22px;">$${totalOperationalExpenses.toFixed(2)}</h2>
-          <div style="font-size:11px; color:var(--text-muted); font-weight:600;">${timeFilteredExpenses.length} egresos caja chica</div>
-          <div style="font-size:10px; color:var(--text-muted); margin-top:4px; line-height:1.2;">Fletes, reparaciones, consumibles y refrigerios.</div>
-        </div>
-
-        <div style="background:${realNetProfit >= 0 ? 'rgba(16,185,129,.14)' : 'rgba(239,68,68,.14)'}; border:2px solid ${realNetProfit >= 0 ? '#10b981' : '#ef4444'}; padding:14px; border-radius:12px;">
-          <div style="font-size:11px; color:${realNetProfit >= 0 ? '#10b981' : '#ef4444'}; font-weight:900; text-transform:uppercase;">6. UTILIDAD OPERATIVA NETA</div>
-          <h2 style="color:${realNetProfit >= 0 ? '#10b981' : '#ef4444'}; margin:6px 0 2px 0; font-size:24px;">${realNetProfit >= 0 ? '+' : ''}$${realNetProfit.toFixed(2)}</h2>
-          <div style="font-size:11px; color:${realNetProfit >= 0 ? '#10b981' : '#ef4444'}; font-weight:bold;">Margen Neto Real: ${netMargin}%</div>
-          <div style="font-size:10px; color:var(--text-muted); margin-top:4px; line-height:1.2;">Remanente libre después de pagar insumos y gastos.</div>
-        </div>
-      </div>
-
-      <!-- DESGLOSE DE MÉTODOS DE PAGO Y CUENTAS POR COBRAR -->
-      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:16px; margin-bottom:20px;">
-        
-        <!-- MÉTODOS DE PAGO COBRADOS -->
-        <div style="background:var(--bg-main); border:1px solid var(--border-color); border-radius:12px; padding:16px;">
-          <h3 style="margin:0 0 12px 0; font-size:14px; display:flex; align-items:center; gap:8px;">
-            💳 Medios de Pago Recaudados
-          </h3>
-          <div style="display:flex; flex-direction:column; gap:8px;">
-            ${Object.entries(methodTotals).map(([met, amt]) => {
-              const pct = totalCollected > 0 ? Math.round((amt / totalCollected) * 100) : 0;
-              return `
-                <div>
-                  <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:2px;">
-                    <span style="font-weight:600;">${escapeHtml(met)}</span>
-                    <span><strong>$${amt.toFixed(2)}</strong> <small style="color:var(--text-muted);">(${pct}%)</small></span>
-                  </div>
-                  <div style="width:100%; height:7px; background:rgba(0,0,0,0.1); border-radius:4px; overflow:hidden;">
-                    <div style="width:${pct}%; height:100%; background:#10b981; border-radius:4px;"></div>
-                  </div>
-                </div>
-              `;
-            }).join('')}
-          </div>
-          <div style="margin-top:12px; font-size:11px; text-align:right; color:var(--text-muted);">
-            Equivalente en Bs: <strong>Bs. ${(totalCollected * currentTasa).toLocaleString('es-VE', { minimumFractionDigits: 2 })}</strong>
-          </div>
-        </div>
-
-        <!-- CUENTAS POR COBRAR URGENTES CON BOTÓN DE WHATSAPP -->
-        <div style="background:var(--bg-main); border:1px solid var(--border-color); border-radius:12px; padding:16px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-            <h3 style="margin:0; font-size:14px; display:flex; align-items:center; gap:8px; color:#ef4444;">
-              🔴 Cuentas por Cobrar Pendientes (${receivableOrders.length})
-            </h3>
-            <span style="font-size:11px; font-weight:bold; color:#ef4444; background:rgba(239,68,68,0.1); padding:2px 6px; border-radius:6px;">
-              Total: $${totalReceivable.toFixed(2)}
-            </span>
-          </div>
-
-          <div style="max-height:220px; overflow-y:auto; display:flex; flex-direction:column; gap:6px;">
-            ${receivableOrders.length > 0 ? receivableOrders.map(o => {
-              const f = o._fin;
-              const rawTel = String(o.telefono || "").replace(/[^0-9]/g, "");
-              const waTel = rawTel.startsWith("0") ? "58" + rawTel.substring(1) : (rawTel.length === 10 ? "58" + rawTel : rawTel);
-              const waMsg = `Hola ${o.cliente}, un saludo de Creaciones JJ. Le recordamos cordialmente que tiene un saldo pendiente de $${f.saldo.toFixed(2)} correspondiente a su pedido #${o.id} (${o.tipo}). ¡Quedamos a su orden!`;
-              return `
-                <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:8px; padding:8px 10px; display:flex; justify-content:space-between; align-items:center;">
-                  <div>
-                    <div style="font-weight:bold; font-size:12px;">${escapeHtml(o.cliente)} <small style="color:var(--text-muted); font-family:monospace;">(#${escapeHtml(o.id)})</small></div>
-                    <div style="font-size:11px; color:var(--text-muted);">${escapeHtml(o.tipo)} | Total: $${f.total.toFixed(2)} | Abonó: $${f.abono.toFixed(2)}</div>
-                  </div>
-                  <div style="text-align:right; display:flex; align-items:center; gap:8px;">
-                    <strong style="color:#ef4444; font-size:13px;">$${f.saldo.toFixed(2)}</strong>
-                    ${waTel ? `
-                      <a href="https://wa.me/${waTel}?text=${encodeURIComponent(waMsg)}" target="_blank" rel="noopener" style="background:#059669; color:white; padding:4px 8px; border-radius:6px; font-size:11px; text-decoration:none; font-weight:bold; display:inline-flex; align-items:center; gap:4px;" title="Cobrar por WhatsApp">
-                        📲 Cobrar
-                      </a>
-                    ` : ''}
-                    <button type="button" onclick="window.openQuickPaymentEdit('${escapeHtml(o.id)}')" style="background:#0284c7; color:white; border:none; padding:4px 8px; border-radius:6px; font-size:11px; font-weight:bold; cursor:pointer;" title="Registrar Cobro">
-                      💵 Abonar
-                    </button>
-                  </div>
-                </div>
-              `;
-            }).join('') : `
-              <div style="padding:20px; text-align:center; color:#10b981; font-size:12px; font-weight:bold;">
-                🎉 ¡Excelente! No hay clientes con saldo pendiente en este período.
-              </div>
-            `}
-          </div>
-        </div>
-
-      </div>
-    `;
-  }
-
-  // SUBTAB 2: CONTROL DE COTIZACIONES
-  if (subtab === 'quotes') {
-    const qFilter = state.quotesFilter || 'all';
-    let filteredQuotes = timeFiltered;
-    if (qFilter === 'unquoted') filteredQuotes = unquotedOrders;
-    else if (qFilter === 'quoted') filteredQuotes = quotedOrders;
-
-    return `
-      <div>
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px; background:var(--bg-main); padding:10px 14px; border-radius:10px; border:1px solid var(--border-color);">
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button type="button" onclick="window.setQuotesFilter('all')" style="font-size:12px; padding:6px 12px; border-radius:20px; border:none; cursor:pointer; ${qFilter === 'all' ? 'background:#3b82f6; color:white; font-weight:bold;' : 'background:var(--bg-card); color:var(--text-main);'}">
-              Todos los Trabajos (${timeFiltered.length})
-            </button>
-            <button type="button" onclick="window.setQuotesFilter('unquoted')" style="font-size:12px; padding:6px 12px; border-radius:20px; border:none; cursor:pointer; ${qFilter === 'unquoted' ? 'background:#ef4444; color:white; font-weight:bold;' : 'background:var(--bg-card); color:var(--text-main);'}">
-              ⚠️ Sin Cotizar / $0.00 (${countUnquoted})
-            </button>
-            <button type="button" onclick="window.setQuotesFilter('quoted')" style="font-size:12px; padding:6px 12px; border-radius:20px; border:none; cursor:pointer; ${qFilter === 'quoted' ? 'background:#10b981; color:white; font-weight:bold;' : 'background:var(--bg-card); color:var(--text-main);'}">
-              ✅ Cotizados (${countQuoted})
-            </button>
-          </div>
-          <div style="font-size:12px; color:var(--text-muted);">
-            Cartera Total: <strong style="color:#0284c7;">$${totalBilled.toFixed(2)}</strong> | Ticket Promedio: <strong>$${avgTicket.toFixed(2)}</strong>
-          </div>
-        </div>
-
-        <div style="overflow-x:auto;">
-          <table style="width:100%; border-collapse:collapse; font-size:12px; text-align:left;">
-            <thead>
-              <tr style="border-bottom:2px solid var(--border-color); color:var(--text-muted); font-size:11px; text-transform:uppercase;">
-                <th style="padding:8px;">ID</th>
-                <th style="padding:8px;">Cliente & Teléfono</th>
-                <th style="padding:8px;">Tipo & Motivo</th>
-                <th style="padding:8px;">Responsable</th>
-                <th style="padding:8px; text-align:right;">Precio Cotizado</th>
-                <th style="padding:8px; text-align:right;">Abonado</th>
-                <th style="padding:8px; text-align:right;">Saldo</th>
-                <th style="padding:8px; text-align:center;">Acción</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${filteredQuotes.map(o => {
-                const f = o._fin;
-                return `
-                  <tr style="border-bottom:1px solid var(--border-color); background:${f.total <= 0 ? 'rgba(239,68,68,0.04)' : 'transparent'};">
-                    <td style="padding:8px; font-weight:bold; font-family:monospace; color:var(--primary-color);">${escapeHtml(o.id)}</td>
-                    <td style="padding:8px;"><strong>${escapeHtml(o.cliente)}</strong> <br><small style="color:var(--text-muted);">${escapeHtml(o.telefono || '')}</small></td>
-                    <td style="padding:8px;">${escapeHtml(o.tipo)} <br><small style="color:var(--text-muted);">${escapeHtml(o.motivo || '-')}</small></td>
-                    <td style="padding:8px;"><span style="font-size:11px; background:rgba(0,0,0,0.08); padding:2px 6px; border-radius:4px;">${escapeHtml(o.responsable || 'Taller')}</span></td>
-                    <td style="padding:8px; text-align:right; font-weight:bold; font-size:13px; color:${f.total > 0 ? 'var(--text-main)' : '#ef4444'};">
-                      ${f.total > 0 ? '$' + f.total.toFixed(2) : '⚠️ Sin Precio'}
-                    </td>
-                    <td style="padding:8px; text-align:right; color:#10b981; font-weight:bold;">$${f.abono.toFixed(2)}</td>
-                    <td style="padding:8px; text-align:right; color:${f.saldo > 0 ? '#ef4444' : '#10b981'}; font-weight:bold;">$${f.saldo.toFixed(2)}</td>
-                    <td style="padding:8px; text-align:center;">
-                      <button type="button" onclick="window.openQuickQuoteModal('${escapeHtml(o.id)}')" style="background:#3b82f6; color:white; border:none; padding:5px 10px; border-radius:6px; font-weight:bold; font-size:11px; cursor:pointer;">
-                        🏷️ ${f.total > 0 ? 'Editar Precio' : 'Cotizar Ahora'}
-                      </button>
-                    </td>
-                  </tr>
-                `;
-              }).join('') || '<tr><td colspan="8" style="padding:24px; text-align:center; color:var(--text-muted);">No hay pedidos para este filtro.</td></tr>'}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    `;
-  }
-
-  // SUBTAB 3: GASTOS OPERATIVOS / CAJA CHICA
-  if (subtab === 'expenses') {
-    return `
-      <div>
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
-          <div>
-            <h3 style="margin:0; font-size:16px;">💸 Registro de Gastos Menores &amp; Caja Chica</h3>
-            <p style="margin:2px 0 0 0; font-size:12px; color:var(--text-muted);">Fletes, compras de emergencia, refrigerios, mantenimiento de plotter y suministros menores.</p>
-          </div>
-          <div style="display:flex; gap:8px; align-items:center;">
-            <div style="background:rgba(239,68,68,0.1); border:1px solid #ef4444; padding:6px 12px; border-radius:8px; text-align:right;">
-              <span style="font-size:10px; color:#ef4444; font-weight:bold; text-transform:uppercase;">TOTAL GASTOS PERÍODO:</span>
-              <strong style="color:#ef4444; font-size:14px; margin-left:6px;">$${totalOperationalExpenses.toFixed(2)} USD</strong>
-            </div>
-            <button type="button" onclick="window.openNewOperationalExpenseModal()" style="background:#ef4444; color:white; border:none; padding:8px 14px; border-radius:8px; font-weight:bold; font-size:12px; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
-              <i class="fas fa-plus-circle"></i> + Registrar Gasto
-            </button>
-          </div>
-        </div>
-
-        <div style="overflow-x:auto;">
-          <table style="width:100%; border-collapse:collapse; font-size:12px; text-align:left;">
-            <thead>
-              <tr style="border-bottom:2px solid var(--border-color); color:var(--text-muted); font-size:11px; text-transform:uppercase;">
-                <th style="padding:8px;">Fecha</th>
-                <th style="padding:8px;">Categoría</th>
-                <th style="padding:8px;">Concepto / Detalle</th>
-                <th style="padding:8px; text-align:right;">Monto ($ USD)</th>
-                <th style="padding:8px; text-align:right;">Monto (Bs)</th>
-                <th style="padding:8px;">Método Pago</th>
-                <th style="padding:8px;">Referencia</th>
-                <th style="padding:8px; text-align:center;">Acciones</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${timeFilteredExpenses.map(e => `
-                <tr style="border-bottom:1px solid var(--border-color);">
-                  <td style="padding:8px; font-weight:bold;">${escapeHtml(e.fecha)}</td>
-                  <td style="padding:8px;"><span style="background:rgba(0,0,0,0.06); padding:2px 8px; border-radius:6px; font-size:11px; font-weight:600;">${escapeHtml(e.categoria)}</span></td>
-                  <td style="padding:8px; font-weight:600;">${escapeHtml(e.concepto)}</td>
-                  <td style="padding:8px; text-align:right; font-weight:bold; color:#ef4444;">$${Number(e.montoUSD || 0).toFixed(2)}</td>
-                  <td style="padding:8px; text-align:right; color:var(--text-muted);">Bs. ${Number(e.montoBs || 0).toLocaleString('es-VE', { minimumFractionDigits: 2 })}</td>
-                  <td style="padding:8px;">${escapeHtml(e.metodo || 'Efectivo USD')}</td>
-                  <td style="padding:8px; font-family:monospace; color:var(--text-muted);">${escapeHtml(e.referencia || '-')}</td>
-                  <td style="padding:8px; text-align:center;">
-                    <button type="button" onclick="window.deleteOperationalExpense('${escapeHtml(e.id)}')" style="background:transparent; border:none; color:#ef4444; cursor:pointer; font-size:13px;" title="Eliminar Gasto">🗑️</button>
-                  </td>
-                </tr>
-              `).join('') || '<tr><td colspan="8" style="padding:24px; text-align:center; color:var(--text-muted);">No hay gastos operativos registrados para este período.</td></tr>'}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    `;
-  }
-
-  // SUBTAB 4: INVENTARIO VALORIZADO
-  if (subtab === 'inventory') {
-    return `
-      <div>
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
-          <div>
-            <h3 style="margin:0; font-size:16px;">📦 Control de Stock &amp; Valor de Almacén</h3>
-            <p style="margin:2px 0 0 0; font-size:12px; color:var(--text-muted);">Inversión inmovilizada en taller y alertas para reposición a proveedores.</p>
-          </div>
-          <div style="display:flex; gap:8px;">
-            <div style="background:rgba(139,92,246,0.1); border:1px solid #8b5cf6; padding:6px 12px; border-radius:8px;">
-              <span style="font-size:10px; color:#8b5cf6; font-weight:bold; text-transform:uppercase;">VALOR TOTAL STOCK:</span>
-              <strong style="color:#8b5cf6; font-size:14px; margin-left:6px;">$${totalInventoryValuation.toFixed(2)} USD</strong>
-            </div>
-            <button type="button" onclick="navigate('inventory')" style="background:#8b5cf6; color:white; border:none; padding:8px 14px; border-radius:8px; font-weight:bold; font-size:12px; cursor:pointer;">
-              Gestionar Inventario Completo ➔
-            </button>
-          </div>
-        </div>
-
-        <div style="overflow-x:auto;">
-          <table style="width:100%; border-collapse:collapse; font-size:12px; text-align:left;">
-            <thead>
-              <tr style="border-bottom:2px solid var(--border-color); color:var(--text-muted); font-size:11px; text-transform:uppercase;">
-                <th style="padding:8px;">Código</th>
-                <th style="padding:8px;">Insumo / Material</th>
-                <th style="padding:8px;">Categoría</th>
-                <th style="padding:8px; text-align:center;">Stock Actual</th>
-                <th style="padding:8px; text-align:right;">Costo Unit. ($)</th>
-                <th style="padding:8px; text-align:right;">Valor Total ($)</th>
-                <th style="padding:8px; text-align:center;">Estado</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${inventoryItems.map(it => {
-                const qty = parseFloat(it.cantidad || it.stock || 0);
-                const cost = parseFloat(it.costo || it.precioCosto || 0);
-                const sub = qty * cost;
-                const min = parseFloat(it.minimo || 5);
-                const isLow = qty <= min;
-                return `
-                  <tr style="border-bottom:1px solid var(--border-color); background:${isLow ? 'rgba(239,68,68,0.05)' : 'transparent'};">
-                    <td style="padding:8px; font-family:monospace; font-weight:bold;">${escapeHtml(it.codigo || it.id || '-')}</td>
-                    <td style="padding:8px; font-weight:bold;">${escapeHtml(it.nombre || it.descripcion)}</td>
-                    <td style="padding:8px; color:var(--text-muted);">${escapeHtml(it.categoria || 'Taller')}</td>
-                    <td style="padding:8px; text-align:center; font-weight:bold;">${qty} ${escapeHtml(it.unidad || 'und')}</td>
-                    <td style="padding:8px; text-align:right;">$${cost.toFixed(2)}</td>
-                    <td style="padding:8px; text-align:right; font-weight:bold;">$${sub.toFixed(2)}</td>
-                    <td style="padding:8px; text-align:center;">
-                      <span style="font-size:10px; font-weight:bold; padding:2px 8px; border-radius:10px; ${isLow ? 'background:rgba(239,68,68,0.15); color:#ef4444;' : 'background:rgba(16,185,129,0.15); color:#10b981;'}">
-                        ${isLow ? '⚠️ Reponer' : '✓ OK'}
-                      </span>
-                    </td>
-                  </tr>
-                `;
-              }).join('') || '<tr><td colspan="7" style="padding:24px; text-align:center; color:var(--text-muted);">No hay insumos registrados en el inventario.</td></tr>'}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    `;
-  }
-
-  // SUBTAB 5: DEUDAS REALES A PROVEEDORES
-  if (subtab === 'debts') {
-    return `
-      <div>
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
-          <div>
-            <h3 style="margin:0; font-size:16px; color:#f59e0b;">🚚 Cuentas por Pagar a Proveedores (Auditoría Real)</h3>
-            <p style="margin:2px 0 0 0; font-size:12px; color:var(--text-muted);">Se muestran ÚNICAMENTE facturas y notas con saldo pendiente real mayor a $0.00.</p>
-          </div>
-          <div style="display:flex; gap:8px;">
-            <div style="background:rgba(245,158,11,0.1); border:1px solid #f59e0b; padding:6px 12px; border-radius:8px;">
-              <span style="font-size:10px; color:#d97706; font-weight:bold; text-transform:uppercase;">DEUDA TOTAL REAL:</span>
-              <strong style="color:#d97706; font-size:14px; margin-left:6px;">$${totalRealDebtUSD.toFixed(2)} USD</strong>
-              <small style="color:var(--text-muted); margin-left:4px;">(Bs. ${(totalRealDebtUSD * currentTasa).toLocaleString('es-VE', { minimumFractionDigits: 2 })})</small>
-            </div>
-            <button type="button" onclick="navigate('providers')" style="background:#f59e0b; color:white; border:none; padding:8px 14px; border-radius:8px; font-weight:bold; font-size:12px; cursor:pointer;">
-              Módulo Proveedores Completo ➔
-            </button>
-          </div>
-        </div>
-
-        <div style="overflow-x:auto;">
-          <table style="width:100%; border-collapse:collapse; font-size:12px; text-align:left;">
-            <thead>
-              <tr style="border-bottom:2px solid var(--border-color); color:var(--text-muted); font-size:11px; text-transform:uppercase;">
-                <th style="padding:8px;">Proveedor</th>
-                <th style="padding:8px;">N° Nota / Factura</th>
-                <th style="padding:8px;">Fecha Entrega</th>
-                <th style="padding:8px;">Fecha Vencimiento</th>
-                <th style="padding:8px; text-align:right;">Monto Total</th>
-                <th style="padding:8px; text-align:right;">Abonado</th>
-                <th style="padding:8px; text-align:right;">Saldo Deuda</th>
-                <th style="padding:8px; text-align:center;">Acción</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${realDebts.map(inv => {
-                const s = parseFloat(inv.saldoPendiente !== undefined ? inv.saldoPendiente : (inv.montoTotal - inv.abonado));
-                return `
-                  <tr style="border-bottom:1px solid var(--border-color);">
-                    <td style="padding:8px; font-weight:bold;">${escapeHtml(inv.proveedor)}</td>
-                    <td style="padding:8px; font-family:monospace;">${escapeHtml(inv.numeroNota || inv.numero || '-')}</td>
-                    <td style="padding:8px;">${escapeHtml(inv.fechaEntrega || '-')}</td>
-                    <td style="padding:8px; font-weight:bold; color:#ef4444;">${escapeHtml(inv.fechaVencimiento || '-')}</td>
-                    <td style="padding:8px; text-align:right;">$${Number(inv.montoTotal || 0).toFixed(2)}</td>
-                    <td style="padding:8px; text-align:right; color:#10b981;">$${Number(inv.abonado || 0).toFixed(2)}</td>
-                    <td style="padding:8px; text-align:right; font-weight:bold; font-size:13px; color:#ef4444;">$${s.toFixed(2)}</td>
-                    <td style="padding:8px; text-align:center;">
-                      <button type="button" onclick="window.openProviderInvoiceDetailModal('${escapeHtml(inv.id)}')" style="background:#10b981; color:white; border:none; padding:4px 8px; border-radius:6px; font-size:11px; font-weight:bold; cursor:pointer;">
-                        💵 Ver / Abonar
-                      </button>
-                    </td>
-                  </tr>
-                `;
-              }).join('') || '<tr><td colspan="8" style="padding:24px; text-align:center; color:#10b981; font-weight:bold;">🎉 ¡Cero Deudas! Todas las notas de proveedores están solventes al 100%.</td></tr>'}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    `;
-  }
-
-  // SUBTAB 6: ALL ORDERS
-  return `
-    <div style="overflow-x:auto;">
-      <table style="width:100%; border-collapse:collapse; font-size:12px; text-align:left;">
-        <thead>
-          <tr style="border-bottom:2px solid var(--border-color); color:var(--text-muted); font-size:11px; text-transform:uppercase;">
-            <th style="padding:8px;">ID</th>
-            <th style="padding:8px;">Cliente & Contacto</th>
-            <th style="padding:8px;">Trabajo / Motivo</th>
-            <th style="padding:8px;">Estado</th>
-            <th style="padding:8px; text-align:right;">Total ($)</th>
-            <th style="padding:8px; text-align:right;">Abonado ($)</th>
-            <th style="padding:8px; text-align:right;">Saldo ($)</th>
-            <th style="padding:8px; text-align:center;">Estatus Pago</th>
-            <th style="padding:8px; text-align:center;">Acciones</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${timeFiltered.map(o => {
-            const f = o._fin;
-            return `
-              <tr style="border-bottom:1px solid var(--border-color);">
-                <td style="padding:8px; font-weight:bold; font-family:monospace; color:var(--primary-color);">${escapeHtml(o.id)}</td>
-                <td style="padding:8px;"><strong>${escapeHtml(o.cliente)}</strong> <br><small style="color:var(--text-muted);">${escapeHtml(o.telefono || '')}</small></td>
-                <td style="padding:8px;">${escapeHtml(o.tipo)} <br><small style="color:var(--text-muted);">${escapeHtml(o.motivo || '-')}</small></td>
-                <td style="padding:8px;"><span style="font-size:10px; padding:2px 6px; border-radius:6px; background:rgba(0,0,0,0.06);">${escapeHtml(o.estado || 'Activo')}</span></td>
-                <td style="padding:8px; text-align:right; font-weight:bold;">${f.total > 0 ? '$' + f.total.toFixed(2) : '<span style="color:#ef4444;">Sin precio</span>'}</td>
-                <td style="padding:8px; text-align:right; color:#10b981; font-weight:bold;">$${f.abono.toFixed(2)}</td>
-                <td style="padding:8px; text-align:right; color:${f.saldo > 0 ? '#ef4444' : '#10b981'}; font-weight:bold;">$${f.saldo.toFixed(2)}</td>
-                <td style="padding:8px; text-align:center;">
-                  <span style="font-size:10px; font-weight:bold; padding:2px 6px; border-radius:8px; ${f.status === 'paid' ? 'background:rgba(16,185,129,0.15); color:#10b981;' : (f.status === 'partial' ? 'background:rgba(245,158,11,0.15); color:#d97706;' : (f.status === 'unquoted' ? 'background:rgba(107,114,128,0.15); color:#6b7280;' : 'background:rgba(239,68,68,0.15); color:#ef4444;'))}">
-                    ${f.status === 'paid' ? '🟢 Solvente' : (f.status === 'partial' ? '🟡 Saldo' : (f.status === 'unquoted' ? '⚪ Sin Cotizar' : '🔴 Por Cobrar'))}
-                  </span>
-                </td>
-                <td style="padding:8px; text-align:center;">
-                  <div style="display:flex; gap:4px; justify-content:center;">
-                    <button type="button" onclick="window.openQuickPaymentEdit('${escapeHtml(o.id)}')" style="background:#059669; color:white; border:none; padding:3px 6px; border-radius:4px; font-size:10.5px; font-weight:bold; cursor:pointer;">💵 Cobrar</button>
-                    <button type="button" onclick="window.generateDeliveryNote('${escapeHtml(o.id)}')" style="background:#4f46e5; color:white; border:none; padding:3px 6px; border-radius:4px; font-size:10.5px; cursor:pointer;">📄 Nota</button>
-                  </div>
-                </td>
-              </tr>
-            `;
-          }).join('') || '<tr><td colspan="9" style="padding:24px; text-align:center; color:var(--text-muted);">No hay pedidos para este filtro.</td></tr>'}
-        </tbody>
-      </table>
-    </div>
-  `;
-}
-
 function financesView() {
   if (!isLead()) {
     return `<div class="empty"><strong>Acceso Restringido: Este módulo solo está disponible para Jefes y Managers.</strong></div>`;
   }
-  if (isManagerOnly()) {
-    return renderManagerFinancesExecutiveSuite();
-  }
-
-  // 1. Consolidar todas las órdenes activas y terminadas no canceladas
-  const allOrders = state.data?.allOrders || [];
-  const finishedOrders = state.data?.finishedOrders || [];
-  const isNotCancelled = (o) => String(o.estado || "").toLowerCase().trim() !== "cancelado";
   
-  const orderMap = new Map();
-  [...finishedOrders.filter(isNotCancelled), ...allOrders.filter(o => active(o) && isNotCancelled(o))].forEach(o => {
-    if (o && o.id) orderMap.set(String(o.id).trim(), o);
-  });
-  const consolidated = Array.from(orderMap.values());
-
-  // 2. Filtro temporal
-  const currentTf = state.financesTimeframe || 'month';
+  const finished = state.data.finishedOrders || [];
   const now = new Date();
-  const parseFinDate = (o) => safeParseDate(o.finProduccion || o.fechaCierre || o.entrega || o.creado);
-
+  const todayLocal = getLocalDateStr(now);
+  
+  const todayOrders = finished.filter(o => o.finProduccion && getLocalDateStr(o.finProduccion) === todayLocal);
+  
   const day = now.getDay();
   const diffToMon = (day === 0 ? -6 : 1 - day);
   const monday = new Date(now);
@@ -3865,505 +2987,80 @@ function financesView() {
   const sunday = new Date(monday);
   sunday.setDate(monday.getDate() + 6);
   sunday.setHours(23,59,59,999);
+  const weekOrders = finished.filter(o => o.finProduccion && new Date(o.finProduccion) >= monday && new Date(o.finProduccion) <= sunday);
+  
+  const monthIso = now.toISOString().substring(0, 7);
+  const monthOrders = finished.filter(o => o.finProduccion && String(o.finProduccion).startsWith(monthIso));
+  
+  const sumRev = (arr) => arr.reduce((s, o) => s + Number(o.costo || 0), 0);
 
-  const timeFiltered = consolidated.filter(o => {
-    if (currentTf === 'all') return true;
-    const d = parseFinDate(o);
-    if (!d) return true;
-    if (currentTf === 'today') {
-      return d.toDateString() === now.toDateString();
-    } else if (currentTf === 'week') {
-      return d >= monday && d <= sunday;
-    } else if (currentTf === 'month') {
-      return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
-    }
-    return true;
-  });
-
-  // 3. Asociar finanzas calculadas a cada orden
-  timeFiltered.forEach(o => {
-    o._fin = getOrderFinances(o);
-  });
-
-  // 4. Métricas consolidadas de Ventas del período seleccionado
-  let totalBilled = 0;
-  let totalCollected = 0;
-  let totalReceivable = 0;
-  let quotedCount = 0;
-
-  const orderLineDistribution = {
-    "Toppers 3D": 0,
-    "Papelería & Cajas": 0,
-    "DTF & Sublimación": 0,
-    "Diseño & Varios": 0
-  };
-
-  timeFiltered.forEach(o => {
-    const f = o._fin;
-    if (f.total > 0) {
-      totalBilled += f.total;
-      totalCollected += f.abono;
-      totalReceivable += f.saldo;
-      quotedCount++;
-
-      const t = String(o.tipo || "").toLowerCase();
-      const m = String(o.motivo || "").toLowerCase();
-      const str = `${t} ${m}`;
-      if (str.includes("topper")) {
-        orderLineDistribution["Toppers 3D"] += f.total;
-      } else if (str.includes("caja") || str.includes("papel") || str.includes("invitaci") || str.includes("bander") || str.includes("letra") || str.includes("cotill")) {
-        orderLineDistribution["Papelería & Cajas"] += f.total;
-      } else if (str.includes("dtf") || str.includes("sublim") || str.includes("taza") || str.includes("franela") || str.includes("estamp")) {
-        orderLineDistribution["DTF & Sublimación"] += f.total;
-      } else {
-        orderLineDistribution["Diseño & Varios"] += f.total;
-      }
-    }
-  });
-
-  const avgTicket = quotedCount > 0 ? (totalBilled / quotedCount) : 0;
-  const collectionRate = totalBilled > 0 ? ((totalCollected / totalBilled) * 100) : 100;
-
-  // 4b. Consolidar Gastos de Proveedores del mismo período
-  const allInvoices = getStoredProvidersData();
-  const timeFilteredInvoices = allInvoices.filter(inv => {
-    if (currentTf === 'all') return true;
-    const rawDate = inv.fechaEntrega || inv.fechaVencimiento || inv.fechaRegistro || inv.fecha;
-    const d = safeParseDate(rawDate);
-    if (!d) return true;
-    if (currentTf === 'today') {
-      return d.toDateString() === now.toDateString();
-    } else if (currentTf === 'week') {
-      return d >= monday && d <= sunday;
-    } else if (currentTf === 'month') {
-      return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
-    }
-    return true;
-  });
-
-  let totalExpensesBilled = 0;   // Compras totales a proveedores
-  let totalExpensesPaid = 0;     // Salidas reales de dinero
-  let totalExpensesPending = 0;  // Deuda por pagar a proveedores
-  const providerDistribution = {};
-
-  timeFilteredInvoices.forEach(inv => {
-    const tot = parseFloat(inv.montoTotal || 0);
-    const abo = parseFloat(inv.abonado || 0);
-    const sal = parseFloat(inv.saldoPendiente !== undefined ? inv.saldoPendiente : Math.max(0, tot - abo));
-    totalExpensesBilled += tot;
-    totalExpensesPaid += abo;
-    totalExpensesPending += sal;
-
-    const provName = String(inv.proveedor || "Otros Proveedores").trim();
-    providerDistribution[provName] = (providerDistribution[provName] || 0) + tot;
-  });
-
-  // Balance Operativo y Márgenes
-  const netCashFlow = totalCollected - totalExpensesPaid; // Efectivo neto real en caja
-  const projectedProfit = totalBilled - totalExpensesBilled; // Margen de venta total vs compras
-  const profitMargin = totalBilled > 0 ? Math.round((projectedProfit / totalBilled) * 100) : 0;
-  const showCharts = state.financesShowCharts !== false; // Visible por defecto
-
-  // Escala para gráficos de barra
-  const maxScale = Math.max(totalBilled, totalExpensesBilled, totalCollected, totalExpensesPaid, 1);
-  const wCollected = Math.min(100, Math.max(5, Math.round((totalCollected / maxScale) * 100)));
-  const wExpenses = Math.min(100, Math.max(5, Math.round((totalExpensesPaid / maxScale) * 100)));
-  const wNet = Math.min(100, Math.max(5, Math.round((Math.max(0, netCashFlow) / maxScale) * 100)));
-
-  // Cálculos para Donut SVG (Circunferencia = 376.99)
-  const fundSum = (totalCollected + totalReceivable + totalExpensesPending) || 1;
-  const arc1Len = (totalCollected / fundSum) * 376.99;
-  const arc2Len = (totalReceivable / fundSum) * 376.99;
-  const arc3Len = (totalExpensesPending / fundSum) * 376.99;
-
-  // Top Proveedores
-  const sortedProviders = Object.entries(providerDistribution).sort((a,b) => b[1] - a[1]).slice(0, 4);
-  const maxProvVal = sortedProviders.length > 0 && sortedProviders[0][1] > 0 ? sortedProviders[0][1] : 1;
-
-  // Top Líneas de Producción
-  const sortedCategories = Object.entries(orderLineDistribution).sort((a,b) => b[1] - a[1]);
-  const maxCatVal = sortedCategories.length > 0 && sortedCategories[0][1] > 0 ? sortedCategories[0][1] : 1;
-
-  // 5. Filtrar por Tab de Cobranza
-  const currentTab = state.financesTab || 'all';
-  let tabOrders = timeFiltered;
-  if (currentTab === 'receivable') {
-    tabOrders = timeFiltered.filter(o => o._fin.saldo > 0);
-  } else if (currentTab === 'paid') {
-    tabOrders = timeFiltered.filter(o => o._fin.status === 'paid');
-  } else if (currentTab === 'unquoted') {
-    tabOrders = timeFiltered.filter(o => o._fin.status === 'unquoted');
-  }
-
-  // 6. Filtrar por Buscador Reactivo
-  const searchQuery = String(state.financesSearch || "").toLowerCase().trim();
-  const displayedOrders = searchQuery ? tabOrders.filter(o => {
-    const id = String(o.id || "").toLowerCase();
-    const cli = String(o.cliente || "").toLowerCase();
-    const tel = String(o.telefono || "").toLowerCase();
-    const tip = String(o.tipo || "").toLowerCase();
-    return id.includes(searchQuery) || cli.includes(searchQuery) || tel.includes(searchQuery) || tip.includes(searchQuery);
-  }) : tabOrders;
-
-  // Conteo para pestañas
-  const countAll = timeFiltered.length;
-  const countReceivable = timeFiltered.filter(o => o._fin.saldo > 0).length;
-  const countPaid = timeFiltered.filter(o => o._fin.status === 'paid').length;
-  const countUnquoted = timeFiltered.filter(o => o._fin.status === 'unquoted').length;
+  const revToday = sumRev(todayOrders);
+  const revWeek = sumRev(weekOrders);
+  const revMonth = sumRev(monthOrders);
+  const revAll = sumRev(finished);
 
   return `
-    <div style="background:var(--bg-card); padding:20px; border-radius:var(--radius-lg); border:1px solid var(--border-color); box-shadow:var(--shadow-md); animation:sicsFadeIn 0.3s ease-out;">
-      
-      <!-- Encabezado & Selector de Período -->
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:18px;">
-        <div>
-          <h2 style="margin:0; font-size:22px; display:flex; align-items:center; gap:8px;">
-            💵 Control Financiero, Flujo de Caja & Cuentas por Cobrar
-          </h2>
-          <p style="font-size:13px; color:var(--text-muted); margin-top:4px;">
-            Módulo de alta dirección para auditar facturación, saldo en calle, cobranzas efectivas y notas de entrega.
-          </p>
-        </div>
-
-        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-          <button type="button" class="secondary-button" onclick="window.setFinancesTimeframe('today')" style="font-size:11.5px; padding:5px 10px; border-radius:8px; ${currentTf === 'today' ? 'background:#059669; color:white; font-weight:bold;' : ''}">Hoy</button>
-          <button type="button" class="secondary-button" onclick="window.setFinancesTimeframe('week')" style="font-size:11.5px; padding:5px 10px; border-radius:8px; ${currentTf === 'week' ? 'background:#0284c7; color:white; font-weight:bold;' : ''}">Esta Semana</button>
-          <button type="button" class="secondary-button" onclick="window.setFinancesTimeframe('month')" style="font-size:11.5px; padding:5px 10px; border-radius:8px; ${currentTf === 'month' ? 'background:#9333ea; color:white; font-weight:bold;' : ''}">Este Mes</button>
-          <button type="button" class="secondary-button" onclick="window.setFinancesTimeframe('all')" style="font-size:11.5px; padding:5px 10px; border-radius:8px; ${currentTf === 'all' ? 'background:#d97706; color:white; font-weight:bold;' : ''}">Histórico Completo</button>
-          <button type="button" class="secondary-button" onclick="window.toggleFinancesCharts()" style="font-size:11.5px; padding:5px 12px; border-radius:8px; background:rgba(99,102,241,0.15); color:#6366f1; border:1px solid rgba(99,102,241,0.3); font-weight:bold; cursor:pointer;">
-            ${showCharts ? '📉 Ocultar Gráficos' : '📊 Ver Gráficos'}
-          </button>
-        </div>
+    <div style="background:var(--bg-card); padding:20px; border-radius:var(--radius-lg); border:1px solid var(--border-color); box-shadow:var(--shadow-md);">
+      <div style="margin-bottom:16px;">
+        <h2 style="margin:0;">💵 Control Financiero y Registro de Ingresos</h2>
+        <p style="font-size:13px; color:var(--text-muted); margin-top:4px;">Panel confidencial de Jefatura para auditar montos cobrados y rendimiento económico.</p>
       </div>
 
-      <!-- Tarjetas de 6 KPIs Financieros Ejecutivos -->
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:12px; margin-bottom:20px;">
-        <div style="background:rgba(2,132,199,.08); border:1.5px solid #0284c7; padding:14px; border-radius:10px; text-align:center;">
-          <span style="font-size:11px; color:#0284c7; font-weight:800; text-transform:uppercase;">TOTAL FACTURADO</span>
-          <h2 style="color:#0284c7; margin:4px 0 0 0; font-size:22px;">$${totalBilled.toFixed(2)}</h2>
-          <small style="color:var(--text-muted); font-size:11px;">${quotedCount} cotizados (${countAll} pedidos)</small>
+        <div style="background:rgba(16,185,129,.1); border:1px solid #059669; padding:16px; border-radius:10px; text-align:center;">
+          <span style="font-size:12px; color:#059669; font-weight:800;">INGRESOS HOY</span>
+          <h2 style="color:#059669; margin:6px 0 0 0;">$${revToday.toFixed(2)}</h2>
+          <small style="color:var(--text-muted);">${todayOrders.length} trabajos</small>
         </div>
-
-        <div style="background:rgba(16,185,129,.08); border:1.5px solid #059669; padding:14px; border-radius:10px; text-align:center;">
-          <span style="font-size:11px; color:#059669; font-weight:800; text-transform:uppercase;">COBRADO REAL (CAJA)</span>
-          <h2 style="color:#059669; margin:4px 0 0 0; font-size:22px;">$${totalCollected.toFixed(2)}</h2>
-          <small style="color:#059669; font-size:11px; font-weight:bold;">Tasa Cobro: ${collectionRate.toFixed(1)}%</small>
+        <div style="background:rgba(2,132,199,.1); border:1px solid #0284c7; padding:16px; border-radius:10px; text-align:center;">
+          <span style="font-size:12px; color:#0284c7; font-weight:800;">ESTA SEMANA</span>
+          <h2 style="color:#0284c7; margin:6px 0 0 0;">$${revWeek.toFixed(2)}</h2>
+          <small style="color:var(--text-muted);">${weekOrders.length} trabajos</small>
         </div>
-
-        <div style="background:rgba(239,68,68,.08); border:1.5px solid #ef4444; padding:14px; border-radius:10px; text-align:center;">
-          <span style="font-size:11px; color:#ef4444; font-weight:800; text-transform:uppercase;">SALDO EN CALLE (CxC)</span>
-          <h2 style="color:#ef4444; margin:4px 0 0 0; font-size:22px;">$${totalReceivable.toFixed(2)}</h2>
-          <small style="color:#ef4444; font-size:11px; font-weight:bold;">${countReceivable} órdenes por liquidar</small>
+        <div style="background:rgba(147,51,234,.1); border:1px solid #9333ea; padding:16px; border-radius:10px; text-align:center;">
+          <span style="font-size:12px; color:#9333ea; font-weight:800;">ESTE MES</span>
+          <h2 style="color:#9333ea; margin:6px 0 0 0;">$${revMonth.toFixed(2)}</h2>
+          <small style="color:var(--text-muted);">${monthOrders.length} trabajos</small>
         </div>
-
-        <div style="background:rgba(245,158,11,.08); border:1.5px solid #f59e0b; padding:14px; border-radius:10px; text-align:center;">
-          <span style="font-size:11px; color:#d97706; font-weight:800; text-transform:uppercase;">GASTOS PROVEEDORES</span>
-          <h2 style="color:#d97706; margin:4px 0 0 0; font-size:22px;">$${totalExpensesBilled.toFixed(2)}</h2>
-          <small style="color:var(--text-muted); font-size:11px;">Pagado: $${totalExpensesPaid.toFixed(2)} | Deuda: $${totalExpensesPending.toFixed(2)}</small>
-        </div>
-
-        <div style="background:${netCashFlow >= 0 ? 'rgba(16,185,129,.12)' : 'rgba(239,68,68,.12)'}; border:1.5px solid ${netCashFlow >= 0 ? '#10b981' : '#ef4444'}; padding:14px; border-radius:10px; text-align:center;">
-          <span style="font-size:11px; color:${netCashFlow >= 0 ? '#10b981' : '#ef4444'}; font-weight:800; text-transform:uppercase;">CAJA OPERATIVA NETA</span>
-          <h2 style="color:${netCashFlow >= 0 ? '#10b981' : '#ef4444'}; margin:4px 0 0 0; font-size:22px;">
-            ${netCashFlow >= 0 ? '+' : ''}$${netCashFlow.toFixed(2)}
-          </h2>
-          <small style="color:${netCashFlow >= 0 ? '#10b981' : '#ef4444'}; font-size:11px; font-weight:bold;">
-            ${netCashFlow >= 0 ? '🟢 Superávit Real en Caja' : '🔴 Déficit Temporal (CxC)'}
-          </small>
-        </div>
-
-        <div style="background:rgba(147,51,234,.08); border:1.5px solid #9333ea; padding:14px; border-radius:10px; text-align:center;">
-          <span style="font-size:11px; color:#9333ea; font-weight:800; text-transform:uppercase;">TICKET / MARGEN</span>
-          <h2 style="color:#9333ea; margin:4px 0 0 0; font-size:22px;">$${avgTicket.toFixed(2)}</h2>
-          <small style="color:#9333ea; font-size:11px; font-weight:bold;">Margen Proyectado: ${profitMargin}%</small>
+        <div style="background:rgba(217,119,6,.1); border:1px solid #d97706; padding:16px; border-radius:10px; text-align:center;">
+          <span style="font-size:12px; color:#d97706; font-weight:800;">HISTÓRICO COMPLETO</span>
+          <h2 style="color:#d97706; margin:6px 0 0 0;">$${revAll.toFixed(2)}</h2>
+          <small style="color:var(--text-muted);">${finished.length} trabajos</small>
         </div>
       </div>
 
-      <!-- APARTADO DE GRÁFICOS ESTÉTICOS E INTELIGENCIA FINANCIERA (FASE 3) -->
-      ${showCharts ? `
-        <div style="background:var(--bg-main); border:1px solid var(--border-color); border-radius:14px; padding:18px; margin-bottom:22px; box-shadow:inset 0 1px 3px rgba(0,0,0,0.05);">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-            <div style="display:flex; align-items:center; gap:8px;">
-              <span style="font-size:18px;">📊</span>
-              <div>
-                <strong style="font-size:14px; color:var(--text-main);">Inteligencia Financiera &amp; Comparativas Visuales</strong>
-                <div style="font-size:11.5px; color:var(--text-muted);">Análisis gráfico de ingresos contra compras, liquidez de fondos y líneas de producción.</div>
-              </div>
-            </div>
-            <span style="font-size:11px; padding:3px 8px; border-radius:6px; background:rgba(14,165,233,0.15); color:#0284c7; font-weight:bold;">
-              Filtro: ${currentTf.toUpperCase()}
-            </span>
-          </div>
-
-          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:16px;">
-            
-            <!-- GRÁFICO 1: COMPARATIVA INGRESOS VS GASTOS VS REMANENTE -->
-            <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:12px; padding:14px;">
-              <div style="font-size:12px; font-weight:bold; color:var(--text-main); margin-bottom:12px; display:flex; justify-content:space-between;">
-                <span>💵 Ingresos Cobrados vs Gastos en Insumos</span>
-                <span style="color:#10b981; font-weight:800;">${collectionRate.toFixed(0)}% Cobrado</span>
-              </div>
-
-              <!-- Barra 1: Cobrado en Caja -->
-              <div style="margin-bottom:10px;">
-                <div style="display:flex; justify-content:space-between; font-size:11.5px; margin-bottom:3px;">
-                  <span style="color:#059669; font-weight:600;"><i class="fas fa-arrow-down"></i> Ingresos Cobrados (Caja)</span>
-                  <strong style="color:#059669;">$${totalCollected.toFixed(2)}</strong>
-                </div>
-                <div style="width:100%; height:10px; background:rgba(0,0,0,0.12); border-radius:6px; overflow:hidden;">
-                  <div style="width:${wCollected}%; height:100%; background:linear-gradient(90deg, #10b981, #059669); border-radius:6px; transition:width 0.4s ease;"></div>
-                </div>
-              </div>
-
-              <!-- Barra 2: Gastos Pagados a Proveedores -->
-              <div style="margin-bottom:10px;">
-                <div style="display:flex; justify-content:space-between; font-size:11.5px; margin-bottom:3px;">
-                  <span style="color:#ef4444; font-weight:600;"><i class="fas fa-arrow-up"></i> Gastos Pagados (Proveedores)</span>
-                  <strong style="color:#ef4444;">$${totalExpensesPaid.toFixed(2)}</strong>
-                </div>
-                <div style="width:100%; height:10px; background:rgba(0,0,0,0.12); border-radius:6px; overflow:hidden;">
-                  <div style="width:${wExpenses}%; height:100%; background:linear-gradient(90deg, #f87171, #ef4444); border-radius:6px; transition:width 0.4s ease;"></div>
-                </div>
-              </div>
-
-              <!-- Barra 3: Remanente Operativo Libre -->
-              <div style="margin-bottom:12px;">
-                <div style="display:flex; justify-content:space-between; font-size:11.5px; margin-bottom:3px;">
-                  <span style="color:#0284c7; font-weight:600;"><i class="fas fa-wallet"></i> Margen Neto Libre en Caja</span>
-                  <strong style="color:${netCashFlow >= 0 ? '#0284c7' : '#ef4444'};">${netCashFlow >= 0 ? '+' : ''}$${netCashFlow.toFixed(2)}</strong>
-                </div>
-                <div style="width:100%; height:10px; background:rgba(0,0,0,0.12); border-radius:6px; overflow:hidden;">
-                  <div style="width:${wNet}%; height:100%; background:linear-gradient(90deg, #38bdf8, #0284c7); border-radius:6px; transition:width 0.4s ease;"></div>
-                </div>
-              </div>
-
-              <!-- Dictamen Diagnóstico de Gerencia -->
-              <div style="background:${netCashFlow >= 0 ? 'rgba(16,185,129,0.08)' : 'rgba(239,68,68,0.08)'}; border:1px solid ${netCashFlow >= 0 ? '#10b981' : '#ef4444'}; border-radius:8px; padding:8px 10px; font-size:11px; line-height:1.4;">
-                ${netCashFlow >= 0 ? `
-                  <strong style="color:#10b981;">✅ Flujo Positivo Saludable:</strong> Las entradas efectivas cubren el 100% de los insumos pagados en este período, dejando un excedente libre de <strong>+$${netCashFlow.toFixed(2)}</strong>.
-                ` : `
-                  <strong style="color:#ef4444;">⚠️ Déficit Temporal:</strong> Los desembolsos de insumos superan lo cobrado hasta ahora en <strong>-$${Math.abs(netCashFlow).toFixed(2)}</strong>. Liquidar los <strong>$${totalReceivable.toFixed(2)}</strong> en calle restaurará el superávit.
-                `}
-              </div>
-            </div>
-
-            <!-- GRÁFICO 2: DONUT CHART SVG VECTORIAL DE LIQUIDEZ -->
-            <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:12px; padding:14px; display:flex; flex-direction:column; justify-content:space-between;">
-              <div style="font-size:12px; font-weight:bold; color:var(--text-main); margin-bottom:10px;">
-                🎯 Composición de Fondos &amp; Liquidez Total
-              </div>
-
-              <div style="display:flex; align-items:center; justify-content:space-around; gap:12px; flex-wrap:wrap;">
-                <!-- Vector SVG Donut -->
-                <div style="position:relative; width:130px; height:130px; display:flex; align-items:center; justify-content:center;">
-                  <svg width="130" height="130" viewBox="0 0 160 160" style="transform:rotate(-90deg);">
-                    <!-- Anillo base de fondo -->
-                    <circle cx="80" cy="80" r="60" fill="transparent" stroke="rgba(0,0,0,0.08)" stroke-width="20"></circle>
-                    <!-- Segmento 1: Cobrado (Verde) -->
-                    <circle cx="80" cy="80" r="60" fill="transparent" stroke="#10b981" stroke-width="20" stroke-dasharray="${arc1Len.toFixed(1)} 377" stroke-dashoffset="0"></circle>
-                    <!-- Segmento 2: Por Cobrar (Rojo) -->
-                    <circle cx="80" cy="80" r="60" fill="transparent" stroke="#ef4444" stroke-width="20" stroke-dasharray="${arc2Len.toFixed(1)} 377" stroke-dashoffset="${(-arc1Len).toFixed(1)}"></circle>
-                    <!-- Segmento 3: Deuda Proveedores (Ámbar) -->
-                    <circle cx="80" cy="80" r="60" fill="transparent" stroke="#f59e0b" stroke-width="20" stroke-dasharray="${arc3Len.toFixed(1)} 377" stroke-dashoffset="${(-(arc1Len + arc2Len)).toFixed(1)}"></circle>
-                  </svg>
-                  <div style="position:absolute; text-align:center;">
-                    <div style="font-size:18px; font-weight:900; color:var(--text-main); line-height:1;">${collectionRate.toFixed(0)}%</div>
-                    <div style="font-size:9px; color:var(--text-muted); font-weight:bold; text-transform:uppercase;">Recaudado</div>
-                  </div>
-                </div>
-
-                <!-- Leyenda de Fondos -->
-                <div style="font-size:11.5px; display:flex; flex-direction:column; gap:6px;">
-                  <div style="display:flex; align-items:center; gap:6px;">
-                    <span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#10b981;"></span>
-                    <span style="color:var(--text-muted);">En Caja:</span>
-                    <strong style="color:#10b981;">$${totalCollected.toFixed(2)}</strong>
-                  </div>
-                  <div style="display:flex; align-items:center; gap:6px;">
-                    <span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#ef4444;"></span>
-                    <span style="color:var(--text-muted);">En Calle (CxC):</span>
-                    <strong style="color:#ef4444;">$${totalReceivable.toFixed(2)}</strong>
-                  </div>
-                  <div style="display:flex; align-items:center; gap:6px;">
-                    <span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#f59e0b;"></span>
-                    <span style="color:var(--text-muted);">Por Pagar (CxP):</span>
-                    <strong style="color:#d97706;">$${totalExpensesPending.toFixed(2)}</strong>
-                  </div>
-                </div>
-              </div>
-
-              <div style="margin-top:10px; font-size:11px; text-align:center; color:var(--text-muted);">
-                Volumen Total Movilizado: <strong>$${(totalBilled + totalExpensesBilled).toFixed(2)}</strong>
-              </div>
-            </div>
-
-            <!-- GRÁFICO 3: DISTRIBUCIÓN DE COMPRAS POR PROVEEDOR -->
-            <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:12px; padding:14px;">
-              <div style="font-size:12px; font-weight:bold; color:var(--text-main); margin-bottom:10px; display:flex; justify-content:space-between;">
-                <span>📦 Compras e Insumos por Proveedor</span>
-                <span style="color:#f59e0b; font-weight:800;">Total: $${totalExpensesBilled.toFixed(2)}</span>
-              </div>
-
-              ${sortedProviders.length ? sortedProviders.map(([prov, amt]) => {
-                const pct = Math.round((amt / maxProvVal) * 100);
-                const share = totalExpensesBilled > 0 ? Math.round((amt / totalExpensesBilled) * 100) : 0;
-                return `
-                  <div style="margin-bottom:8px;">
-                    <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:2px;">
-                      <span style="color:var(--text-main); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:180px;">${escapeHtml(prov)}</span>
-                      <span><strong style="color:var(--text-main);">$${amt.toFixed(2)}</strong> <small style="color:var(--text-muted);">(${share}%)</small></span>
-                    </div>
-                    <div style="width:100%; height:8px; background:rgba(0,0,0,0.1); border-radius:4px; overflow:hidden;">
-                      <div style="width:${pct}%; height:100%; background:linear-gradient(90deg, #f59e0b, #d97706); border-radius:4px;"></div>
-                    </div>
-                  </div>
-                `;
-              }).join('') : `
-                <div style="padding:20px; text-align:center; color:var(--text-muted); font-size:11.5px;">
-                  No hay facturas o compras registradas para este período.
-                </div>
-              `}
-            </div>
-
-            <!-- GRÁFICO 4: GENERACIÓN DE INGRESOS POR LÍNEA DE PRODUCTO -->
-            <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:12px; padding:14px;">
-              <div style="font-size:12px; font-weight:bold; color:var(--text-main); margin-bottom:10px; display:flex; justify-content:space-between;">
-                <span>🎨 Facturación por Departamento / Línea</span>
-                <span style="color:#8b5cf6; font-weight:800;">Total: $${totalBilled.toFixed(2)}</span>
-              </div>
-
-              ${sortedCategories.map(([cat, amt]) => {
-                const pct = totalBilled > 0 ? Math.round((amt / totalBilled) * 100) : 0;
-                const barWidth = Math.round((amt / maxCatVal) * 100);
-                return `
-                  <div style="margin-bottom:8px;">
-                    <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:2px;">
-                      <span style="color:var(--text-main); font-weight:600;">${escapeHtml(cat)}</span>
-                      <span><strong style="color:var(--text-main);">$${amt.toFixed(2)}</strong> <small style="color:#8b5cf6; font-weight:bold;">(${pct}%)</small></span>
-                    </div>
-                    <div style="width:100%; height:8px; background:rgba(0,0,0,0.1); border-radius:4px; overflow:hidden;">
-                      <div style="width:${barWidth}%; height:100%; background:linear-gradient(90deg, #a78bfa, #8b5cf6); border-radius:4px;"></div>
-                    </div>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-
-          </div>
-        </div>
-      ` : ''}
-
-      <!-- Barra de Filtros por Estatus & Buscador -->
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px; background:var(--bg-main); padding:10px 14px; border-radius:10px; border:1px solid var(--border-color);">
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button type="button" class="secondary-button" onclick="window.setFinancesTab('all')" style="font-size:11.5px; padding:6px 12px; border-radius:20px; ${currentTab === 'all' ? 'background:#3b82f6; color:white; font-weight:bold;' : ''}">
-            🌐 Todos (${countAll})
-          </button>
-          <button type="button" class="secondary-button" onclick="window.setFinancesTab('receivable')" style="font-size:11.5px; padding:6px 12px; border-radius:20px; ${currentTab === 'receivable' ? 'background:#ef4444; color:white; font-weight:bold;' : ''}">
-            🔴 Cuentas por Cobrar (${countReceivable})
-          </button>
-          <button type="button" class="secondary-button" onclick="window.setFinancesTab('paid')" style="font-size:11.5px; padding:6px 12px; border-radius:20px; ${currentTab === 'paid' ? 'background:#10b981; color:white; font-weight:bold;' : ''}">
-            🟢 100% Solventes (${countPaid})
-          </button>
-          <button type="button" class="secondary-button" onclick="window.setFinancesTab('unquoted')" style="font-size:11.5px; padding:6px 12px; border-radius:20px; ${currentTab === 'unquoted' ? 'background:#6b7280; color:white; font-weight:bold;' : ''}">
-            ⚪ Sin Cotizar (${countUnquoted})
-          </button>
-        </div>
-
-        <div style="display:flex; align-items:center; gap:6px;">
-          <i class="fas fa-search" style="color:var(--text-muted); font-size:12px;"></i>
-          <input type="text" placeholder="Buscar cliente, ID o teléfono..." value="${escapeHtml(state.financesSearch || '')}" oninput="window.setFinancesSearch(this.value)" style="padding:5px 10px; border-radius:6px; border:1px solid var(--border-color); font-size:12px; width:220px;">
-        </div>
-      </div>
-
-      <!-- Tabla Enriquecida de Finanzas & Cobranza -->
+      <h3 style="font-size:15px; margin-bottom:12px;">DESGLOSE DE PROYECTOS CON COBRO REGISTRADO (${finished.length})</h3>
       <div style="overflow-x:auto;">
-        <table style="width:100%; border-collapse:collapse; font-size:12.5px; text-align:left;">
+        <table style="width:100%; border-collapse:collapse; font-size:13px; text-align:left;">
           <thead>
-            <tr style="border-bottom:2px solid var(--border-color); color:var(--text-muted); font-size:11.5px; text-transform:uppercase;">
-              <th style="padding:10px 8px;">ID</th>
-              <th style="padding:10px 8px;">Cliente & Contacto</th>
-              <th style="padding:10px 8px;">Trabajo / Motivo</th>
-              <th style="padding:10px 8px;">Estado</th>
-              <th style="padding:10px 8px; text-align:right;">Total ($)</th>
-              <th style="padding:10px 8px; text-align:right;">Abonado ($)</th>
-              <th style="padding:10px 8px; text-align:right;">Saldo ($)</th>
-              <th style="padding:10px 8px; text-align:center;">Estatus Pago</th>
-              <th style="padding:10px 8px; text-align:center;">Acciones</th>
+            <tr style="border-bottom:2px solid var(--border-color); color:var(--text-muted);">
+              <th style="padding:8px;">ID</th>
+              <th style="padding:8px;">Cliente</th>
+              <th style="padding:8px;">Tipo</th>
+              <th style="padding:8px;">Motivo</th>
+              <th style="padding:8px;">Responsable</th>
+              <th style="padding:8px;">Duración</th>
+              <th style="padding:8px;">Monto Cobrado ($)</th>
             </tr>
           </thead>
           <tbody>
-            ${displayedOrders.map(o => {
-              const f = o._fin || getOrderFinances(o);
-              const rawTel = String(o.telefono || "").replace(/[^0-9]/g, "");
-              const waTel = rawTel.startsWith("0") ? "58" + rawTel.substring(1) : (rawTel.length === 10 ? "58" + rawTel : rawTel);
-              return `
-                <tr style="border-bottom:1px solid var(--border-color);">
-                  <td style="padding:10px 8px; font-weight:bold; font-family:monospace; color:var(--primary-color); cursor:pointer;" onclick="openOrderDetail('${escapeHtml(o.id)}')">
-                    ${escapeHtml(o.id)}
-                  </td>
-                  <td style="padding:10px 8px;">
-                    <div style="font-weight:700; color:var(--text-main);">${escapeHtml(o.cliente)}</div>
-                    ${waTel ? `
-                      <a href="https://wa.me/${waTel}" target="_blank" rel="noopener" style="font-size:11px; color:#059669; text-decoration:none; display:inline-flex; align-items:center; gap:3px;">
-                        📲 ${escapeHtml(o.telefono)}
-                      </a>
-                    ` : '<span style="font-size:11px; color:var(--text-muted);">Sin teléfono</span>'}
-                  </td>
-                  <td style="padding:10px 8px;">
-                    <div style="font-weight:600;">${escapeHtml(o.tipo)}</div>
-                    <small style="color:var(--text-muted);">${escapeHtml(o.motivo || '-')}</small>
-                  </td>
-                  <td style="padding:10px 8px;">
-                    <span style="font-size:10.5px; font-weight:bold; padding:2px 8px; border-radius:10px; background:${o.estado === 'Entregado' || o.estado === 'Terminado' ? 'rgba(16,185,129,0.15); color:#10b981;' : 'rgba(2,132,199,0.15); color:#0284c7;'}">
-                      ${escapeHtml(o.estado || 'Activo')}
-                    </span>
-                  </td>
-                  <td style="padding:10px 8px; text-align:right; font-weight:700;">
-                    ${f.total > 0 ? '$' + f.total.toFixed(2) : '<span style="color:var(--text-muted); font-size:11px; font-style:italic;">Sin precio</span>'}
-                  </td>
-                  <td style="padding:10px 8px; text-align:right; font-weight:700; color:#059669;">
-                    $${f.abono.toFixed(2)}
-                  </td>
-                  <td style="padding:10px 8px; text-align:right; font-weight:900; color:${f.saldo > 0 ? '#ef4444' : '#10b981'};">
-                    $${f.saldo.toFixed(2)}
-                  </td>
-                  <td style="padding:10px 8px; text-align:center;">
-                    <span style="font-size:10.5px; font-weight:800; padding:3px 8px; border-radius:10px; ${
-                      f.status === 'paid' ? 'background:rgba(16,185,129,0.2); color:#10b981;' :
-                      f.status === 'partial' ? 'background:rgba(245,158,11,0.2); color:#d97706;' :
-                      f.status === 'pending' ? 'background:rgba(239,68,68,0.2); color:#ef4444;' :
-                      'background:rgba(107,114,128,0.2); color:#6b7280;'
-                    }">
-                      ${f.status === 'paid' ? '🟢 Solvente' :
-                        f.status === 'partial' ? '🟡 Con Saldo' :
-                        f.status === 'pending' ? '🔴 Por Cobrar' : '⚪ Sin Cotizar'}
-                    </span>
-                  </td>
-                  <td style="padding:10px 8px; text-align:center;">
-                    <div style="display:flex; gap:4px; justify-content:center;">
-                      <button type="button" class="secondary-button" onclick="window.openQuickPaymentEdit('${escapeHtml(o.id)}')" style="padding:4px 8px; font-size:11px; background:#059669; color:white; border:none; border-radius:6px; font-weight:bold; cursor:pointer;" title="Registrar Cobro / Modificar Montos">
-                        💵 Cobrar
-                      </button>
-                      <button type="button" class="secondary-button" onclick="window.generateDeliveryNote('${escapeHtml(o.id)}')" style="padding:4px 8px; font-size:11px; background:#4f46e5; color:white; border:none; border-radius:6px; cursor:pointer;" title="Nota de Entrega Formal">
-                        📄 Nota
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              `;
-            }).join('') || `<tr><td colspan="9" style="padding:24px; text-align:center; color:var(--text-muted);">No se encontraron pedidos para el filtro actual.</td></tr>`}
+            ${finished.map(o => `
+              <tr style="border-bottom:1px solid var(--border-color); cursor:pointer;" data-action="detail" data-id="${escapeHtml(o.id)}" data-scope="finished">
+                <td style="padding:8px; font-weight:bold;">${escapeHtml(o.id)}</td>
+                <td style="padding:8px;">${escapeHtml(o.cliente)}</td>
+                <td style="padding:8px;">${escapeHtml(o.tipo)}</td>
+                <td style="padding:8px;">${escapeHtml(o.motivo || '-')}</td>
+                <td style="padding:8px;">${escapeHtml(o.responsable)}</td>
+                <td style="padding:8px;">${o.duracionRealMin || 0} min</td>
+                <td style="padding:8px; font-weight:bold; color:#059669;">$${Number(o.costo || 0).toFixed(2)}</td>
+              </tr>
+            `).join('') || '<tr><td colspan="7" style="padding:16px; text-align:center; color:var(--text-muted);">No hay trabajos finalizados.</td></tr>'}
           </tbody>
         </table>
       </div>
     </div>
   `;
 }
-
-window.toggleFinancesCharts = function() { state.financesShowCharts = state.financesShowCharts === false ? true : false; render(); };
-window.setFinancesTimeframe = function(tf) { state.financesTimeframe = tf; render(); };
-window.setFinancesTab = function(tab) { state.financesTab = tab; render(); };
-window.setFinancesSearch = function(query) { state.financesSearch = query; render(); };
 window.setPerfTimeframe = function(tf) { state.perfTimeframe = tf; render(); };
 
 function exportPerformancePDF(tf) {
@@ -4545,50 +3242,6 @@ function settingsView() {
 
       <div class="jj-accordion-group">
 
-        <!-- 0. DIRECTORIO Y GESTION DE CLIENTES / CONTACTOS -->
-        <div class="jj-accordion-item" id="acc-clientes">
-          <div class="jj-accordion-header" onclick="window.toggleAccordion('acc-clientes')">
-            <div class="jj-accordion-title-wrap">
-              <div class="jj-accordion-icon" style="background:rgba(14,165,233,0.15); color:#0ea5e9;">
-                <i class="fas fa-address-book"></i>
-              </div>
-              <div>
-                <h3 class="jj-accordion-title">Directorio de Clientes y Contactos</h3>
-                <div class="jj-accordion-sub" id="acc-clientes-sub">${(state.frequentClients || []).length} clientes registrados en base de datos</div>
-              </div>
-            </div>
-            <i class="fas fa-chevron-down jj-accordion-chevron"></i>
-          </div>
-          <div class="jj-accordion-body">
-            <!-- Barra de Búsqueda y Filtros Rápidos -->
-            <div class="client-directory-toolbar" style="margin-bottom:12px;">
-              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-                <input type="text" id="search-client-input" placeholder="🔍 Buscar por nombre, teléfono o dirección..." oninput="window.filterClientsSettings(this.value)" style="flex:2; min-width:200px; padding:7px 12px; font-size:12px; background:var(--bg-main); color:var(--text-main); border:1px solid var(--border-color); border-radius:6px;">
-                <button type="button" class="primary-button" onclick="window.openNewClientModalFromSettings()" style="padding:7px 14px; font-size:12px; font-weight:bold; background:#0ea5e9; border:none; display:inline-flex; align-items:center; gap:6px;">
-                  <i class="fas fa-user-plus"></i> Registrar Nuevo Cliente
-                </button>
-                <button type="button" class="secondary-button" onclick="window.cleanDuplicateClients()" style="padding:7px 12px; font-size:12px; font-weight:bold; background:#f59e0b; color:white; border:none; display:inline-flex; align-items:center; gap:6px;" title="Detectar y unificar clientes repetidos en Google Sheets">
-                  <i class="fas fa-broom"></i> Limpiar Duplicados
-                </button>
-              </div>
-              
-              <!-- Chips de Filtro -->
-              <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-                <span style="font-size:11px; color:var(--text-muted); font-weight:bold;">Filtrar:</span>
-                <button type="button" class="client-filter-chip active" data-filter="all" onclick="window.setClientDirectoryFilter('all', this)">Todos (<span id="count-all-clients">0</span>)</button>
-                <button type="button" class="client-filter-chip" data-filter="missing-phone" onclick="window.setClientDirectoryFilter('missing-phone', this)" style="border-color:#f59e0b; color:#f59e0b;">⚠️ Sin Teléfono (<span id="count-missing-phone">0</span>)</button>
-                <button type="button" class="client-filter-chip" data-filter="duplicates" onclick="window.setClientDirectoryFilter('duplicates', this)" style="border-color:#ef4444; color:#ef4444;">👥 Duplicados (<span id="count-dup-clients">0</span>)</button>
-                <button type="button" class="client-filter-chip" data-filter="delivery" onclick="window.setClientDirectoryFilter('delivery', this)" style="border-color:#10b981; color:#10b981;">🚚 Con Delivery (<span id="count-del-clients">0</span>)</button>
-              </div>
-            </div>
-
-            <!-- Listado de tarjetas de clientes -->
-            <div id="settings-clients-container" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(290px, 1fr)); gap:10px; max-height:480px; overflow-y:auto; padding:6px; background:rgba(0,0,0,0.15); border-radius:8px;">
-              <!-- Se llena dinámicamente con renderClientDirectorySettings() -->
-            </div>
-          </div>
-        </div>
-
         <!-- 1. CATÁLOGO DE MOTIVOS Y TEMÁTICAS -->
         <div class="jj-accordion-item" id="acc-motivos">
           <div class="jj-accordion-header" onclick="window.toggleAccordion('acc-motivos')">
@@ -4726,83 +3379,24 @@ function settingsView() {
               </div>
               <div>
                 <h3 class="jj-accordion-title">Personalización y Temas Visuales</h3>
-                <div class="jj-accordion-sub">${isReception() ? '✨ Suite VIP de Colores y Estética para Recepción y Mostrador' : 'Paletas de color y estética del taller'}</div>
+                <div class="jj-accordion-sub">Paletas de color y estética del taller</div>
               </div>
             </div>
             <i class="fas fa-chevron-down jj-accordion-chevron"></i>
           </div>
           <div class="jj-accordion-body">
-            ${isReception() ? `
-              <!-- EXCLUSIVO RECEPCIÓN / MOSTRADOR -->
-              <div style="background:linear-gradient(135deg, rgba(225,29,72,0.08), rgba(124,58,237,0.08)); border:1.5px solid rgba(225,29,72,0.3); border-radius:12px; padding:14px; margin-bottom:16px;">
-                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
-                  <span style="font-weight:900; color:#e11d48; font-size:13px; display:flex; align-items:center; gap:6px;">
-                    ✨ SUITE DE TEMAS EXCLUSIVOS PARA RECEPCIONISTAS
-                  </span>
-                  <span style="font-size:10px; background:#e11d48; color:white; font-weight:bold; padding:2px 8px; border-radius:10px;">Perfil Mostrador VIP</span>
-                </div>
-                <p style="font-size:11.5px; color:var(--text-muted); margin:0 0 12px 0;">
-                  Personaliza tu espacio de trabajo para atender pedidos con la paleta y estilo que más te inspire. Selecciona un tema preestablecido o personaliza los colores a tu gusto:
-                </p>
-
-                <div class="reception-theme-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(130px, 1fr)); gap:8px; margin-bottom:16px;">
-                  ${Object.entries(RECEPTION_PRESETS).map(([id, t]) => `
-                    <button type="button" class="reception-theme-card" onclick="setReceptionPresetTheme('${id}')" style="background:${t.bgCard}; border:2px solid ${t.primary}; border-radius:10px; padding:10px 8px; text-align:center; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:6px; box-shadow:0 2px 6px rgba(0,0,0,0.05); transition:transform 0.15s ease;">
-                      <div style="display:flex; gap:3px;">
-                        <span style="width:14px; height:14px; border-radius:50%; background:${t.primary}; border:1px solid rgba(0,0,0,0.1);"></span>
-                        <span style="width:14px; height:14px; border-radius:50%; background:${t.bgMain}; border:1px solid rgba(0,0,0,0.1);"></span>
-                        <span style="width:14px; height:14px; border-radius:50%; background:${t.navBg}; border:1px solid rgba(0,0,0,0.1);"></span>
-                      </div>
-                      <span style="font-size:11px; font-weight:800; color:${t.primary};">${t.name}</span>
-                    </button>
-                  `).join('')}
-                </div>
-
-                <!-- Personalización granular para recepcionista -->
-                <div style="border-top:1px dashed var(--border-color); padding-top:12px; margin-top:8px;">
-                  <span style="font-size:11.5px; font-weight:bold; color:var(--text-main); display:block; margin-bottom:8px;">
-                    🎨 Ajuste Detallado de Colores:
-                  </span>
-                  <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
-                    <label style="font-size:11px; color:var(--text-muted); display:flex; flex-direction:column; gap:4px;">
-                      Color de Fondo:
-                      <input type="color" id="rec-color-bg" value="${(store.get('pp_reception_theme',{})).bgMain || '#fff1f2'}" onchange="window.saveReceptionCustomTheme({ bgMain: this.value, decor: this.value })" style="width:44px; height:30px; border:none; border-radius:4px; cursor:pointer;">
-                    </label>
-                    <label style="font-size:11px; color:var(--text-muted); display:flex; flex-direction:column; gap:4px;">
-                      Color de Tarjetas:
-                      <input type="color" id="rec-color-card" value="${(store.get('pp_reception_theme',{})).bgCard || '#ffffff'}" onchange="window.saveReceptionCustomTheme({ bgCard: this.value })" style="width:44px; height:30px; border:none; border-radius:4px; cursor:pointer;">
-                    </label>
-                    <label style="font-size:11px; color:var(--text-muted); display:flex; flex-direction:column; gap:4px;">
-                      Color Primario / Botones:
-                      <input type="color" id="rec-color-primary" value="${(store.get('pp_reception_theme',{})).primary || '#e11d48'}" onchange="window.saveReceptionCustomTheme({ primary: this.value })" style="width:44px; height:30px; border:none; border-radius:4px; cursor:pointer;">
-                    </label>
-                    <label style="font-size:11px; color:var(--text-muted); display:flex; flex-direction:column; gap:4px;">
-                      Color de Texto:
-                      <input type="color" id="rec-color-text" value="${(store.get('pp_reception_theme',{})).textMain || '#881337'}" onchange="window.saveReceptionCustomTheme({ textMain: this.value })" style="width:44px; height:30px; border:none; border-radius:4px; cursor:pointer;">
-                    </label>
-                  </div>
-                  <div style="display:flex; gap:8px;">
-                    <button type="button" class="secondary-button" onclick="resetReceptionTheme()" style="font-size:11px; padding:6px 12px;">
-                      🔄 Restablecer Tema de Recepción
-                    </button>
-                  </div>
-                </div>
+            <div style="margin-bottom:14px;">
+              <span style="font-size:12px; font-weight:bold; color:var(--text-main); display:block; margin-bottom:8px;">TEMAS PREESTABLECIDOS:</span>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="secondary-button" onclick="setPresetTheme('blue')" style="font-size:11px; padding:6px 12px; background:#1e3a8a; color:white; border:none;">💙 Azul Real</button>
+                <button type="button" class="secondary-button" onclick="setPresetTheme('emerald')" style="font-size:11px; padding:6px 12px; background:#065f46; color:white; border:none;">💚 Esmeralda</button>
+                <button type="button" class="secondary-button" onclick="setPresetTheme('purple')" style="font-size:11px; padding:6px 12px; background:#581c87; color:white; border:none;">💜 Púrpura</button>
+                <button type="button" class="secondary-button" onclick="setPresetTheme('amber')" style="font-size:11px; padding:6px 12px; background:#78350f; color:white; border:none;">🧡 Ámbar</button>
               </div>
-            ` : `
-              <!-- ESTÁNDAR PARA TRABAJADORES Y TALLER -->
-              <div style="margin-bottom:14px;">
-                <span style="font-size:12px; font-weight:bold; color:var(--text-main); display:block; margin-bottom:8px;">TEMAS PREESTABLECIDOS DEL TALLER:</span>
-                <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                  <button type="button" class="secondary-button" onclick="setPresetTheme('blue')" style="font-size:11px; padding:6px 12px; background:#1e3a8a; color:white; border:none;">💙 Azul Real</button>
-                  <button type="button" class="secondary-button" onclick="setPresetTheme('emerald')" style="font-size:11px; padding:6px 12px; background:#065f46; color:white; border:none;">💚 Esmeralda</button>
-                  <button type="button" class="secondary-button" onclick="setPresetTheme('purple')" style="font-size:11px; padding:6px 12px; background:#581c87; color:white; border:none;">💜 Púrpura</button>
-                  <button type="button" class="secondary-button" onclick="setPresetTheme('amber')" style="font-size:11px; padding:6px 12px; background:#78350f; color:white; border:none;">🧡 Ámbar</button>
-                </div>
-              </div>
-              <button type="button" class="secondary-button" onclick="resetDefaultTheme()" style="font-size:11px; padding:5px 10px;">
-                🔄 Restablecer Colores por Defecto
-              </button>
-            `}
+            </div>
+            <button type="button" class="secondary-button" onclick="resetDefaultTheme()" style="font-size:11px; padding:5px 10px;">
+              🔄 Restablecer Colores por Defecto
+            </button>
           </div>
         </div>
 
@@ -4963,249 +3557,6 @@ window.toggleAccordion = function(id) {
   const item = document.getElementById(id);
   if (!item) return;
   item.classList.toggle('is-open');
-  if (id === 'acc-clientes' && item.classList.contains('is-open')) {
-    window.renderClientDirectorySettings();
-  }
-};
-
-window.renderClientDirectorySettings = function(filter = 'all', searchQuery = '') {
-  const container = document.getElementById("settings-clients-container");
-  if (!container) return;
-
-  const rawList = state.frequentClients || [];
-  // Ordenar alfabéticamente
-  const sorted = [...rawList].sort((a,b) => (a.name||"").localeCompare(b.name||"", 'es', {sensitivity:'base'}));
-
-  // Conteo de repeticiones de nombres
-  const counts = {};
-  sorted.forEach(c => {
-    const k = (c.name || "").trim().toLowerCase();
-    if (k) counts[k] = (counts[k] || 0) + 1;
-  });
-
-  const query = (searchQuery !== undefined && searchQuery !== null ? searchQuery : (document.getElementById("search-client-input")?.value || "")).trim().toLowerCase();
-  const currentFilter = filter || window._currentClientDirFilter || 'all';
-  window._currentClientDirFilter = currentFilter;
-
-  // Métricas para chips de filtro
-  const totalCount = sorted.length;
-  let missingPhoneCount = 0;
-  let dupCount = 0;
-  let delCount = 0;
-
-  sorted.forEach(c => {
-    const hasPhone = !!(c.phone && String(c.phone).trim() && String(c.phone).trim() !== "0");
-    if (!hasPhone) missingPhoneCount++;
-    const isDup = counts[(c.name||"").trim().toLowerCase()] > 1;
-    if (isDup) dupCount++;
-    const isDel = c.delivery === "Sí" || c.delivery === "SI" || c.delivery === "SA-";
-    if (isDel) delCount++;
-  });
-
-  const elAll = document.getElementById("count-all-clients");
-  const elMiss = document.getElementById("count-missing-phone");
-  const elDup = document.getElementById("count-dup-clients");
-  const elDel = document.getElementById("count-del-clients");
-  const elSub = document.getElementById("acc-clientes-sub");
-
-  if (elAll) elAll.textContent = totalCount;
-  if (elMiss) elMiss.textContent = missingPhoneCount;
-  if (elDup) elDup.textContent = dupCount;
-  if (elDel) elDel.textContent = delCount;
-  if (elSub) elSub.textContent = `${totalCount} clientes registrados (${missingPhoneCount} sin teléfono, ${dupCount} repetidos)`;
-
-  // Filtrar
-  const filtered = sorted.filter(c => {
-    const cName = (c.name || "").trim();
-    const cPhone = (c.phone || "").trim();
-    const cZona = (c.zona || "").trim();
-    const cDir = (c.direccion || "").trim();
-    const hasPhone = !!(cPhone && cPhone !== "0");
-    const isDup = counts[cName.toLowerCase()] > 1;
-    const isDel = c.delivery === "Sí" || c.delivery === "SI" || c.delivery === "SA-";
-
-    if (currentFilter === 'missing-phone' && hasPhone) return false;
-    if (currentFilter === 'duplicates' && !isDup) return false;
-    if (currentFilter === 'delivery' && !isDel) return false;
-
-    if (query) {
-      const match = cName.toLowerCase().includes(query) ||
-                    cPhone.toLowerCase().includes(query) ||
-                    cZona.toLowerCase().includes(query) ||
-                    cDir.toLowerCase().includes(query);
-      if (!match) return false;
-    }
-    return true;
-  });
-
-  if (!filtered.length) {
-    container.innerHTML = `
-      <div style="grid-column:1/-1; text-align:center; padding:24px; color:var(--text-muted); font-size:13px;">
-        <i class="fas fa-search" style="font-size:24px; margin-bottom:8px; display:block;"></i>
-        No se encontraron clientes con los filtros aplicados.
-      </div>
-    `;
-    return;
-  }
-
-  container.innerHTML = filtered.map((c) => {
-    const hasPhone = !!(c.phone && String(c.phone).trim() && String(c.phone).trim() !== "0");
-    const isDup = counts[(c.name||"").trim().toLowerCase()] > 1;
-    const isDel = c.delivery === "Sí" || c.delivery === "SI" || c.delivery === "SA-";
-    const cleanPhone = hasPhone ? cleanPhoneNumber(c.phone) : "";
-
-    return `
-      <div class="client-card-item ${!hasPhone ? 'missing-phone' : ''}" style="background:var(--bg-main); border:1px solid ${!hasPhone ? '#f59e0b' : 'var(--border-color)'}; border-radius:8px; padding:10px 12px; display:flex; flex-direction:column; justify-content:space-between; gap:8px;">
-        <div>
-          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px; margin-bottom:4px;">
-            <strong style="font-size:13px; color:var(--text-main); word-break:break-word;">${escapeHtml(c.name)}</strong>
-            <div style="display:flex; gap:4px; flex-shrink:0;">
-              ${isDup ? `<span style="font-size:9.5px; font-weight:800; background:#ef4444; color:white; padding:1px 6px; border-radius:10px;" title="Este nombre aparece repetido en la base de datos">👥 Repetido</span>` : ''}
-              ${isDel ? `<span style="font-size:9.5px; font-weight:800; background:#10b981; color:white; padding:1px 6px; border-radius:10px;" title="Cliente con delivery">🚚 Delivery</span>` : ''}
-            </div>
-          </div>
-
-          <div style="font-size:11.5px; margin-bottom:4px;">
-            ${hasPhone ? `
-              <span style="color:var(--text-muted);"><i class="fab fa-whatsapp" style="color:#25d366;"></i> ${escapeHtml(c.phone)}</span>
-              <a href="https://wa.me/${cleanPhone}" target="_blank" rel="noopener" style="margin-left:6px; font-size:10px; color:#25d366; text-decoration:underline; font-weight:bold;">Chatear</a>
-            ` : `
-              <span style="color:#ef4444; font-weight:800; background:rgba(239,68,68,0.1); padding:2px 6px; border-radius:4px; font-size:10.5px;">
-                ⚠️ Sin Teléfono Registrado
-              </span>
-            `}
-          </div>
-
-          ${(c.zona || c.direccion) ? `
-            <div style="font-size:11px; color:var(--text-muted); line-height:1.3; background:rgba(0,0,0,0.06); padding:4px 8px; border-radius:6px;">
-              ${c.zona ? `📍 <strong>${escapeHtml(c.zona)}</strong><br>` : ''}
-              ${c.direccion ? `🏠 ${escapeHtml(c.direccion)}` : ''}
-            </div>
-          ` : ''}
-        </div>
-
-        <div style="display:flex; justify-content:flex-end; gap:6px; border-top:1px dashed var(--border-color); padding-top:6px; margin-top:4px;">
-          <button type="button" class="secondary-button" onclick="window.editClientFromSettingsByIndex('${escapeHtml(c.name)}')" style="font-size:11px; padding:4px 8px; background:#0ea5e9; color:white; border:none; border-radius:4px; cursor:pointer;" title="Editar nombre, teléfono o delivery">
-            ✏️ Editar
-          </button>
-          <button type="button" class="secondary-button" onclick="window.deleteClientFromSettings('${escapeHtml(c.name)}')" style="font-size:11px; padding:4px 8px; background:rgba(239,68,68,0.15); color:#ef4444; border:1px solid rgba(239,68,68,0.3); border-radius:4px; cursor:pointer;" title="Eliminar cliente">
-            🗑️
-          </button>
-        </div>
-      </div>
-    `;
-  }).join("");
-};
-
-window.editClientFromSettingsByIndex = function(clientName) {
-  const c = (state.frequentClients || []).find(x => (x.name||"").trim().toLowerCase() === String(clientName||"").trim().toLowerCase());
-  if (c) {
-    openEditClientModal(c, () => {
-      window.renderClientDirectorySettings();
-    });
-  }
-};
-
-window.setClientDirectoryFilter = function(filter, btn) {
-  document.querySelectorAll(".client-filter-chip").forEach(el => el.classList.remove("active"));
-  if (btn) btn.classList.add("active");
-  window.renderClientDirectorySettings(filter);
-};
-
-window.filterClientsSettings = function(query) {
-  window.renderClientDirectorySettings(window._currentClientDirFilter || 'all', query);
-};
-
-window.cleanDuplicateClients = async function() {
-  const confirmed = confirm("¿Deseas analizar y limpiar clientes duplicados en Google Sheets?\n\nEl sistema fusionará las filas de clientes que tengan el mismo nombre, consolidando su teléfono y datos de entrega.");
-  if (!confirmed) return;
-
-  try {
-    showToast("🧹 Analizando y depurando duplicados en Google Sheets...");
-    const res = await api("profile_clean_duplicate_clients", {});
-    if (res && res.ok) {
-      alert(`✅ Limpieza completada exitosamente:\n- ${res.eliminados || 0} filas duplicadas depuradas.\n- ${res.actualizados || 0} clientes consolidados.`);
-      await refresh(true);
-      window.renderClientDirectorySettings();
-    } else {
-      throw new Error(res?.mensaje || "Error al limpiar duplicados.");
-    }
-  } catch(err) {
-    console.error(err);
-    alert(`Error: ${err.message}`);
-  }
-};
-
-window.deleteClientFromSettings = async function(clientName) {
-  if (!confirm(`¿Estás seguro de eliminar al cliente "${clientName}" del directorio?`)) return;
-  try {
-    showToast(`Eliminando cliente "${clientName}"...`);
-    const res = await api("profile_delete_client", { name: clientName });
-    if (res && res.ok) {
-      showToast("✅ Cliente eliminado.");
-      await refresh(true);
-      window.renderClientDirectorySettings();
-    } else {
-      throw new Error(res?.mensaje || "Error al eliminar cliente.");
-    }
-  } catch(err) {
-    console.error(err);
-    alert(`Error al eliminar cliente: ${err.message}`);
-  }
-};
-
-window.openNewClientModalFromSettings = function(defaultName = "") {
-  openModal(`
-    <div class="modal-head">
-      <h2>👤➕ Registrar Nuevo Cliente</h2>
-      <button class="close-button" data-action="close">✕</button>
-    </div>
-    <form id="new-client-form" class="form-grid">
-      <label class="field"><span class="field-label">NOMBRE DEL CLIENTE</span>
-        <input name="name" required value="${escapeHtml(defaultName)}" placeholder="Nombre y apellido o empresa">
-      </label>
-      <label class="field"><span class="field-label">TELÉFONO / WHATSAPP</span>
-        <input name="phone" type="tel" placeholder="Ej. 04141234567 o 58414...">
-      </label>
-      <label class="field"><span class="field-label">¿REQUIERE DELIVERY?</span>
-        <select name="delivery">
-          <option value="No" selected>No — Retira en tienda / taller</option>
-          <option value="Sí">Sí — Se le lleva a domicilio</option>
-        </select>
-      </label>
-      <label class="field"><span class="field-label">ZONA / SECTOR</span>
-        <input name="zona" placeholder="Ej. Norte, Milagro, La Lago...">
-      </label>
-      <label class="field"><span class="field-label">DIRECCIÓN DE ENTREGA</span>
-        <input name="direccion" placeholder="Ej. Calle 72, Edif. Apolo, Apto 4">
-      </label>
-      <div class="modal-footer">
-        <button type="button" class="secondary-button" data-action="close">Cancelar</button>
-        <button type="submit" class="primary-button">💾 Guardar Cliente</button>
-      </div>
-    </form>
-  `);
-
-  $("#new-client-form")?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const btn = e.target.querySelector(".primary-button");
-    btn.disabled = true;
-    btn.textContent = "Guardando...";
-    try {
-      const formPayload = Object.fromEntries(new FormData(e.target));
-      await api("profile_create_client", formPayload);
-      closeModal();
-      await refresh(false);
-      showToast(`✅ Cliente "${formPayload.name}" guardado exitosamente.`);
-      if (typeof window.renderClientDirectorySettings === "function") {
-        window.renderClientDirectorySettings();
-      }
-    } catch(err) {
-      btn.disabled = false;
-      btn.textContent = "💾 Guardar Cliente";
-      alert(`Error al guardar cliente: ${err.message}`);
-    }
-  });
 };
 
 window.filterMotivosChips = function(query) {
@@ -5408,239 +3759,14 @@ function openModal(content) {
   const m = $("#modal");
   if (m) {
     m.innerHTML = `<div class="modal-content">${content}</div>`;
-    m.classList.add("open");
-    if (typeof m.showModal === "function" && !m.open) {
-      try { m.showModal(); } catch(e) {}
-    }
+    m.showModal();
   }
 }
 
 function closeModal() {
   const m = $("#modal");
-  if (m) {
-    m.classList.remove("open");
-    if (typeof m.close === "function" && m.open) {
-      try { m.close(); } catch(e) {}
-    }
-  }
+  if (m) m.close();
 }
-
-function parseMoney(val) {
-  if (val === undefined || val === null || val === "") return 0;
-  if (typeof val === "number") return isNaN(val) ? 0 : val;
-  let s = String(val).replace(/[^0-9.,-]/g, "").trim();
-  if (!s) return 0;
-  if (s.includes(",") && !s.includes(".")) {
-    s = s.replace(",", ".");
-  } else if (s.includes(",") && s.includes(".")) {
-    if (s.lastIndexOf(",") > s.lastIndexOf(".")) {
-      s = s.replace(/\./g, "").replace(",", ".");
-    } else {
-      s = s.replace(/,/g, "");
-    }
-  }
-  const n = parseFloat(s);
-  return isNaN(n) ? 0 : n;
-}
-
-function getOrderFinances(order) {
-  if (!order) return { total: 0, abono: 0, saldo: 0, metodo: "No especificado", status: "unquoted" };
-  
-  let total = parseMoney(order.costo || order.monto || order.total || order.precio || 0);
-  let abono = 0;
-  let saldo = parseMoney(order.saldoPendiente !== undefined ? order.saldoPendiente : order.saldo);
-  let metodo = "";
-  
-  // 1. Atributos directos en el objeto
-  if (order.abono !== undefined && order.abono !== null && order.abono !== "") {
-    abono = parseMoney(order.abono);
-  } else if (order.anticipo !== undefined && order.anticipo !== null && order.anticipo !== "") {
-    abono = parseMoney(order.anticipo);
-  } else if (order.montoPagado !== undefined && order.montoPagado !== null && order.montoPagado !== "") {
-    abono = parseMoney(order.montoPagado);
-  }
-  
-  if (order.metodoPago || order.metodo_pago) {
-    metodo = String(order.metodoPago || order.metodo_pago).trim();
-  }
-
-  const notas = String(order.notas || "");
-
-  // 2. Extraer de notas estructuradas
-  if (notas) {
-    // 2a. Tag oficial [FINANZAS: total=... | abono=... | saldo=... | metodo=...]
-    const finTag = notas.match(/\[FINANZAS:\s*([^\]]+)\]/i);
-    if (finTag) {
-      const tagContent = finTag[1];
-      const totM = tagContent.match(/total=([0-9.,]+)/i);
-      const aboM = tagContent.match(/abono=([0-9.,]+)/i);
-      const salM = tagContent.match(/saldo=([0-9.,]+)/i);
-      const metM = tagContent.match(/metodo=([^|\]]+)/i);
-      if (totM && (!total || total === 0)) total = parseMoney(totM[1]);
-      if (aboM && (!abono || abono === 0)) abono = parseMoney(aboM[1]);
-      if (salM) saldo = parseMoney(salM[1]);
-      if (metM && !metodo) metodo = metM[1].trim();
-    }
-    
-    // 2b. Tag Pedido JJ Express: 💰 Cobro: Total $XX.XX | Anticipo: $YY.YY | Saldo: $ZZ.ZZ | Metodo
-    const cobroMatch = notas.match(/(?:💰|⚡)?\s*Cobro:\s*Total\s*\$?([0-9.,]+)\s*\|\s*Anticipo:\s*\$?([0-9.,]+)\s*\|\s*Saldo:\s*\$?([0-9.,]+)(?:\s*\|\s*([^|\n\r]+))?/i);
-    if (cobroMatch) {
-      if (!total || total === 0) total = parseMoney(cobroMatch[1]);
-      if (!abono || abono === 0) abono = parseMoney(cobroMatch[2]);
-      saldo = parseMoney(cobroMatch[3]);
-      if (!metodo && cobroMatch[4]) metodo = cobroMatch[4].trim();
-    }
-
-    // 2c. Expresiones en texto libre
-    if (!total || total === 0) {
-      const plainTot = notas.match(/(?:Total|Costo|Monto|Precio):\s*\$?([0-9.,]+)/i);
-      if (plainTot) total = parseMoney(plainTot[1]);
-    }
-    if (!abono || abono === 0) {
-      const plainAbo = notas.match(/(?:Anticipo|Abono|Abonó|Canceló|Pagó):\s*\$?([0-9.,]+)/i);
-      if (plainAbo) abono = parseMoney(plainAbo[1]);
-    }
-    const plainSal = notas.match(/(?:Saldo|Resta|Pendiente):\s*\$?([0-9.,]+)/i);
-    if (plainSal) {
-      saldo = parseMoney(plainSal[1]);
-    }
-
-    // 2d. Detección de método de pago en texto si no está establecido
-    if (!metodo || metodo === "Pendiente" || metodo === "No especificado") {
-      if (/punto\s*de\s*venta|punto|pos|tarjeta|d[eé]bito|cr[eé]dito/i.test(notas)) metodo = "Punto de Venta";
-      else if (/pago\s*m[oó]vil|pagomovil|p\.m/i.test(notas)) metodo = "Pago Móvil";
-      else if (/efectivo\s*usd|d[oó]lar|\$|efectivo\s*\$/i.test(notas)) metodo = "Efectivo USD";
-      else if (/efectivo\s*bs|bol[ií]vares|efectivo\s*vef/i.test(notas)) metodo = "Efectivo Bs";
-      else if (/transferencia|banesco|mercantil|provincial|venezuela|bancamiga/i.test(notas)) metodo = "Transferencia";
-      else if (/biopago/i.test(notas)) metodo = "Biopago";
-      else if (/zelle/i.test(notas)) metodo = "Zelle";
-    }
-  }
-
-  // 3. Cálculo de Saldo y Resolución de Estado
-  if (saldo === undefined || isNaN(saldo)) {
-    saldo = Math.max(0, total - abono);
-  }
-
-  // Detectar si el texto declara pago completo o saldo cero
-  const isDeclaredPaid = /\[PAGADO\]|\[SOLVENTE\]|100%\s*PAGAD|100%\s*CANCEL|PAGO\s*COMPLETO|PAGO\s*TOTAL|SOLVENTE|CANCELAD[OA]|CANCEL[OÓ]\s*COMPLETO|SALDO:?\s*\$?0(?:\.00)?(?!\d)/i.test(notas);
-
-  let status = "unquoted";
-
-  if (total <= 0 && abono <= 0) {
-    status = "unquoted"; // Sin cotizar
-    saldo = 0;
-  } else if (total <= 0 && abono > 0) {
-    total = abono;
-    saldo = 0;
-    status = "paid";
-  } else if (isDeclaredPaid || saldo <= 0.01 || (abono >= total && total > 0)) {
-    status = "paid"; // Solvente / 100% Pagado
-    saldo = 0;
-    if (abono === 0) abono = total;
-  } else if (abono > 0 && saldo > 0.01) {
-    status = "partial"; // Abonado parcial
-  } else {
-    status = "pending"; // Pendiente total
-    saldo = total;
-  }
-
-  return {
-    total: Math.round(total * 100) / 100,
-    abono: Math.round(abono * 100) / 100,
-    saldo: Math.round(saldo * 100) / 100,
-    metodo: metodo || "Pendiente",
-    status
-  };
-}
-window.getOrderFinances = getOrderFinances;
-
-// Cotización rápida en 1 clic
-window.openQuickQuoteModal = function(orderId) {
-  const allTarget = [...(state.data?.finishedOrders || []), ...(state.data?.allOrders || []), ...(state.data?.myOrders || [])];
-  const order = allTarget.find(o => String(o.id).trim() === String(orderId).trim());
-  if (!order) {
-    alert("No se encontró el pedido " + orderId);
-    return;
-  }
-  const f = getOrderFinances(order);
-  openModal(`
-    <div class="modal-head">
-      <h2>🏷️ Cotizar Pedido ${escapeHtml(order.id)}</h2>
-      <button class="close-button" data-action="close">×</button>
-    </div>
-    <div style="padding:16px; background:var(--bg-card);">
-      <div style="font-size:13px; margin-bottom:14px; background:var(--bg-main); padding:10px; border-radius:8px; border:1px solid var(--border-color);">
-        <div>👤 Cliente: <strong>${escapeHtml(order.cliente)}</strong></div>
-        <div>📦 Trabajo: <strong>${escapeHtml(order.tipo)}</strong> ${order.motivo ? `(${escapeHtml(order.motivo)})` : ''}</div>
-      </div>
-      <form id="quick-quote-form" class="form-grid" onsubmit="event.preventDefault(); window.saveQuickQuote('${escapeHtml(order.id)}');">
-        <label class="field">
-          <span class="field-label">Precio Total Cotizado ($):</span>
-          <input type="number" id="quick-quote-total" step="0.01" min="0.01" value="${f.total > 0 ? f.total : ''}" placeholder="Ej. 15.00" required style="font-size:16px; font-weight:bold; padding:8px;">
-        </label>
-        <label class="field">
-          <span class="field-label">Anticipo / Abono Recibido ($):</span>
-          <input type="number" id="quick-quote-abono" step="0.01" min="0" value="${f.abono > 0 ? f.abono : '0.00'}" placeholder="0.00" style="padding:8px;">
-        </label>
-        <label class="field">
-          <span class="field-label">Método de Cobro:</span>
-          <select id="quick-quote-metodo" style="padding:8px;">
-            <option value="Punto de Venta" ${f.metodo.includes("Punto") ? "selected" : ""}>💳 Punto de Venta (POS)</option>
-            <option value="Pago Móvil" ${f.metodo.includes("Móvil") || f.metodo.includes("Movil") ? "selected" : ""}>📱 Pago Móvil</option>
-            <option value="Efectivo USD" ${f.metodo.includes("USD") || f.metodo.includes("Dólar") ? "selected" : ""}>💵 Efectivo USD ($)</option>
-            <option value="Efectivo Bs" ${f.metodo.includes("Bs") ? "selected" : ""}>🇻🇪 Efectivo Bs</option>
-            <option value="Transferencia" ${f.metodo.includes("Transferencia") ? "selected" : ""}>🏦 Transferencia</option>
-            <option value="Zelle" ${f.metodo.includes("Zelle") ? "selected" : ""}>🇺🇸 Zelle</option>
-            <option value="Biopago" ${f.metodo.includes("Biopago") ? "selected" : ""}>👆 Biopago</option>
-          </select>
-        </label>
-        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
-          <button type="button" class="secondary-button" data-action="close">Cancelar</button>
-          <button type="submit" class="primary-button" style="background:#10b981; font-weight:bold;">Guardar Cotización</button>
-        </div>
-      </form>
-    </div>
-  `);
-};
-
-window.saveQuickQuote = async function(orderId) {
-  const tot = parseFloat(document.getElementById("quick-quote-total")?.value || 0);
-  const abo = parseFloat(document.getElementById("quick-quote-abono")?.value || 0);
-  const met = document.getElementById("quick-quote-metodo")?.value || "Efectivo USD";
-  if (tot <= 0) {
-    alert("Por favor ingresa un precio válido.");
-    return;
-  }
-  const sal = Math.max(0, tot - abo);
-  const finTag = `[FINANZAS: total=${tot.toFixed(2)} | abono=${abo.toFixed(2)} | saldo=${sal.toFixed(2)} | metodo=${met}]`;
-  
-  const allTarget = [...(state.data?.finishedOrders || []), ...(state.data?.allOrders || []), ...(state.data?.myOrders || [])];
-  const order = allTarget.find(o => String(o.id).trim() === String(orderId).trim());
-  if (!order) return;
-
-  let currentNotas = String(order.notas || "");
-  let newNotas = currentNotas.includes("[FINANZAS:") ? currentNotas.replace(/\[FINANZAS:[^\]]+\]/i, finTag) : (finTag + "\n" + currentNotas);
-
-  try {
-    await api("profile_save_cost", { id: orderId, costo: tot });
-    await api("profile_update_order", { id: orderId, changes: { notas: newNotas } });
-    allTarget.forEach(o => {
-      if (String(o.id).trim() === String(orderId).trim()) {
-        o.costo = tot;
-        o.abono = abo;
-        o.metodoPago = met;
-        o.notas = newNotas;
-        o._fin = getOrderFinances(o);
-      }
-    });
-    showToast(`✅ Pedido ${orderId} cotizado: $${tot.toFixed(2)}`);
-    closeModal();
-    if (typeof render === "function") render();
-  } catch (err) {
-    alert("Error al guardar cotización: " + err.message);
-  }
-};
 
 function detail(order) {
   state.selectedOrder = order;
@@ -5699,51 +3825,31 @@ function detail(order) {
     `;
   }
 
-  // AVISO / MODAL LIMITANTE DE PRIMERA APERTURA (Compacto y no invasivo para Managers)
+  // AVISO / MODAL LIMITANTE DE PRIMERA APERTURA (Para TODOS los trabajadores y Managers como Sra. Julieta)
   let gatekeeperBanner = '';
   if (active(order) && (order.estado === 'Pendiente' || !order.inicioProduccion)) {
-    if (isLead()) {
-      gatekeeperBanner = `
-        <div style="background:rgba(14,165,233,0.08); border:1.5px solid #0284c7; border-radius:10px; padding:10px 14px; margin-bottom:14px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
-          <div style="display:flex; align-items:center; gap:8px;">
-            <i class="fas fa-bolt" style="color:#0ea5e9; font-size:15px;"></i>
-            <span style="font-weight:800; font-size:12.5px; color:var(--text-main);">Fase de Inicio Rápido:</span>
-            <span style="font-size:11.5px; color:var(--text-muted);">(Selecciona fase para arrancar)</span>
+    gatekeeperBanner = `
+      <div style="background:linear-gradient(135deg, rgba(14,165,233,0.1), rgba(139,92,246,0.1)); border:2px solid #0ea5e9; border-radius:14px; padding:14px; margin-bottom:16px;">
+        <div style="font-weight:900; color:#0284c7; font-size:14px; display:flex; align-items:center; gap:8px;">
+          <i class="fas fa-bolt" style="color:#0ea5e9;"></i> PASO OBLIGATORIO: ¿EN QUÉ FASE COMENZARÁS ESTE PEDIDO?
+        </div>
+        <p style="font-size:12px; color:var(--text-muted); margin:6px 0 12px 0;">
+          Para registrar las métricas exactas de tiempo y evitar confusiones en el taller, indica la etapa en que iniciarás:
+        </p>
+        <div class="gatekeeper-card-grid">
+          <div class="gatekeeper-choice-card diseno" onclick="setOrderPhase('${escapeHtml(order.id)}', 'diseno')">
+            <i class="fas fa-palette" style="font-size:1.8rem; color:#8b5cf6;"></i>
+            <strong style="color:#7c3aed; font-size:13px;">Fase de Diseño Gráfico</strong>
+            <span style="font-size:11px; color:var(--text-muted);">Elaboración previa en PC. No consume tiempo de mesa de producción.</span>
           </div>
-          <div style="display:flex; gap:8px;">
-            <button type="button" class="secondary-button" onclick="setOrderPhase('${escapeHtml(order.id)}', 'diseno')" style="background:#7c3aed; color:white; border:none; padding:6px 12px; font-size:12px; font-weight:700; border-radius:6px; cursor:pointer;">
-              🎨 Iniciar Diseño
-            </button>
-            <button type="button" class="secondary-button" onclick="setOrderPhase('${escapeHtml(order.id)}', 'produccion')" style="background:#059669; color:white; border:none; padding:6px 12px; font-size:12px; font-weight:700; border-radius:6px; cursor:pointer;">
-              🛠️ Iniciar Mesa
-            </button>
+          <div class="gatekeeper-choice-card produccion" onclick="setOrderPhase('${escapeHtml(order.id)}', 'produccion')">
+            <i class="fas fa-tools" style="font-size:1.8rem; color:#10b981;"></i>
+            <strong style="color:#059669; font-size:13px;">Fase de Producción en Mesa</strong>
+            <span style="font-size:11px; color:var(--text-muted);">Corte, armado, sublimación, stickers. ⏱️ <strong>Inicia cronómetro en vivo</strong>.</span>
           </div>
         </div>
-      `;
-    } else {
-      gatekeeperBanner = `
-        <div style="background:linear-gradient(135deg, rgba(14,165,233,0.1), rgba(139,92,246,0.1)); border:2px solid #0ea5e9; border-radius:14px; padding:14px; margin-bottom:16px;">
-          <div style="font-weight:900; color:#0284c7; font-size:14px; display:flex; align-items:center; gap:8px;">
-            <i class="fas fa-bolt" style="color:#0ea5e9;"></i> PASO OBLIGATORIO: ¿EN QUÉ FASE COMENZARÁS ESTE PEDIDO?
-          </div>
-          <p style="font-size:12px; color:var(--text-muted); margin:6px 0 12px 0;">
-            Para registrar las métricas exactas de tiempo y evitar confusiones en el taller, indica la etapa en que iniciarás:
-          </p>
-          <div class="gatekeeper-card-grid">
-            <div class="gatekeeper-choice-card diseno" onclick="setOrderPhase('${escapeHtml(order.id)}', 'diseno')">
-              <i class="fas fa-palette" style="font-size:1.8rem; color:#8b5cf6;"></i>
-              <strong style="color:#7c3aed; font-size:13px;">Fase de Diseño Gráfico</strong>
-              <span style="font-size:11px; color:var(--text-muted);">Elaboración previa en PC. No consume tiempo de mesa de producción.</span>
-            </div>
-            <div class="gatekeeper-choice-card produccion" onclick="setOrderPhase('${escapeHtml(order.id)}', 'produccion')">
-              <i class="fas fa-tools" style="font-size:1.8rem; color:#10b981;"></i>
-              <strong style="color:#059669; font-size:13px;">Fase de Producción en Mesa</strong>
-              <span style="font-size:11px; color:var(--text-muted);">Corte, armado, sublimación, stickers. ⏱️ <strong>Inicia cronómetro en vivo</strong>.</span>
-            </div>
-          </div>
-        </div>
-      `;
-    }
+      </div>
+    `;
   }
 
   // Renderizado de Sub-Ítems / Lista de Trabajos dentro del Pedido
@@ -5786,8 +3892,6 @@ function detail(order) {
       </div>
     `;
   }
-
-  const fin = getOrderFinances(order);
 
   openModal(`
     <div class="modal-head"><div><p class="eyebrow">${escapeHtml(order.id)}</p><h2>${escapeHtml(order.cliente)}</h2></div><button class="close-button" data-action="close">×</button></div>
@@ -5888,14 +3992,9 @@ function detail(order) {
         `;
       })()}
       
-      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px dashed var(--border-color); padding-bottom:6px;">
+      <div style="display:flex; justify-content:space-between; border-bottom:1px dashed var(--border-color); padding-bottom:6px;">
         <span style="font-weight:700; color:var(--text-muted); font-size:12px;">TELÉFONO WHATSAPP:</span>
-        <div style="display:flex; align-items:center; gap:6px;">
-          <strong style="color:var(--text-main);">${escapeHtml(order.telefono || "No registrado")}</strong>
-          <button type="button" class="secondary-button" style="padding:2px 8px; font-size:11px; cursor:pointer;" onclick="openEditOrderPhoneModal('${escapeHtml(order.id)}')">
-            ✏️ ${order.telefono ? 'Cambiar Teléfono' : '➕ Agregar Teléfono'}
-          </button>
-        </div>
+        <strong style="color:var(--text-main);">${escapeHtml(order.telefono || "No registrado")}</strong>
       </div>
 
       ${isLead() ? `
@@ -5919,70 +4018,18 @@ function detail(order) {
       </div>
 
       ${isLead() ? `
-        <div style="background:rgba(16,185,129,.08); border:1.5px solid #10b981; border-radius:10px; padding:12px; margin:8px 0;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
-            <span style="font-weight:800; color:#059669; font-size:12.5px; display:flex; align-items:center; gap:6px;">
-              💵 CONTROL FINANCIERO & COBRANZA
-            </span>
-            <span style="font-size:11px; font-weight:800; padding:2px 8px; border-radius:12px; ${
-              fin.status === 'paid' ? 'background:#10b981; color:white;' :
-              fin.status === 'partial' ? 'background:#f59e0b; color:white;' :
-              fin.status === 'pending' ? 'background:#ef4444; color:white;' :
-              'background:#6b7280; color:white;'
-            }">
-              ${fin.status === 'paid' ? '🟢 Solvente (100% Pagado)' :
-                fin.status === 'partial' ? '🟡 Saldo Pendiente: $' + fin.saldo.toFixed(2) :
-                fin.status === 'pending' ? '🔴 Por Cobrar: $' + fin.saldo.toFixed(2) :
-                '⚪ Sin Cotizar'}
-            </span>
-          </div>
-
-          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; background:var(--bg-card); padding:8px; border-radius:8px; border:1px solid var(--border-color); text-align:center; margin-bottom:10px;">
-            <div>
-              <div style="font-size:10.5px; color:var(--text-muted); font-weight:700;">PRECIO TOTAL</div>
-              <div style="font-size:15px; font-weight:900; color:var(--text-main);">$${fin.total.toFixed(2)}</div>
-            </div>
-            <div>
-              <div style="font-size:10.5px; color:#059669; font-weight:700;">ABONO / ANTICIPO</div>
-              <div style="font-size:15px; font-weight:900; color:#059669;">$${fin.abono.toFixed(2)}</div>
-            </div>
-            <div>
-              <div style="font-size:10.5px; color:${fin.saldo > 0 ? '#ef4444' : '#10b981'}; font-weight:700;">SALDO PENDIENTE</div>
-              <div style="font-size:15px; font-weight:900; color:${fin.saldo > 0 ? '#ef4444' : '#10b981'};">$${fin.saldo.toFixed(2)}</div>
-            </div>
-          </div>
-
-          <div style="font-size:11.5px; color:var(--text-muted); margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;">
-            <span>Método registrado: <strong>${escapeHtml(fin.metodo)}</strong></span>
-          </div>
-
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="primary-button" onclick="window.openQuickPaymentEdit('${escapeHtml(order.id)}')" style="flex:1; padding:7px 10px; font-size:11.5px; background:#059669; min-width:140px;">
-              💵 Cobrar / Editar $
-            </button>
-            <button type="button" class="secondary-button" onclick="window.generateDeliveryNote('${escapeHtml(order.id)}')" style="flex:1; padding:7px 10px; font-size:11.5px; background:#4f46e5; color:white; border:none; min-width:140px;">
-              📄 Nota de Entrega Formal
-            </button>
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px dashed var(--border-color); padding-bottom:6px; background:rgba(16,185,129,.1); padding:8px; border-radius:6px;">
+          <span style="font-weight:700; color:#059669; font-size:12px;">💵 PRECIO / COSTO COBRADO ($):</span>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <input type="number" step="0.01" id="order-cost-input" value="${order.costo || 0}" style="width:90px; padding:4px 8px; border-radius:6px; border:1px solid #059669; font-weight:bold;">
+            <button type="button" class="primary-button" id="save-cost-btn" onclick="saveOrderCost('${escapeHtml(order.id)}')" data-action="save-cost" data-id="${escapeHtml(order.id)}" style="padding:4px 8px; font-size:11px; background:#059669;">💾 Guardar $</button>
           </div>
         </div>
-      ` : `
-        <div style="margin:8px 0;">
-          <button type="button" class="secondary-button" onclick="window.generateDeliveryNote('${escapeHtml(order.id)}')" style="width:100%; padding:8px 12px; font-size:12px; background:#4f46e5; color:white; border:none; border-radius:8px; font-weight:bold;">
-            📄 Ver / Imprimir Nota de Entrega Formal
-          </button>
-        </div>
-      `}
+      ` : ''}
       
-      <div style="display:flex; flex-direction:column; gap:6px; border-bottom:1px dashed var(--border-color); padding-bottom:10px;">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <span style="font-weight:800; color:var(--text-muted); font-size:12px; display:flex; align-items:center; gap:6px;">
-            📝 DESCRIPCIÓN Y ESPECIFICACIONES:
-          </span>
-          <button type="button" class="secondary-button" onclick="window.openEditOrderDescriptionModal('${escapeHtml(order.id)}')" style="padding:3px 8px; font-size:11px; border-radius:6px; background:var(--bg-card); border:1px solid var(--border-color); cursor:pointer;">
-            ✏️ Editar Descripción
-          </button>
-        </div>
-        <div class="order-desc-multiline order-desc-box" style="font-size:13.5px; background:var(--bg-main); padding:10px 12px; border-radius:8px; color:var(--text-main); border:1px solid var(--border-color);">${order.descripcion ? escapeHtml(order.descripcion).replace(/\n/g, '<br/>') : '<em style="color:var(--text-muted);">Sin descripción registrada</em>'}</div>
+      <div style="display:flex; flex-direction:column; gap:4px; border-bottom:1px dashed var(--border-color); padding-bottom:6px;">
+        <span style="font-weight:700; color:var(--text-muted); font-size:12px;">DESCRIPCIÓN / MEDIDAS:</span>
+        <p style="font-size:14px; background:var(--bg-main); padding:8px; border-radius:6px; color:var(--text-main);">${escapeHtml(order.descripcion || "Sin descripción")}</p>
       </div>
       
       <div style="margin-top:6px; border-bottom:1px dashed var(--border-color); padding-bottom:8px;">
@@ -5998,18 +4045,12 @@ function detail(order) {
                   </a>
                 </div>
               ` : ''}
+
               ${refLinks.length ? `
           <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;">
-            ${refLinks.map((link, idx) => {
-              const lLower = link.toLowerCase();
-              const isVid = lLower.includes('.mp4') || lLower.includes('.webm') || lLower.includes('.mov') || lLower.includes('tiktok.com') || lLower.includes('instagram.com') || lLower.includes('youtube.com');
-              if (isVid) {
-                return `<button type="button" class="secondary-button ref-video-badge" onclick="window.openVideoRefModal('${escapeHtml(link)}')" style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; background:#111827; color:#38bdf8; border:1px solid #38bdf8; padding:5px 10px; font-size:12px; font-weight:bold; border-radius:6px;">🎥 Ver Video Ref ${idx + 1} ▶</button>`;
-              }
-              return `<a href="${escapeHtml(link)}" target="_blank" rel="noopener" class="secondary-button" style="color:var(--primary-color);">🖼️ Ref ${idx + 1}</a>`;
-            }).join("")}
+            ${refLinks.map((link, idx) => `<a href="${escapeHtml(link)}" target="_blank" rel="noopener" class="secondary-button" style="color:var(--primary-color);">🖼️ Ref ${idx + 1}</a>`).join("")}
           </div>
-        ` : `<p style="font-size:12px; color:var(--text-muted); margin:4px 0 0 0;">Sin fotos ni videos de referencia adjuntos. Puedes añadirlos ahora.</p>`}
+        ` : `<p style="font-size:12px; color:var(--text-muted); margin:4px 0 0 0;">Sin fotos de referencia adjuntas. Puedes añadirlas ahora.</p>`}
       </div>
 
       ${eviLinks.length ? `
@@ -6035,21 +4076,15 @@ function detail(order) {
         </div>
       </div>
     </div>
-    <div class="modal-order-actions-wrap" style="margin-top:20px; border-top:1px solid var(--border-color); padding-top:14px; display:flex; flex-direction:column; gap:8px;">
-      ${rawPhone ? `
-        <button type="button" class="secondary-button" style="background:#25D366; color:white; text-align:center; display:flex; align-items:center; justify-content:center; gap:8px; width:100%; font-weight:800; font-size:13px; padding:10px 14px; border:none; border-radius:8px; box-shadow:0 2px 6px rgba(37,211,102,0.25); cursor:pointer;" data-action="notify-wa-corporate" data-id="${escapeHtml(order.id)}" data-phone="${escapeHtml(order.telefono)}" data-client="${escapeHtml(order.cliente)}" data-type="${escapeHtml(order.tipo)}" data-motivo="${escapeHtml(order.motivo || '')}">
-          <i class="fab fa-whatsapp" style="font-size:16px;"></i> Notificar por WhatsApp al Cliente
-        </button>
-      ` : ""}
-      ${isLead() ? `
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:8px;">
-          ${!active(order) ? `<button class="secondary-button" style="background:var(--primary-color); color:white; border:none; padding:8px 10px; font-size:12px; font-weight:700; border-radius:8px; cursor:pointer;" data-action="reopen-order" data-id="${escapeHtml(order.id)}">🔄 Reabrir</button>` : ''}
-          ${order.estado !== "Entregado" ? `<button class="secondary-button" style="background:var(--success-color); color:white; border:none; padding:8px 10px; font-size:12px; font-weight:700; border-radius:8px; cursor:pointer;" data-action="mark-delivered" data-id="${escapeHtml(order.id)}">📦 Entregado</button>` : ''}
-          <button class="secondary-button" style="background:#0ea5e9; color:white; border:none; padding:8px 10px; font-size:12px; font-weight:700; border-radius:8px; cursor:pointer;" data-action="add-evidence-photos" data-id="${escapeHtml(order.id)}">📷 Evidencia</button>
-          <button class="secondary-button" style="background:#ef4444; color:white; border:none; padding:8px 10px; font-size:12px; font-weight:700; border-radius:8px; cursor:pointer;" data-action="delete-order" data-id="${escapeHtml(order.id)}">🗑️ Eliminar</button>
-        </div>
-      ` : ""}
-    </div>
+    ${rawPhone ? `<div class="actions" style="margin-top:16px;"><button type="button" class="secondary-button" style="background:#25D366; color:white; text-align:center; display:block; width:100%; font-weight:bold; padding:10px; border:none;" data-action="notify-wa-corporate" data-id="${escapeHtml(order.id)}" data-phone="${escapeHtml(order.telefono)}" data-client="${escapeHtml(order.cliente)}" data-type="${escapeHtml(order.tipo)}" data-motivo="${escapeHtml(order.motivo || '')}">📲 Notificar por WhatsApp</button></div>` : ""}
+    ${isLead() ? `
+      <div class="actions" style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+        ${!active(order) ? `<button class="secondary-button" style="background:var(--primary-color); color:white; border:none; flex:1;" data-action="reopen-order" data-id="${escapeHtml(order.id)}">🔄 Reabrir Proyecto</button>` : ''}
+        ${order.estado !== "Entregado" ? `<button class="secondary-button" style="background:var(--success-color); color:white; border:none; flex:1;" data-action="mark-delivered" data-id="${escapeHtml(order.id)}">📦 Marcar Entregado</button>` : ''}
+        <button class="secondary-button" style="background:#0ea5e9; color:white; border:none; flex:1;" data-action="add-evidence-photos" data-id="${escapeHtml(order.id)}">📷 Añadir Fotos de Evidencia</button>
+        <button class="secondary-button" style="background:#d32f2f; color:white; width:100%; border:none;" data-action="delete-order" data-id="${escapeHtml(order.id)}">🗑️ Eliminar Pedido del Sistema</button>
+      </div>
+    ` : ""}
   `);
   
   $("#status-change-select")?.addEventListener("change", async (e) => {
@@ -6109,71 +4144,6 @@ function detail(order) {
   });
 }
 
-window.openEditOrderDescriptionModal = function(orderId) {
-  const allOrders = [...(state.data?.allOrders || []), ...(state.data?.myOrders || []), ...(state.data?.finishedOrders || []), ...(state.orders || [])];
-  const order = allOrders.find(o => String(o.id).trim() === String(orderId).trim());
-  if (!order) {
-    alert("No se encontró el pedido solicitado.");
-    return;
-  }
-  
-  const currentDesc = order.descripcion || '';
-  
-  if (typeof Swal !== 'undefined') {
-    Swal.fire({
-      title: 'Editar Descripción / Especificaciones',
-      html: `
-        <div style="text-align:left; font-size:12px; color:var(--text-muted); margin-bottom:8px;">
-          💡 Los saltos de línea (<kbd>Enter</kbd>) se guardarán tal cual estilo WhatsApp.
-        </div>
-        <textarea id="swal-edit-desc" style="width:100%; min-height:150px; padding:10px; font-family:inherit; font-size:13.5px; border-radius:8px; border:1.5px solid #0284c7; box-sizing:border-box; resize:vertical; line-height:1.5;">${escapeHtml(currentDesc)}</textarea>
-      `,
-      showCancelButton: true,
-      confirmButtonText: '💾 Guardar Cambios',
-      cancelButtonText: 'Cancelar',
-      confirmButtonColor: '#0284c7',
-      focusConfirm: false,
-      preConfirm: () => {
-        const val = document.getElementById('swal-edit-desc')?.value;
-        return val !== undefined ? val : '';
-      }
-    }).then(async (result) => {
-      if (result.isConfirmed) {
-        const newDesc = result.value.trim();
-        try {
-          await api("profile_update_order", {
-            id: order.id,
-            user: state.session?.name || "Manager",
-            changes: { descripcion: newDesc }
-          });
-          order.descripcion = newDesc;
-          allOrders.filter(o => String(o.id).trim() === String(order.id).trim()).forEach(o => { o.descripcion = newDesc; });
-          showToast('Descripción actualizada con éxito.');
-          detail(order);
-          render();
-        } catch(err) {
-          Swal.fire('Error', 'No se pudo guardar la descripción: ' + err.message, 'error');
-        }
-      }
-    });
-  } else {
-    const newDesc = prompt("Modifica la descripción del pedido (se respetan saltos de línea):", currentDesc);
-    if (newDesc !== null) {
-      api("profile_update_order", {
-        id: order.id,
-        user: state.session?.name || "Manager",
-        changes: { descripcion: newDesc.trim() }
-      }).then(() => {
-        order.descripcion = newDesc.trim();
-        allOrders.filter(o => String(o.id).trim() === String(order.id).trim()).forEach(o => { o.descripcion = newDesc.trim(); });
-        showToast('Descripción actualizada con éxito.');
-        detail(order);
-        render();
-      }).catch(err => alert("Error: " + err.message));
-    }
-  }
-};
-
 window.saveOrderCost = async function(orderId) {
   const input = document.getElementById("order-cost-input");
   const btn = document.getElementById("save-cost-btn");
@@ -6206,551 +4176,6 @@ window.saveOrderCost = async function(orderId) {
     }
     alert(`Error al guardar costo: ${err.message}`);
   }
-};
-
-window.saveOrderPayment = async function(orderId, total, abono, metodo, refNote) {
-  total = parseFloat(total) || 0;
-  abono = parseFloat(abono) || 0;
-  metodo = String(metodo || "Pendiente").trim();
-  refNote = String(refNote || "").trim();
-
-  const saldo = Math.max(0, total - abono);
-
-  const allTarget = [...(state.data?.finishedOrders || []), ...(state.data?.allOrders || []), ...(state.data?.myOrders || [])];
-  const order = allTarget.find(o => String(o.id).trim() === String(orderId).trim());
-  if (!order) {
-    alert("No se encontró el pedido en el sistema.");
-    return;
-  }
-
-  const finTag = `[FINANZAS: total=${total.toFixed(2)} | abono=${abono.toFixed(2)} | saldo=${saldo.toFixed(2)} | metodo=${metodo}${refNote ? ' | ref=' + refNote : ''}]`;
-  
-  let currentNotas = String(order.notas || "");
-  let newNotas = "";
-  if (currentNotas.includes("[FINANZAS:")) {
-    newNotas = currentNotas.replace(/\[FINANZAS:[^\]]+\]/i, finTag);
-  } else {
-    newNotas = finTag + (currentNotas ? "\n" + currentNotas : "");
-  }
-
-  try {
-    await api("profile_save_cost", { id: orderId, costo: total });
-    await api("profile_update_order", { id: orderId, changes: { notas: newNotas } });
-
-    allTarget.forEach(o => {
-      if (String(o.id).trim() === String(orderId).trim()) {
-        o.costo = total;
-        o.abono = abono;
-        o.metodoPago = metodo;
-        o.notas = newNotas;
-      }
-    });
-
-    showToast(`💵 Finanzas actualizadas: Total $${total.toFixed(2)} | Abono $${abono.toFixed(2)} | Saldo $${saldo.toFixed(2)}`);
-    closeModal();
-    await refresh(false);
-  } catch (err) {
-    alert(`Error al guardar datos de pago: ${err.message}`);
-  }
-};
-
-window.openQuickPaymentEdit = function(orderId) {
-  const allTarget = [...(state.data?.finishedOrders || []), ...(state.data?.allOrders || []), ...(state.data?.myOrders || [])];
-  const order = allTarget.find(o => String(o.id).trim() === String(orderId).trim());
-  if (!order) {
-    alert("No se encontró el pedido " + orderId);
-    return;
-  }
-  const fin = getOrderFinances(order);
-
-  openModal(`
-    <div class="modal-head">
-      <div>
-        <p class="eyebrow">${escapeHtml(order.id)}</p>
-        <h2 style="margin:0;">💵 Registro y Control de Cobranza</h2>
-      </div>
-      <button class="close-button" data-action="close">×</button>
-    </div>
-    
-    <div style="background:var(--bg-main); padding:12px; border-radius:8px; border:1px solid var(--border-color); margin-top:10px; margin-bottom:14px;">
-      <div style="font-size:13px; font-weight:bold; color:var(--text-main);">${escapeHtml(order.cliente)}</div>
-      <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">${escapeHtml(order.tipo)} ${order.motivo ? '· ' + escapeHtml(order.motivo) : ''}</div>
-    </div>
-
-    <form id="quick-payment-form" class="form-grid" style="gap:12px;">
-      <div class="form-inline" style="gap:10px;">
-        <label class="field" style="flex:1;">
-          <span class="field-label" style="font-size:11px;">PRECIO TOTAL ($ USD)</span>
-          <input type="number" step="0.01" min="0" id="qp-total-input" value="${fin.total || ''}" placeholder="0.00" required style="font-weight:bold; font-size:14px;">
-        </label>
-        <label class="field" style="flex:1;">
-          <span class="field-label" style="font-size:11px;">ANTICIPO / ABONO ($ USD)</span>
-          <input type="number" step="0.01" min="0" id="qp-abono-input" value="${fin.abono || ''}" placeholder="0.00" style="font-weight:bold; font-size:14px; color:#059669;">
-        </label>
-      </div>
-
-      <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(16,185,129,0.08); padding:8px 12px; border-radius:8px; border:1px dashed #10b981;">
-        <span style="font-size:12px; font-weight:700; color:#059669;">SALDO PENDIENTE CALCULADO:</span>
-        <strong id="qp-calc-saldo" style="font-size:15px; color:${fin.saldo > 0 ? '#ef4444' : '#10b981'};">$${fin.saldo.toFixed(2)}</strong>
-      </div>
-
-      <div style="display:flex; gap:6px; flex-wrap:wrap;">
-        <button type="button" class="secondary-button" id="qp-mark-paid-btn" style="font-size:11px; padding:5px 10px; background:#10b981; color:white; border:none; border-radius:6px; font-weight:bold; cursor:pointer;">
-          ✅ Marcar 100% Cancelado / Solvente
-        </button>
-        <button type="button" class="secondary-button" id="qp-mark-50-btn" style="font-size:11px; padding:5px 10px; background:#0ea5e9; color:white; border:none; border-radius:6px; cursor:pointer;">
-          50% de Anticipo
-        </button>
-      </div>
-
-      <label class="field">
-        <span class="field-label" style="font-size:11px;">FORMA / MÉTODO DE PAGO</span>
-        <select id="qp-metodo-select">
-          <option value="Pago Móvil" ${fin.metodo === 'Pago Móvil' ? 'selected' : ''}>Pago Móvil</option>
-          <option value="Efectivo USD" ${fin.metodo === 'Efectivo USD' ? 'selected' : ''}>Efectivo USD ($)</option>
-          <option value="Efectivo Bs" ${fin.metodo === 'Efectivo Bs' ? 'selected' : ''}>Efectivo Bolívares (Bs)</option>
-          <option value="Zelle" ${fin.metodo === 'Zelle' ? 'selected' : ''}>Zelle</option>
-          <option value="Punto de Venta" ${fin.metodo === 'Punto de Venta' ? 'selected' : ''}>Punto de Venta</option>
-          <option value="Transferencia" ${fin.metodo === 'Transferencia' ? 'selected' : ''}>Transferencia Bancaria</option>
-          <option value="Pendiente" ${(!fin.metodo || fin.metodo === 'Pendiente') ? 'selected' : ''}>Pendiente / Sin Definir</option>
-        </select>
-      </label>
-
-      <label class="field">
-        <span class="field-label" style="font-size:11px;">N° REFERENCIA / BANCO / OBSERVACIÓN</span>
-        <input type="text" id="qp-ref-input" placeholder="Ej: Ref 4821 Banesco / Pagó en efectivo mostrador">
-      </label>
-
-      <div class="modal-footer" style="margin-top:8px;">
-        <button type="button" class="secondary-button" data-action="close">Cancelar</button>
-        <button type="submit" class="primary-button" style="background:#059669;">💾 Guardar Finanzas</button>
-      </div>
-    </form>
-  `);
-
-  const tInput = document.getElementById("qp-total-input");
-  const aInput = document.getElementById("qp-abono-input");
-  const sLabel = document.getElementById("qp-calc-saldo");
-
-  const recalc = () => {
-    const tot = parseFloat(tInput?.value || 0) || 0;
-    const abo = parseFloat(aInput?.value || 0) || 0;
-    const sld = Math.max(0, tot - abo);
-    if (sLabel) {
-      sLabel.textContent = "$" + sld.toFixed(2);
-      sLabel.style.color = sld > 0 ? "#ef4444" : "#10b981";
-    }
-  };
-
-  tInput?.addEventListener("input", recalc);
-  aInput?.addEventListener("input", recalc);
-
-  document.getElementById("qp-mark-paid-btn")?.addEventListener("click", () => {
-    const tot = parseFloat(tInput?.value || 0) || 0;
-    if (tot > 0) {
-      if (aInput) aInput.value = tot.toFixed(2);
-      recalc();
-    } else {
-      alert("Ingresa primero el precio total.");
-    }
-  });
-
-  document.getElementById("qp-mark-50-btn")?.addEventListener("click", () => {
-    const tot = parseFloat(tInput?.value || 0) || 0;
-    if (tot > 0) {
-      if (aInput) aInput.value = (tot / 2).toFixed(2);
-      recalc();
-    } else {
-      alert("Ingresa primero el precio total.");
-    }
-  });
-
-  document.getElementById("quick-payment-form")?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const btn = e.target.querySelector(".primary-button");
-    if (btn) {
-      btn.disabled = true;
-      btn.textContent = "⏳ Guardando...";
-    }
-    const tot = parseFloat(tInput?.value || 0) || 0;
-    const abo = parseFloat(aInput?.value || 0) || 0;
-    const met = document.getElementById("qp-metodo-select")?.value || "";
-    const ref = document.getElementById("qp-ref-input")?.value || "";
-    await window.saveOrderPayment(orderId, tot, abo, met, ref);
-  });
-};
-
-window.generateDeliveryNote = function(orderId) {
-  const allTarget = [...(state.data?.finishedOrders || []), ...(state.data?.allOrders || []), ...(state.data?.myOrders || [])];
-  const order = allTarget.find(o => String(o.id).trim() === String(orderId).trim());
-  if (!order) {
-    alert("No se encontró el pedido " + orderId);
-    return;
-  }
-  const fin = getOrderFinances(order);
-
-  let subItemsList = [];
-  if (Array.isArray(order.subItems) && order.subItems.length) {
-    subItemsList = order.subItems;
-  } else if (typeof order.subItems === 'string') {
-    try { subItemsList = JSON.parse(order.subItems); } catch(e){}
-  }
-
-  openModal(`
-    <div class="modal-head">
-      <div>
-        <p class="eyebrow">COMPROBANTE OFICIAL</p>
-        <h2 style="margin:0;">📄 Nota de Entrega NE-${escapeHtml(order.id)}</h2>
-      </div>
-      <button class="close-button" data-action="close">×</button>
-    </div>
-
-    <!-- Vista previa de la Nota de Entrega Formal -->
-    <div style="background:#ffffff; color:#111827; padding:20px; border-radius:10px; border:2px solid #1e40af; margin-top:12px; margin-bottom:16px; font-family:'Segoe UI', Arial, sans-serif; max-height:480px; overflow-y:auto; box-shadow:0 4px 12px rgba(0,0,0,0.15);">
-      <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid #1e40af; padding-bottom:12px; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
-        <div>
-          <h2 style="margin:0; font-size:20px; color:#1e40af; font-weight:900; letter-spacing:0.5px;">CREACIONES JJ, C.A.</h2>
-          <div style="font-size:11px; color:#4b5563; font-weight:600; margin-top:2px;">Ochoa & Risquez · Diseño Gráfico, Papelería Creativa & DTF</div>
-          <div style="font-size:10px; color:#6b7280; margin-top:2px;">RIF: J-50129482-1 · Taller Principal</div>
-        </div>
-        <div style="background:#1e40af; color:white; padding:6px 14px; border-radius:6px; text-align:center;">
-          <div style="font-size:10px; font-weight:bold; text-transform:uppercase;">NOTA DE ENTREGA</div>
-          <div style="font-size:16px; font-weight:900; font-family:monospace; margin-top:2px;">NE-${escapeHtml(order.id)}</div>
-        </div>
-      </div>
-
-      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:8px; background:#f9fafb; padding:10px; border-radius:6px; border:1px solid #e5e7eb; font-size:12px; margin-bottom:14px;">
-        <div><strong style="color:#4b5563;">Cliente:</strong> <span style="font-weight:700; color:#111827;">${escapeHtml(order.cliente)}</span></div>
-        <div><strong style="color:#4b5563;">Fecha Emisión:</strong> <span style="font-weight:600;">${new Date().toLocaleDateString('es-VE')}</span></div>
-        <div><strong style="color:#4b5563;">Teléfono:</strong> <span style="font-weight:600;">${escapeHtml(order.telefono || 'No registrado')}</span></div>
-        <div><strong style="color:#4b5563;">Fecha Entrega:</strong> <span style="font-weight:600;">${escapeHtml(formatDate(order.entrega))}</span></div>
-        <div><strong style="color:#4b5563;">Atendido por:</strong> <span style="font-weight:600;">${escapeHtml(order.responsable || 'Taller')}</span></div>
-        <div><strong style="color:#4b5563;">Estatus Pedido:</strong> <span style="font-weight:700; color:#059669;">${escapeHtml(order.estado || 'Listo')}</span></div>
-      </div>
-
-      <div style="margin-bottom:14px;">
-        <div style="font-size:11.5px; font-weight:800; color:#1e40af; text-transform:uppercase; margin-bottom:6px;">Detalle de Trabajos & Especificaciones</div>
-        <table style="width:100%; border-collapse:collapse; font-size:12px;">
-          <thead>
-            <tr style="background:#1e40af; color:white; font-size:11px; text-transform:uppercase;">
-              <th style="padding:6px 8px; text-align:center; width:12%;">Cant.</th>
-              <th style="padding:6px 8px; text-align:left; width:33%;">Tipo / Ítem</th>
-              <th style="padding:6px 8px; text-align:left; width:55%;">Especificaciones / Medidas</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${subItemsList.length ? subItemsList.map(s => `
-              <tr style="border-bottom:1px solid #e5e7eb;">
-                <td style="padding:6px 8px; text-align:center; font-weight:bold;">${s.cantidad || 1}</td>
-                <td style="padding:6px 8px; font-weight:700; color:#1e40af;">${escapeHtml(s.tipo || 'Ítem')}</td>
-                <td style="padding:6px 8px; color:#374151;">${escapeHtml(s.detalles || 'Según muestra aprobada')}</td>
-              </tr>
-            `).join('') : `
-              <tr style="border-bottom:1px solid #e5e7eb;">
-                <td style="padding:6px 8px; text-align:center; font-weight:bold;">1</td>
-                <td style="padding:6px 8px; font-weight:700; color:#1e40af;">${escapeHtml(order.tipo || 'Personalizado')}</td>
-                <td style="padding:6px 8px; color:#374151;">
-                  <strong>Motivo:</strong> ${escapeHtml(order.motivo || 'General')}<br>
-                  <small>${escapeHtml(order.descripcion || 'Sin observaciones')}</small>
-                </td>
-              </tr>
-            `}
-          </tbody>
-        </table>
-      </div>
-
-      <!-- Cuadro Financiero de Liquidación -->
-      <div style="background:#f9fafb; border:1px solid #d1d5db; border-radius:6px; padding:10px 14px; margin-bottom:14px; font-size:12px;">
-        <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
-          <span style="font-weight:600; color:#4b5563;">Total del Trabajo:</span>
-          <strong style="color:#111827; font-size:13px;">$${fin.total.toFixed(2)} USD</strong>
-        </div>
-        <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
-          <span style="font-weight:600; color:#059669;">Anticipo / Abono Recibido:</span>
-          <strong style="color:#059669; font-size:13px;">$${fin.abono.toFixed(2)} USD</strong>
-        </div>
-        <div style="display:flex; justify-content:space-between; border-top:1.5px solid #d1d5db; padding-top:6px; align-items:center;">
-          <span style="font-weight:800; color:${fin.saldo > 0 ? '#b91c1c' : '#15803d'}; font-size:12.5px;">SALDO PENDIENTE:</span>
-          <strong style="font-size:15px; color:${fin.saldo > 0 ? '#b91c1c' : '#15803d'};">
-            ${fin.saldo === 0 ? '0.00 USD (SOLVENTE ✅)' : '$' + fin.saldo.toFixed(2) + ' USD'}
-          </strong>
-        </div>
-        ${fin.metodo ? `
-          <div style="font-size:11px; color:#6b7280; margin-top:4px; text-align:right;">
-            Forma de Pago: <strong>${escapeHtml(fin.metodo)}</strong>
-          </div>
-        ` : ''}
-      </div>
-
-      <div style="font-size:10.5px; color:#6b7280; line-height:1.4; border:1px dashed #d1d5db; padding:8px 10px; border-radius:6px; margin-bottom:20px; text-align:justify;">
-        <strong>Conformidad del Cliente:</strong> Certifico haber recibido a entera satisfacción los productos arriba descritos, habiendo constatado diseño, medidas, ortografía y acabados. Garantía válida al momento de la recepción física.
-      </div>
-
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px; text-align:center; font-size:11px; margin-top:10px;">
-        <div>
-          <div style="border-top:1px solid #111827; padding-top:4px; font-weight:bold;">Entregado por: Creaciones JJ</div>
-          <div style="font-size:10px; color:#6b7280;">Firma de Despacho</div>
-        </div>
-        <div>
-          <div style="border-top:1px solid #111827; padding-top:4px; font-weight:bold;">Recibido Conforme (Cliente)</div>
-          <div style="font-size:10px; color:#6b7280;">C.I. / Firma</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Barra de Acciones del Comprobante -->
-    <div style="display:flex; gap:8px; flex-wrap:wrap;">
-      <button type="button" class="primary-button" onclick="window.printDeliveryNote('${escapeHtml(order.id)}')" style="flex:1; padding:8px 12px; font-size:12px; background:#1e40af; color:white; min-width:140px;">
-        🖨️ Imprimir / Guardar en PDF
-      </button>
-      <button type="button" class="secondary-button" onclick="window.sendDeliveryNoteWA('${escapeHtml(order.id)}')" style="flex:1; padding:8px 12px; font-size:12px; background:#25D366; color:white; border:none; min-width:140px; font-weight:bold;">
-        📲 Enviar por WhatsApp
-      </button>
-      <button type="button" class="secondary-button" data-action="close" style="padding:8px 12px; font-size:12px;">
-        Cerrar
-      </button>
-    </div>
-  `);
-};
-
-window.printDeliveryNote = function(orderId) {
-  const allTarget = [...(state.data?.finishedOrders || []), ...(state.data?.allOrders || []), ...(state.data?.myOrders || [])];
-  const order = allTarget.find(o => String(o.id).trim() === String(orderId).trim());
-  if (!order) return;
-  const fin = getOrderFinances(order);
-  
-  let subItemsList = [];
-  if (Array.isArray(order.subItems) && order.subItems.length) {
-    subItemsList = order.subItems;
-  } else if (typeof order.subItems === 'string') {
-    try { subItemsList = JSON.parse(order.subItems); } catch(e){}
-  }
-
-  const printWin = window.open('', '_blank');
-  if (!printWin) {
-    alert("Por favor permite ventanas emergentes en el navegador para imprimir.");
-    return;
-  }
-
-  const html = `<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8">
-  <title>Nota de Entrega NE-${escapeHtml(order.id)} - Creaciones JJ</title>
-  <style>
-    @page { size: letter portrait; margin: 15mm; }
-    body { font-family: 'Segoe UI', Arial, sans-serif; color: #111827; margin: 0; padding: 20px; background: #fff; font-size: 13px; line-height: 1.5; }
-    .voucher-card { max-width: 750px; margin: 0 auto; border: 2px solid #1e40af; border-radius: 8px; padding: 24px; position: relative; }
-    .header-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; border-bottom: 2px solid #1e40af; padding-bottom: 15px; }
-    .header-table td { vertical-align: middle; }
-    .brand-title { font-size: 24px; font-weight: 900; color: #1e40af; letter-spacing: 1px; margin: 0; }
-    .brand-subtitle { font-size: 11px; color: #4b5563; font-weight: 600; margin: 2px 0 0 0; }
-    .doc-badge { background: #1e40af; color: #ffffff; padding: 8px 16px; border-radius: 6px; text-align: center; }
-    .doc-badge h2 { margin: 0; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; }
-    .doc-badge .correlativo { font-size: 18px; font-weight: 900; margin-top: 4px; font-family: monospace; }
-    
-    .info-grid { width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 12.5px; }
-    .info-grid td { padding: 6px 10px; border: 1px solid #e5e7eb; }
-    .info-grid .label { font-weight: 700; color: #4b5563; background: #f9fafb; width: 22%; }
-    .info-grid .value { font-weight: 600; color: #111827; }
-    
-    .items-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 12.5px; }
-    .items-table th { background: #1e40af; color: #fff; padding: 8px 10px; text-align: left; font-size: 11.5px; text-transform: uppercase; }
-    .items-table td { padding: 8px 10px; border: 1px solid #d1d5db; }
-    .items-table tr:nth-child(even) { background: #f9fafb; }
-    
-    .fin-box { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
-    .fin-box td { padding: 8px 12px; border: 1px solid #d1d5db; }
-    .fin-title { font-weight: 700; color: #4b5563; background: #f3f4f6; width: 60%; text-align: right; }
-    .fin-amount { font-weight: 800; font-size: 14px; text-align: right; }
-    .fin-saldo { background: ${fin.saldo > 0 ? '#fef2f2' : '#f0fdf4'}; color: ${fin.saldo > 0 ? '#b91c1c' : '#15803d'}; font-size: 16px; font-weight: 900; }
-    
-    .terms-box { border: 1px dashed #9ca3af; border-radius: 6px; padding: 10px 14px; margin-bottom: 35px; background: #fafafa; font-size: 11px; color: #4b5563; text-align: justify; }
-    
-    .signatures-table { width: 100%; border-collapse: collapse; margin-top: 30px; }
-    .signatures-table td { width: 50%; text-align: center; vertical-align: bottom; padding: 0 30px; }
-    .signature-line { border-top: 1.5px solid #111827; padding-top: 6px; font-weight: 700; font-size: 12px; }
-    .signature-sub { font-size: 10.5px; color: #6b7280; margin-top: 2px; }
-    
-    @media print {
-      body { padding: 0; background: #fff; }
-      .voucher-card { border: 1px solid #000; box-shadow: none; padding: 15px; }
-    }
-  </style>
-</head>
-<body>
-  <div class="voucher-card">
-    <table class="header-table">
-      <tr>
-        <td>
-          <h1 class="brand-title">CREACIONES JJ, C.A.</h1>
-          <p class="brand-subtitle">Ochoa & Risquez · Diseño Gráfico, Papelería Creativa & DTF</p>
-          <p style="font-size:10px; color:#6b7280; margin:2px 0 0 0;">RIF: J-50129482-1 · Taller de Producción y Mostrador</p>
-        </td>
-        <td style="width: 260px; text-align: right;">
-          <div class="doc-badge">
-            <h2>NOTA DE ENTREGA</h2>
-            <div class="correlativo">NE-${escapeHtml(order.id)}</div>
-          </div>
-        </td>
-      </tr>
-    </table>
-
-    <table class="info-grid">
-      <tr>
-        <td class="label">CLIENTE:</td>
-        <td class="value">${escapeHtml(order.cliente)}</td>
-        <td class="label">FECHA EMISIÓN:</td>
-        <td class="value">${new Date().toLocaleDateString('es-VE')}</td>
-      </tr>
-      <tr>
-        <td class="label">TELÉFONO:</td>
-        <td class="value">${escapeHtml(order.telefono || 'No registrado')}</td>
-        <td class="label">ENTREGA:</td>
-        <td class="value">${escapeHtml(formatDate(order.entrega))}</td>
-      </tr>
-      <tr>
-        <td class="label">ATENDIDO POR:</td>
-        <td class="value">${escapeHtml(order.responsable || 'Taller')}</td>
-        <td class="label">ESTADO PEDIDO:</td>
-        <td class="value">${escapeHtml(order.estado || 'Listo')}</td>
-      </tr>
-    </table>
-
-    <table class="items-table">
-      <thead>
-        <tr>
-          <th style="width: 10%; text-align:center;">CANT.</th>
-          <th style="width: 30%;">TRABAJO / ÍTEM</th>
-          <th style="width: 60%;">ESPECIFICACIONES, DISEÑO & MEDIDAS</th>
-        </tr>
-      </thead>
-      <tbody>
-        ${subItemsList.length ? subItemsList.map(s => `
-          <tr>
-            <td style="text-align:center; font-weight:bold;">${s.cantidad || 1}</td>
-            <td style="font-weight:700; color:#1e40af;">${escapeHtml(s.tipo || 'Ítem')}</td>
-            <td>${escapeHtml(s.detalles || 'Según muestra y especificaciones acordadas')}</td>
-          </tr>
-        `).join('') : `
-          <tr>
-            <td style="text-align:center; font-weight:bold;">1</td>
-            <td style="font-weight:700; color:#1e40af;">${escapeHtml(order.tipo || 'Personalizado')}</td>
-            <td>
-              <strong>Motivo:</strong> ${escapeHtml(order.motivo || 'General')}<br>
-              <strong>Detalle:</strong> ${escapeHtml(order.descripcion || 'Sin observaciones adicionales')}
-            </td>
-          </tr>
-        `}
-      </tbody>
-    </table>
-
-    <table class="fin-box">
-      <tr>
-        <td class="fin-title">TOTAL ACORDADO:</td>
-        <td class="fin-amount">$${fin.total.toFixed(2)} USD</td>
-      </tr>
-      <tr>
-        <td class="fin-title">ANTICIPO / ABONO RECIBIDO:</td>
-        <td class="fin-amount" style="color:#059669;">$${fin.abono.toFixed(2)} USD</td>
-      </tr>
-      <tr>
-        <td class="fin-title fin-saldo">SALDO PENDIENTE POR LIQUIDAR:</td>
-        <td class="fin-amount fin-saldo">
-          ${fin.saldo === 0 ? '0.00 USD (SOLVENTE ✅)' : '$' + fin.saldo.toFixed(2) + ' USD'}
-        </td>
-      </tr>
-      ${fin.metodo ? `
-        <tr>
-          <td class="fin-title" style="font-size:11px;">Forma / Método de Pago:</td>
-          <td class="fin-amount" style="font-size:11px; font-weight:normal;">${escapeHtml(fin.metodo)}</td>
-        </tr>
-      ` : ''}
-    </table>
-
-    <div class="terms-box">
-      <strong>DECLARACIÓN DE CONFORMIDAD Y RECEPCIÓN:</strong>
-      El cliente declara haber recibido a entera satisfacción los productos y trabajos detallados en esta Nota de Entrega, habiendo verificado previamente el diseño gráfico, ortografía, colores, medidas y acabados. Toda observación o reclamo debe formalizarse inmediatamente al momento de la entrega física. Creaciones JJ garantiza la calidad de sus materiales y mano de obra.
-    </div>
-
-    <table class="signatures-table">
-      <tr>
-        <td>
-          <div class="signature-line">Por Creaciones JJ (Taller)</div>
-          <div class="signature-sub">Firma Autorizada / Despacho</div>
-        </td>
-        <td>
-          <div class="signature-line">Recibido Conforme (Cliente)</div>
-          <div class="signature-sub">Nombre, Firma y C.I. del Receptor</div>
-        </td>
-      </tr>
-    </table>
-  </div>
-  <script>
-    window.onload = function() {
-      setTimeout(function() {
-        window.print();
-      }, 350);
-    };
-  <\/script>
-</body>
-</html>`;
-
-  printWin.document.open();
-  printWin.document.write(html);
-  printWin.document.close();
-};
-
-window.sendDeliveryNoteWA = function(orderId) {
-  const allTarget = [...(state.data?.finishedOrders || []), ...(state.data?.allOrders || []), ...(state.data?.myOrders || [])];
-  const order = allTarget.find(o => String(o.id).trim() === String(orderId).trim());
-  if (!order) return;
-  const fin = getOrderFinances(order);
-  const rawPhone = String(order.telefono || "").replace(/[^0-9]/g, "");
-  let phone = rawPhone;
-  if (phone.startsWith("0")) phone = "58" + phone.substring(1);
-  else if (phone.length === 10 && !phone.startsWith("58")) phone = "58" + phone;
-
-  let subItemsList = [];
-  if (Array.isArray(order.subItems) && order.subItems.length) {
-    subItemsList = order.subItems;
-  } else if (typeof order.subItems === 'string') {
-    try { subItemsList = JSON.parse(order.subItems); } catch(e){}
-  }
-
-  let itemsText = "";
-  if (subItemsList.length) {
-    itemsText = subItemsList.map(s => `• *${s.cantidad || 1}x ${s.tipo}* ${s.detalles ? '(' + s.detalles + ')' : ''}`).join('\n');
-  } else {
-    itemsText = `• *1x ${order.tipo}* (${order.motivo || 'Personalizado'})\n  _${order.descripcion || 'Según especificaciones'}_`;
-  }
-
-  const saldoText = fin.saldo === 0 
-    ? "✅ *SOLVENTE (100% CANCELADO)*" 
-    : `⚠️ *$${fin.saldo.toFixed(2)} USD PENDIENTE POR CANCELAR*`;
-
-  const msg = `📄 *NOTA DE ENTREGA - CREACIONES JJ*
-*Comprobante:* NE-${order.id}
-*Fecha:* ${new Date().toLocaleDateString('es-VE')}
-*Cliente:* ${order.cliente}
-*Estado:* ${order.estado || 'Listo para entrega'}
-
-📦 *DETALLE DE TU PEDIDO:*
-${itemsText}
-
-💵 *RESUMEN DE PAGO:*
-• *Total Acordado:* $${fin.total.toFixed(2)} USD
-• *Anticipo Recibido:* $${fin.abono.toFixed(2)} USD
-• *Saldo:* ${saldoText}
-• *Método:* ${fin.metodo || 'No especificado'}
-
-✨ _¡Gracias por confiar en Creaciones JJ! Tu pedido ha sido confeccionado con la más alta dedicación y calidad._`;
-
-  if (!phone) {
-    alert("Este pedido no tiene número de teléfono registrado.");
-    return;
-  }
-  window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
 };
 
 window.saveOrderDuration = async function(orderId) {
@@ -6821,88 +4246,6 @@ window.saveOrderEntrega = async function(orderId) {
   }
 };
 
-window.openEditOrderPhoneModal = function(orderId) {
-  let order = [...(state.data.allOrders || []), ...(state.data.myOrders || []), ...(state.data.finishedOrders || [])].find(
-    o => String(o.id).trim() === String(orderId).trim()
-  );
-  if (!order) {
-    alert("No se encontró el pedido.");
-    return;
-  }
-  const currentPhone = order.telefono || "";
-  openModal(`
-    <div class="modal-head">
-      <h2>✏️ Editar Teléfono WhatsApp (${escapeHtml(order.id)})</h2>
-      <button class="close-button" data-action="close">×</button>
-    </div>
-    <form id="edit-order-phone-form" class="form-grid">
-      <div style="background:var(--bg-main); padding:10px 12px; border-radius:8px; border:1px solid var(--border-color); font-size:12.5px;">
-        <div>👤 <strong>Cliente:</strong> ${escapeHtml(order.cliente)}</div>
-        <div style="color:var(--text-muted); font-size:11.5px; margin-top:2px;">Pedido: ${escapeHtml(order.id)} · ${escapeHtml(order.tipo || '')}</div>
-      </div>
-      <label class="field">
-        <span class="field-label">NÚMERO DE TELÉFONO / WHATSAPP:</span>
-        <input name="telefono" type="tel" id="input-new-order-phone" required value="${escapeHtml(currentPhone)}" placeholder="Ej: 04141234567 o 584141234567" autofocus>
-      </label>
-      <label style="display:flex; align-items:center; gap:8px; font-size:12px; color:var(--text-muted); cursor:pointer;">
-        <input type="checkbox" id="update-client-directory-check" checked style="width:16px; height:16px;">
-        <span>Actualizar también la ficha de este cliente en el catálogo para futuros pedidos</span>
-      </label>
-      <div class="modal-footer">
-        <button type="button" class="secondary-button" data-action="close">Cancelar</button>
-        <button type="submit" class="primary-button">💾 Guardar Teléfono</button>
-      </div>
-    </form>
-  `);
-
-  $("#edit-order-phone-form")?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const btn = e.target.querySelector(".primary-button");
-    btn.disabled = true;
-    btn.textContent = "Guardando...";
-
-    const rawInput = document.getElementById("input-new-order-phone")?.value || "";
-    const cleanPhone = cleanPhoneNumber(rawInput);
-    const updateDir = document.getElementById("update-client-directory-check")?.checked;
-
-    try {
-      await api("profile_update_order", {
-        id: order.id,
-        changes: { telefono: cleanPhone }
-      });
-      order.telefono = cleanPhone;
-
-      [...(state.data.allOrders || []), ...(state.data.myOrders || []), ...(state.data.finishedOrders || [])].forEach(o => {
-        if (String(o.id).trim() === String(order.id).trim()) {
-          o.telefono = cleanPhone;
-        }
-      });
-
-      if (updateDir && order.cliente) {
-        try {
-          await api("profile_edit_client", {
-            originalName: order.cliente,
-            name: order.cliente,
-            phone: cleanPhone
-          });
-          const found = (state.frequentClients || []).find(c => (c.name || c.nombre || "").toLowerCase() === order.cliente.toLowerCase());
-          if (found) found.phone = cleanPhone;
-        } catch(errDir) {
-          console.warn("No se pudo actualizar ficha de cliente:", errDir);
-        }
-      }
-
-      closeModal();
-      showToast("✅ Teléfono actualizado correctamente.");
-      detail(order);
-    } catch(err) {
-      btn.disabled = false;
-      btn.textContent = "💾 Guardar Teléfono";
-      alert("Error al actualizar teléfono: " + err.message);
-    }
-  });
-};
-
 let activeMediaStream = null;
 
 function stopActiveCamera() {
@@ -6914,17 +4257,16 @@ function stopActiveCamera() {
   }
 }
 
-function openLiveCameraModal(onCaptureCallback, onCancelCallback) {
-  window._activeCameraCancelCallback = onCancelCallback;
+function openLiveCameraModal(onCaptureCallback) {
   openModal(`
     <div class="modal-head">
       <h2>📸 Cámara Directa de Producción</h2>
-      <button class="close-button" data-action="close" onclick="stopActiveCamera(); if (typeof window._activeCameraCancelCallback === 'function') window._activeCameraCancelCallback();">×</button>
+      <button class="close-button" data-action="close" onclick="stopActiveCamera()">×</button>
     </div>
     <div class="live-camera-box">
       <video id="live-cam-video" class="live-camera-video" autoplay playsinline muted></video>
       <div class="camera-controls-bar">
-        <button type="button" class="secondary-button" onclick="stopActiveCamera(); closeModal(); if (typeof window._activeCameraCancelCallback === 'function') window._activeCameraCancelCallback();" style="border:none; background:#475569; color:white;">Cancelar</button>
+        <button type="button" class="secondary-button" onclick="stopActiveCamera(); closeModal();" style="border:none; background:#475569; color:white;">Cancelar</button>
         <button type="button" id="cam-snap-btn" class="camera-capture-btn" title="Tomar Foto">📸</button>
       </div>
     </div>
@@ -6974,9 +4316,8 @@ function openLiveCameraModal(onCaptureCallback, onCancelCallback) {
 }
 window.openLiveCameraModal = openLiveCameraModal;
 
-function openFinishModal(order, targetStatus, initialDraft = null) {
-  let capturedEvidences = [...(initialDraft?.images || [])];
-  let initialComment = initialDraft?.comentario || "";
+function openFinishModal(order, targetStatus) {
+  let capturedEvidences = [];
 
   const renderEviThumbs = () => {
     const listEl = document.getElementById("finish-evi-thumbs");
@@ -7061,7 +4402,7 @@ function openFinishModal(order, targetStatus, initialDraft = null) {
       })()}
 
       <label class="field"><span class="field-label">COMENTARIO DE CIERRE / OBSERVACIÓN</span>
-        <textarea name="comentarioCierre" required placeholder="Escribe un comentario sobre la elaboración, materiales usados o imprevistos...">${escapeHtml(initialComment)}</textarea>
+        <textarea name="comentarioCierre" required placeholder="Escribe un comentario sobre la elaboración, materiales usados o imprevistos..."></textarea>
       </label>
 
       <div style="margin:4px 0;">
@@ -7089,51 +4430,12 @@ function openFinishModal(order, targetStatus, initialDraft = null) {
       alert("Ya has alcanzado el límite de 3 fotos de evidencia.");
       return;
     }
-    const currentComment = document.querySelector("#finish-form textarea[name='comentarioCierre']")?.value || "";
-    openLiveCameraModal(
-      (base64) => {
-        capturedEvidences.push({ data: base64, mimeType: "image/jpeg" });
-        openFinishModal(order, targetStatus, { images: capturedEvidences, comentario: currentComment });
-      },
-      () => {
-        openFinishModal(order, targetStatus, { images: capturedEvidences, comentario: currentComment });
-      }
-    );
-  });
-
-  const finishPasteHandler = async (e) => {
-    if (!document.getElementById("finish-form")) return;
-    const items = (e.clipboardData || e.originalEvent?.clipboardData)?.items;
-    if (!items) return;
-    let imageItem = null;
-    for (let i = 0; i < items.length; i++) {
-      if (items[i].type && items[i].type.startsWith("image/")) {
-        imageItem = items[i];
-        break;
-      }
-    }
-    if (!imageItem) return;
-    if (capturedEvidences.length >= 3) {
-      alert("Ya has alcanzado el límite de 3 fotos de evidencia.");
-      return;
-    }
-    e.preventDefault();
-    const file = imageItem.getAsFile();
-    if (file) {
-      const compressed = await compressImageFile(file);
-      const base64 = await new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = (evt) => resolve(evt.target.result.split(',')[1]);
-        reader.readAsDataURL(compressed);
-      });
+    openLiveCameraModal((base64) => {
       capturedEvidences.push({ data: base64, mimeType: "image/jpeg" });
+      openFinishModal(order, targetStatus);
       renderEviThumbs();
-      showToast("📋 Foto de evidencia pegada (Ctrl+V).");
-    }
-  };
-  window.removeEventListener("paste", window._jjFinishPasteHandler);
-  window._jjFinishPasteHandler = finishPasteHandler;
-  window.addEventListener("paste", finishPasteHandler);
+    });
+  });
 
   document.getElementById("evidencia-files")?.addEventListener("change", async (e) => {
     const files = Array.from(e.target.files || []);
@@ -7282,14 +4584,14 @@ function openEditDeliveryDateModal(orderOrId) {
 }
 window.openEditDeliveryDateModal = openEditDeliveryDateModal;
 
-function openAddRefImagesModal(orderOrId, initialImages = []) {
+function openAddRefImagesModal(orderOrId) {
   let order = orderOrId;
   if (typeof order === "string") {
     order = [...(state.data.allOrders || []), ...(state.data.myOrders || []), ...(state.data.finishedOrders || [])].find(o => String(o.id).trim() === orderOrId.trim());
   }
   if (!order) return;
 
-  let capturedImages = [...initialImages];
+  let capturedImages = [];
 
   const updateThumbs = () => {
     const listEl = document.getElementById("ref-thumbs-list");
@@ -7344,46 +4646,12 @@ function openAddRefImagesModal(orderOrId, initialImages = []) {
   `);
 
   document.getElementById("open-cam-ref-btn")?.addEventListener("click", () => {
-    openLiveCameraModal(
-      (base64) => {
-        capturedImages.push({ data: base64, mimeType: "image/jpeg" });
-        openAddRefImagesModal(order, capturedImages);
-      },
-      () => {
-        openAddRefImagesModal(order, capturedImages);
-      }
-    );
-  });
-
-  const addRefPasteHandler = async (e) => {
-    if (!document.getElementById("add-ref-form")) return;
-    const items = (e.clipboardData || e.originalEvent?.clipboardData)?.items;
-    if (!items) return;
-    let imageItem = null;
-    for (let i = 0; i < items.length; i++) {
-      if (items[i].type && items[i].type.startsWith("image/")) {
-        imageItem = items[i];
-        break;
-      }
-    }
-    if (!imageItem) return;
-    e.preventDefault();
-    const file = imageItem.getAsFile();
-    if (file) {
-      const compressed = await compressImageFile(file);
-      const base64 = await new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = (evt) => resolve(evt.target.result.split(',')[1]);
-        reader.readAsDataURL(compressed);
-      });
+    openLiveCameraModal((base64) => {
       capturedImages.push({ data: base64, mimeType: "image/jpeg" });
+      openAddRefImagesModal(order);
       updateThumbs();
-      showToast("📋 Foto de referencia pegada (Ctrl+V).");
-    }
-  };
-  window.removeEventListener("paste", window._jjAddRefPasteHandler);
-  window._jjAddRefPasteHandler = addRefPasteHandler;
-  window.addEventListener("paste", addRefPasteHandler);
+    });
+  });
 
   document.getElementById("extra-ref-files")?.addEventListener("change", async (e) => {
     const files = Array.from(e.target.files || []);
@@ -7426,203 +4694,31 @@ function openAddRefImagesModal(orderOrId, initialImages = []) {
 }
 window.openAddRefImagesModal = openAddRefImagesModal;
 
-function openClientEditOverlay(client, onSavedCallback) {
-  const modal = document.getElementById("modal");
-  const modalContent = modal?.querySelector(".modal-content") || modal;
-  if (!modalContent) return;
-
-  document.getElementById("client-edit-overlay")?.remove();
-
-  const overlay = document.createElement("div");
-  overlay.id = "client-edit-overlay";
-  overlay.style.cssText = `
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    min-height: 100%;
-    background: var(--bg-card);
-    z-index: 1000;
-    border-radius: inherit;
-    padding: 20px;
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
-    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
-  `;
-
-  const clientName = client.name || client.nombre || "";
-  const clientPhone = client.phone || client.telefono || "";
-  const clientDelivery = client.delivery || "No";
-  const clientZona = client.zona || "";
-  const clientDireccion = client.direccion || "";
-
-  overlay.innerHTML = `
-    <div class="modal-head" style="margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;">
-      <h2 style="font-size:18px; margin:0; display:flex; align-items:center; gap:8px;">
-        <span>✏️ Editar Datos de Cliente</span>
-      </h2>
-      <button type="button" class="close-button" id="close-client-overlay-btn" style="cursor:pointer; font-size:18px;">✕</button>
-    </div>
-    <div style="background:rgba(14,165,233,0.08); border-left:3px solid #0ea5e9; padding:8px 12px; border-radius:6px; margin-bottom:14px; font-size:12px; color:var(--text-muted);">
-      ℹ️ Los cambios se guardarán en Google Sheets y se aplicarán de inmediato a este pedido sin perder lo que ya escribiste.
-    </div>
-    <form id="overlay-edit-client-form" class="form-grid" style="flex:1;">
-      <input type="hidden" name="originalName" value="${escapeHtml(clientName)}">
-      <label class="field"><span class="field-label">NOMBRE DEL CLIENTE</span>
-        <input name="name" required value="${escapeHtml(clientName)}">
-      </label>
-      <label class="field">
-        <span class="field-label">TELÉFONO / WHATSAPP ${!clientPhone ? '<strong style="color:#ef4444;">(⚠️ FALTANTE)</strong>' : ''}</span>
-        <input name="phone" type="tel" value="${escapeHtml(clientPhone)}" placeholder="Ej. 04141234567 o 58414..." ${!clientPhone ? 'autofocus style="border-color:#ef4444;"' : ''}>
-        <small style="color:var(--text-muted); font-size:11px;">Al guardar, este número se asociará a sus pedidos y autocompletados.</small>
-      </label>
-      <label class="field"><span class="field-label">¿REQUIERE DELIVERY?</span>
-        <select name="delivery">
-          <option value="No" ${clientDelivery !== 'Sí' ? 'selected' : ''}>No – Retira en tienda / taller</option>
-          <option value="Sí" ${clientDelivery === 'Sí' ? 'selected' : ''}>Sí – Se le lleva a domicilio</option>
-        </select>
-      </label>
-      <label class="field"><span class="field-label">ZONA / SECTOR (Ej: Norte, San Francisco, Curva)</span>
-        <input name="zona" value="${escapeHtml(clientZona)}" placeholder="Ej. Norte, Milagro, La Lago...">
-      </label>
-      <label class="field"><span class="field-label">DIRECCIÓN DE ENTREGA</span>
-        <input name="direccion" value="${escapeHtml(clientDireccion)}" placeholder="Ej. Calle 72, Edif. Apolo, Apto 4">
-      </label>
-      <div class="modal-footer" style="margin-top:16px;">
-        <button type="button" class="secondary-button" id="cancel-client-overlay-btn">Cancelar</button>
-        <button type="submit" class="primary-button" id="save-client-overlay-btn">💾 Guardar y Aplicar al Pedido</button>
-      </div>
-    </form>
-  `;
-
-  if (getComputedStyle(modalContent).position === "static") {
-    modalContent.style.position = "relative";
-  }
-  modalContent.appendChild(overlay);
-
-  const closeOverlay = () => overlay.remove();
-  overlay.querySelector("#close-client-overlay-btn")?.addEventListener("click", closeOverlay);
-  overlay.querySelector("#cancel-client-overlay-btn")?.addEventListener("click", closeOverlay);
-
-  overlay.querySelector("#overlay-edit-client-form")?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const btn = overlay.querySelector("#save-client-overlay-btn");
-    btn.disabled = true;
-    btn.textContent = "⏳ Guardando en Sheets...";
-
-    try {
-      const formPayload = Object.fromEntries(new FormData(e.target));
-      await api("profile_edit_client", formPayload);
-
-      // 1. Actualizar cliente en state.frequentClients en memoria local
-      state.frequentClients = state.frequentClients || [];
-      let cFound = state.frequentClients.find(c => (c.name || '').toLowerCase() === (formPayload.originalName || formPayload.name || '').toLowerCase());
-      if (cFound) {
-        cFound.name = formPayload.name;
-        cFound.phone = formPayload.phone || "";
-        cFound.delivery = formPayload.delivery || "No";
-        cFound.zona = formPayload.zona || "";
-        cFound.direccion = formPayload.direccion || "";
-      } else {
-        state.frequentClients.push({
-          name: formPayload.name,
-          phone: formPayload.phone || "",
-          delivery: formPayload.delivery || "No",
-          zona: formPayload.zona || "",
-          direccion: formPayload.direccion || ""
-        });
-      }
-
-      // 2. Aplicar directamente a los campos del formulario activo
-      const stdCli = document.getElementById("input-cliente");
-      const stdTel = document.getElementById("input-telefono");
-      if (stdCli) stdCli.value = formPayload.name;
-      if (stdTel) stdTel.value = formPayload.phone || "";
-
-      const expCli = document.getElementById("express-cliente");
-      const expTel = document.getElementById("express-telefono");
-      if (expCli) expCli.value = formPayload.name;
-      if (expTel) expTel.value = formPayload.phone || "";
-
-      // 3. Actualizar selectores desplegables de clientes
-      const fcSelect = document.getElementById("fc-select");
-      if (fcSelect) {
-        const selIdx = fcSelect.value;
-        if (selIdx !== "" && fcSelect.options[fcSelect.selectedIndex]) {
-          fcSelect.options[fcSelect.selectedIndex].text = `${formPayload.name} (${formPayload.phone || '⚠️ Sin tel.'})`;
-        }
-      }
-      const expSelect = document.getElementById("express-client-select");
-      if (expSelect) {
-        const curOpt = expSelect.options[expSelect.selectedIndex];
-        if (curOpt && curOpt.value) {
-          curOpt.value = formPayload.name;
-          curOpt.setAttribute("data-phone", formPayload.phone || "");
-          curOpt.text = `${formPayload.name} ${formPayload.phone ? '(' + formPayload.phone + ')' : '(⚠️ Sin tel.)'}`;
-        }
-      }
-
-      // 4. Si hay alerta de delivery, actualizarla
-      const deliveryWarn = document.getElementById("delivery-warning");
-      if (deliveryWarn) {
-        if (formPayload.delivery === "Sí") {
-          deliveryWarn.style.display = "block";
-          deliveryWarn.innerHTML = `🚚 <strong>Cliente con DELIVERY A DOMICILIO</strong><br>📍 <strong>Sector / Zona:</strong> ${escapeHtml(formPayload.zona || 'No especificada')}<br>🏠 <strong>Dirección:</strong> ${escapeHtml(formPayload.direccion || 'No especificada')}<br>⚠️ <em>El pedido DEBE quedar listo el día anterior al fin de jornada.</em>`;
-        } else {
-          deliveryWarn.style.display = "none";
-        }
-      }
-
-      if (typeof onSavedCallback === "function") {
-        onSavedCallback(formPayload);
-      }
-
-      showToast("✅ Cliente guardado. Puedes continuar con el pedido.");
-      closeOverlay();
-    } catch(err) {
-      console.error(err);
-      btn.disabled = false;
-      btn.textContent = "💾 Guardar y Aplicar al Pedido";
-      alert(`Error al guardar cliente: ${err.message}`);
-    }
-  });
-}
-window.openClientEditOverlay = openClientEditOverlay;
-
-function openEditClientModal(client, onSavedCallback) {
-  // Si estamos dentro de un formulario de pedido activo, usamos el overlay para NO cerrar ni resetear el pedido
-  if (document.getElementById("order-form") || document.getElementById("express-order-form")) {
-    return openClientEditOverlay(client, onSavedCallback);
-  }
-
-  // Comportamiento estándar si se llama desde Ajustes / Directorio de clientes
+function openEditClientModal(client) {
   openModal(`
     <div class="modal-head">
-      <h2>✏️ Editar Datos de Cliente</h2>
+      <h2>✏️ Editar Cliente Frecuente</h2>
       <button class="close-button" data-action="close">×</button>
     </div>
     <form id="edit-client-form" class="form-grid">
-      <input type="hidden" name="originalName" value="${escapeHtml(client.name || client.nombre || '')}">
+      <input type="hidden" name="originalName" value="${escapeHtml(client.name)}">
       <label class="field"><span class="field-label">NOMBRE DEL CLIENTE</span>
-        <input name="name" required value="${escapeHtml(client.name || client.nombre || '')}">
+        <input name="name" required value="${escapeHtml(client.name)}">
       </label>
-      <label class="field">
-        <span class="field-label">TELÉFONO / WHATSAPP ${!client.phone ? '<strong style="color:#ef4444;">(⚠️ FALTANTE)</strong>' : ''}</span>
-        <input name="phone" type="tel" value="${escapeHtml(client.phone || client.telefono || '')}" placeholder="Ej. 04141234567 o 58414..." ${!client.phone ? 'autofocus style="border-color:#ef4444;"' : ''}>
-        <small style="color:var(--text-muted); font-size:11px;">Al guardar, este número se asociará a sus pedidos y autocompletados.</small>
+      <label class="field"><span class="field-label">TELÉFONO / WHATSAPP</span>
+        <input name="phone" type="tel" value="${escapeHtml(client.phone || '')}" placeholder="04XXXXXXXXX">
       </label>
       <label class="field"><span class="field-label">¿REQUIERE DELIVERY?</span>
         <select name="delivery">
-          <option value="No" ${client.delivery !== 'Sí' ? 'selected' : ''}>No – Retira en tienda / taller</option>
+          <option value="No" ${client.delivery !== 'Sí' ? 'selected' : ''}>No – Retira en tienda</option>
           <option value="Sí" ${client.delivery === 'Sí' ? 'selected' : ''}>Sí – Se le lleva a domicilio</option>
         </select>
       </label>
-      <label class="field"><span class="field-label">ZONA / SECTOR (Ej: Norte, San Francisco, Curva)</span>
-        <input name="zona" value="${escapeHtml(client.zona || '')}" placeholder="Ej. Norte, Milagro, La Lago...">
+      <label class="field"><span class="field-label">ZONA / SECTOR (Ej: Norte, Los Palos Grandes)</span>
+        <input name="zona" value="${escapeHtml(client.zona || '')}" placeholder="Ej. Norte, Sur...">
       </label>
       <label class="field"><span class="field-label">DIRECCIÓN DE ENTREGA</span>
-        <input name="direccion" value="${escapeHtml(client.direccion || '')}" placeholder="Ej. Calle 72, Edif. Apolo, Apto 4">
+        <input name="direccion" value="${escapeHtml(client.direccion || '')}" placeholder="Ej. Calle 5...">
       </label>
       <div class="modal-footer">
         <button type="button" class="secondary-button" data-action="close">Cancelar</button>
@@ -7635,96 +4731,18 @@ function openEditClientModal(client, onSavedCallback) {
     e.preventDefault();
     const btn = e.target.querySelector(".primary-button");
     btn.disabled = true;
-    btn.textContent = "Guardando...";
     try {
-      const formPayload = Object.fromEntries(new FormData(e.target));
-      await api("profile_edit_client", formPayload);
+      await api("profile_edit_client", Object.fromEntries(new FormData(e.target)));
       closeModal();
       await refresh(false);
       showToast("✅ Cliente actualizado con éxito.");
-      if (typeof onSavedCallback === "function") {
-        onSavedCallback(formPayload);
-      } else if (typeof window.renderClientDirectorySettings === "function") {
-        window.renderClientDirectorySettings();
-      }
     } catch(err) {
       btn.disabled = false;
-      btn.textContent = "💾 Guardar Cambios";
       alert(`Error al editar cliente: ${err.message}`);
     }
   });
 }
 window.openEditClientModal = openEditClientModal;
-
-window.openVideoRefModal = function(videoUrl) {
-  if (!videoUrl) return;
-  const url = videoUrl.trim();
-  const uLower = url.toLowerCase();
-  const isDirect = uLower.endsWith(".mp4") || uLower.endsWith(".webm") || uLower.endsWith(".mov");
-  const isDrive = url.includes("drive.google.com");
-  const isTikTok = url.includes("tiktok.com");
-  const isReels = url.includes("instagram.com");
-
-  let contentHtml = '';
-  if (isDirect) {
-    contentHtml = `
-      <div style="background:#000; border-radius:10px; overflow:hidden; display:flex; justify-content:center; align-items:center; min-height:280px;">
-        <video src="${escapeHtml(url)}" controls autoplay playsinline style="max-width:100%; max-height:65vh; border-radius:8px;"></video>
-      </div>
-    `;
-  } else if (isDrive) {
-    const previewUrl = url.replace(/\/view(\?.*)?$/, "/preview");
-    contentHtml = `
-      <div style="background:#000; border-radius:10px; overflow:hidden;">
-        <iframe src="${escapeHtml(previewUrl)}" style="width:100%; height:450px; border:none; border-radius:8px;" allow="autoplay"></iframe>
-      </div>
-    `;
-  } else if (isTikTok || isReels) {
-    contentHtml = `
-      <div style="text-align:center; padding:24px 16px; background:linear-gradient(135deg, rgba(17,24,39,0.95), rgba(30,41,59,0.95)); border-radius:12px; border:1px solid #38bdf8;">
-        <div style="font-size:42px; margin-bottom:10px;">🎵 🎥</div>
-        <h3 style="margin:0 0 8px 0; color:#38bdf8; font-size:18px;">Video de Referencia ${isTikTok ? 'TikTok' : 'Instagram Reel'}</h3>
-        <p style="font-size:12.5px; color:#cbd5e1; max-width:440px; margin:0 auto 16px auto; line-height:1.5;">
-          El cliente envió este video como referencia directa de su diseño o temática. Puedes abrirlo directamente en la app o navegador:
-        </p>
-        <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
-          <a href="${escapeHtml(url)}" target="_blank" rel="noopener" class="primary-button" style="background:#0284c7; color:white; text-decoration:none; display:inline-flex; align-items:center; gap:8px; padding:10px 18px; font-weight:bold; border-radius:8px; font-size:13px;">
-            <i class="fas fa-external-link-alt"></i> Abrir Video en ${isTikTok ? 'TikTok' : 'Instagram'}
-          </a>
-          <button type="button" class="secondary-button" onclick="navigator.clipboard.writeText('${escapeHtml(url)}'); showToast('📋 Enlace copiado al portapapeles');" style="padding:10px 14px; font-size:13px; font-weight:bold;">
-            📋 Copiar Enlace
-          </button>
-        </div>
-        <div style="margin-top:14px; font-size:11px; color:#94a3b8; word-break:break-all;">
-          ${escapeHtml(url)}
-        </div>
-      </div>
-    `;
-  } else {
-    contentHtml = `
-      <div style="text-align:center; padding:20px; background:var(--bg-main); border-radius:10px;">
-        <p style="font-size:13px; color:var(--text-main); margin-bottom:14px;">Enlace multimedia de referencia:</p>
-        <a href="${escapeHtml(url)}" target="_blank" rel="noopener" class="primary-button" style="text-decoration:none; display:inline-flex; align-items:center; gap:8px; padding:10px 18px;">
-          Abrir Enlace de Referencia ↗
-        </a>
-      </div>
-    `;
-  }
-
-  openModal(`
-    <div class="modal-head">
-      <h2>🎥 Video de Referencia</h2>
-      <button class="close-button" data-action="close">✕</button>
-    </div>
-    <div style="padding:4px 0 10px 0;">
-      ${contentHtml}
-    </div>
-    <div class="modal-footer" style="margin-top:12px;">
-      <a href="${escapeHtml(url)}" target="_blank" rel="noopener" class="secondary-button" style="text-decoration:none; font-size:12px;">Abrir en pestaña nueva ↗</a>
-      <button type="button" class="primary-button" data-action="close">Cerrar</button>
-    </div>
-  `);
-};
 
 function openLearningGuideModal() {
   const isManager = state.session && (state.session.role === 'manager' || state.session.role === 'jefe' || state.session.role === 'jefa');
@@ -8290,17 +5308,9 @@ window.copyWaTextAndNotify = async function(idOrd, tel, encMsg) {
   await window.markOrderWaNotified(idOrd);
 };
 
-function formOrder(initialData = null) {
+function formOrder() {
   const users = (state.data.users || []).filter(u => u.active);
-  const defaultDeliveryDate = (initialData && initialData.fechaEntrega) ? initialData.fechaEntrega : (() => {
-    const tom = new Date();
-    tom.setDate(tom.getDate() + 1);
-    const y = tom.getFullYear();
-    const m = String(tom.getMonth() + 1).padStart(2, '0');
-    const d = String(tom.getDate()).padStart(2, '0');
-    return `${y}-${m}-${d}`;
-  })();
-  const clients = [...(state.frequentClients || [])].sort((a,b) => (a.name||"").localeCompare(b.name||"", 'es', {sensitivity:'base'}));
+  const clients = state.frequentClients;
   const types = state.frequentTypes;
   const motivos = state.frequentMotivos || [];
   
@@ -8325,46 +5335,28 @@ function formOrder(initialData = null) {
 
     <form id="order-form" class="form-grid">
       ${clients.length ? `
-        <label class="field"><span class="field-label">SELECCIONAR CLIENTE GUARDADO (ORDEN ALFABÉTICO)</span>
-          <div style="display:flex; gap:6px; align-items:center;">
-            <select id="fc-select" style="flex:1;"><option value="">-- Autocompletar datos --</option>${clients.map((c, i) => `<option value="${i}">${escapeHtml(c.name)} (${escapeHtml(c.phone || "⚠️ Sin tel.")})</option>`).join("")}</select>
-            <button type="button" id="fc-edit-btn" class="secondary-button" style="display:none; padding:6px 10px; font-size:12px; white-space:nowrap; background:#0ea5e9; color:white; border:none; border-radius:6px; font-weight:700;" title="Editar datos o número de este cliente">
-              ✏️ Editar Contacto
-            </button>
-          </div>
+        <label class="field"><span class="field-label">SELECCIONAR CLIENTE GUARDADO</span>
+          <select id="fc-select"><option value="">-- Autocompletar datos --</option>${clients.map((c, i) => `<option value="${i}">${escapeHtml(c.name)} (${escapeHtml(c.phone || "Sin tel.")})</option>`).join("")}</select>
         </label>` : ''}
       <div id="delivery-warning" class="delivery-warning-box" style="display:none;"></div>
       <label class="field"><span class="field-label">NOMBRE DEL CLIENTE</span>
         <div style="display:flex; gap:6px;">
-          <input id="input-cliente" name="cliente" required placeholder="Escribe el nombre del cliente" style="flex:1;" value="${escapeHtml(initialData?.cliente || '')}">
+          <input id="input-cliente" name="cliente" required placeholder="Escribe el nombre del cliente" style="flex:1;">
           <button type="button" class="mic-action-btn" id="standard-mic-btn" onclick="startVoiceDictationForStandard()" title="Dictar pedido por voz">
             <i class="fas fa-microphone"></i>
           </button>
         </div>
       </label>
-      <label class="field">
-        <span class="field-label" style="display:flex; justify-content:space-between; align-items:center;">
-          <span>TELÉFONO WHATSAPP</span>
-          <button type="button" id="fc-quick-save-phone-btn" style="display:none; background:#10b981; color:white; border:none; border-radius:4px; padding:2px 8px; font-size:10.5px; font-weight:bold; cursor:pointer;" title="Guardar este teléfono en la ficha del cliente en Google Sheets">
-            💾 Guardar en Directorio
-          </button>
-        </span>
-        <div style="display:flex; gap:6px;">
-          <input id="input-telefono" name="telefono" type="tel" placeholder="Ingresa o cambia el número" value="${escapeHtml(initialData?.telefono || '')}" style="flex:1;">
-          <button type="button" id="fc-edit-full-btn" class="secondary-button" style="padding:6px 10px; font-size:11.5px; white-space:nowrap; background:#0ea5e9; color:white; border:none; border-radius:6px; font-weight:700; cursor:pointer;" title="Editar o consultar ficha completa de este cliente (delivery, dirección, etc.)">
-            ✏️ Ficha
-          </button>
-        </div>
-      </label>
+      <label class="field"><span class="field-label">TELÉFONO WHATSAPP</span><input id="input-telefono" name="telefono" type="tel" placeholder="Ingresa o cambia el número"></label>
       
       <label class="field"><span class="field-label">TIPO DE TRABAJO</span>
         ${types.length ? `<select id="ft-select" style="margin-bottom:6px;"><option value="">-- Seleccionar existente --</option>${types.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("")}<option value="__CUSTOM__">Escribir otro nuevo...</option></select>` : ''}
-        <input id="input-tipo" name="tipo" required placeholder="Ej. Topper Acrílico, Maqueta..." value="${escapeHtml(initialData?.tipo || '')}">
+        <input id="input-tipo" name="tipo" required placeholder="Ej. Topper Acrílico, Maqueta...">
       </label>
 
       <label class="field"><span class="field-label">🎨 MOTIVO / TEMÁTICA</span>
         ${motivos.length ? `<select id="motivo-select" style="margin-bottom:6px;"><option value="">-- Seleccionar motivo guardado --</option>${motivos.map(m=>`<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('')}<option value="__CUSTOM__">Escribir nuevo motivo...</option></select>` : ''}
-        <input id="input-motivo" name="motivo" placeholder="Ej. Hello Kitty, Tarzán, Cumpleaños 15..." value="${escapeHtml(initialData?.motivo || '')}">
+        <input id="input-motivo" name="motivo" placeholder="Ej. Hello Kitty, Tarzán, Cumpleaños 15...">
       </label>
 
       <!-- SECCIÓN MULTI-TRABAJO (Opcional - colapsable) -->
@@ -8407,38 +5399,23 @@ function formOrder(initialData = null) {
       </label>
 
       <div class="field">
-        <span class="field-label">📸 / 🎥 ARCHIVOS Y ENLACES DE REFERENCIA (FOTOS, VIDEOS, TIKTOK - HASTA 30):</span>
-        
-        <!-- Drag & Drop Zone and Actions -->
-        <div id="form-ref-dropzone" class="ref-dropzone-box" style="margin-bottom:8px;">
-          <div style="font-size:22px; margin-bottom:4px;">📥 📋</div>
-          <div style="font-weight:700; font-size:13px; margin-bottom:2px;">
-            Arrastra tus fotos/videos aquí o presiona <kbd style="background:var(--bg-main); border:1px solid var(--border-color); padding:1px 5px; border-radius:4px; font-weight:bold;">Ctrl + V</kbd> para pegar directamente
-          </div>
-          <div style="font-size:11px; color:var(--text-muted); margin-bottom:8px;">
-            Pega capturas copiadas de WhatsApp Web sin necesidad de descargarlas. Admite fotos, videos (.mp4, .webm, .mov) y enlaces de TikTok / Reels.
-          </div>
-          <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
-            <label class="secondary-button" style="cursor:pointer; display:inline-flex; align-items:center; gap:6px; font-size:11.5px; padding:6px 12px; margin:0;">
-              📁 Elegir Archivos / Video
-              <input type="file" id="reference-files-input" accept="image/*,video/mp4,video/webm,video/quicktime,video/*" multiple style="display:none;">
-            </label>
-            <button type="button" class="secondary-button" id="form-cam-ref-btn" style="background:#0284c7; color:white; border:none; display:inline-flex; align-items:center; gap:6px; font-size:11.5px; padding:6px 12px;">
-              📷 Tomar Foto
-            </button>
-            <button type="button" class="secondary-button" id="form-tiktok-ref-btn" style="background:#111827; color:#38bdf8; border:1px solid #38bdf8; display:inline-flex; align-items:center; gap:6px; font-size:11.5px; padding:6px 12px;" title="Pegar enlace de TikTok, Reels o YouTube">
-              🎵 Pegar Link TikTok / Video
-            </button>
-          </div>
+        <span class="field-label">🖼️ FOTOS DE REFERENCIA DEL CLIENTE (HASTA 3 FOTOS):</span>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+          <button type="button" class="secondary-button" id="form-cam-ref-btn" style="background:#0284c7; color:white; border:none; display:flex; align-items:center; gap:6px; font-size:12px; padding:6px 10px; font-weight:bold;">
+            📸 Tomar con Cámara Directa
+          </button>
+          <label class="secondary-button" style="cursor:pointer; display:flex; align-items:center; gap:6px; font-size:12px; padding:6px 10px; margin:0;">
+            📁 Elegir de Archivos
+            <input type="file" id="reference-files-input" accept="image/*" multiple style="display:none;">
+          </label>
         </div>
-
-        <div id="form-ref-thumbs" style="display:flex; gap:8px; flex-wrap:wrap; min-height:42px; align-items:center; background:var(--bg-main); padding:8px; border-radius:8px; border:1px dashed var(--border-color);">
-          <span style="color:var(--text-muted); font-size:12px;">Sin fotos ni videos de referencia seleccionados.</span>
+        <div id="form-ref-thumbs" style="display:flex; gap:6px; flex-wrap:wrap; min-height:36px; align-items:center; background:var(--bg-main); padding:6px; border-radius:6px; border:1px dashed var(--border-color);">
+          <span style="color:var(--text-muted); font-size:12px;">Sin fotos de referencia seleccionadas.</span>
         </div>
       </div>
 
       <div class="form-inline">
-        <label class="field"><span class="field-label">FECHA DE ENTREGA</span><input type="date" id="input-fecha-entrega" name="fechaEntrega" value="${defaultDeliveryDate}" required></label>
+        <label class="field"><span class="field-label">FECHA DE ENTREGA</span><input type="date" id="input-fecha-entrega" name="fechaEntrega" required></label>
         <label class="field"><span class="field-label">HORA DE ENTREGA (7 AM - 9 PM)</span>
           <select id="select-hora-entrega" name="horaEntrega" required>
             ${generateTimeOptions("11:00 AM")}
@@ -8448,138 +5425,26 @@ function formOrder(initialData = null) {
       <label class="field"><span class="field-label">RESPONSABLE</span>
         <select name="responsable"><option value="">Sin asignar</option>${users.map(u => `<option value="${escapeHtml(u.name)}">${escapeHtml(u.name)}</option>`).join("")}</select>
       </label>
-      <label class="field"><span class="field-label">DESCRIPCIÓN / MEDIDAS</span><textarea id="input-descripcion" name="descripcion" placeholder="Detalles, medidas, edad, posición...">${escapeHtml(initialData?.descripcion || '')}</textarea></label>
-
-      <!-- SECCIÓN FINANCIERA Y COBRO (100% Opcional - Creaciones JJ) -->
-      <div class="physical-invoice-box" style="border:1.5px solid #10b981; background:rgba(16,185,129,0.04); border-radius:10px; padding:12px; margin-top:14px; margin-bottom:14px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <span style="font-size:12px; font-weight:800; color:#10b981; display:flex; align-items:center; gap:6px;">
-            <i class="fas fa-cash-register"></i> 💵 PRESUPUESTO Y PAGO INICIAL (OPCIONAL)
-          </span>
-          <span id="form-order-payment-badge" style="font-size:10px; padding:2px 8px; border-radius:10px; background:#64748b; color:white; font-weight:bold;">Sin Cotizar</span>
-        </div>
-        <p style="font-size:11px; color:var(--text-muted); margin:0 0 10px 0;">
-          Si ya acordaste el precio con el cliente, puedes registrar el total y abono aquí. Si no, puedes dejarlo vacío y cotizarlo más tarde en el taller.
-        </p>
-        <div class="form-inline" style="gap:8px; margin-bottom:8px;">
-          <label class="field" style="flex:1;">
-            <span class="field-label">PRECIO TOTAL ACORDADO ($)</span>
-            <input type="number" id="input-form-costo" name="costo" step="0.01" min="0" placeholder="0.00" value="${escapeHtml(initialData?.costo || '')}" oninput="window.recalcFormOrderPayment()">
-          </label>
-          <label class="field" style="flex:1;">
-            <span class="field-label">ANTICIPO / ABONO RECIBIDO ($)</span>
-            <input type="number" id="input-form-anticipo" name="anticipo" step="0.01" min="0" placeholder="0.00" value="${escapeHtml(initialData?.anticipo || '')}" oninput="window.recalcFormOrderPayment()">
-          </label>
-          <label class="field" style="flex:1;">
-            <span class="field-label">RESTA / SALDO ($)</span>
-            <input type="number" id="input-form-resta" name="resta" step="0.01" placeholder="0.00" readonly style="background:rgba(0,0,0,0.25); font-weight:bold; color:#ef4444;">
-          </label>
-        </div>
-        <div class="form-inline" style="gap:8px;">
-          <label class="field" style="flex:1;">
-            <span class="field-label">MÉTODO DE PAGO</span>
-            <select id="select-form-metodo" name="metodoPago" style="font-size:12px; background:var(--bg-main); color:var(--text-main); border:1px solid var(--border-color); border-radius:6px; padding:6px 8px;">
-              <option value="Pendiente">Pendiente / Sin Definir</option>
-              <option value="Efectivo USD">Efectivo ($ Dólares)</option>
-              <option value="Pago Móvil">Pago Móvil</option>
-              <option value="Efectivo Bs">Efectivo (Bs Bolívares)</option>
-              <option value="Transferencia">Transferencia</option>
-              <option value="Punto de Venta">Punto de Venta</option>
-              <option value="Mixto">Mixto (Efectivo + Pago Móvil)</option>
-            </select>
-          </label>
-          <label class="field" style="flex:1.5;">
-            <span class="field-label">REFERENCIA / NOTA DE PAGO</span>
-            <input type="text" id="input-form-notapago" name="notaPago" placeholder="Ej. Ref 4821 / Recibió Jeanette en efectivo" value="${escapeHtml(initialData?.notaPago || '')}">
-          </label>
-        </div>
-      </div>
-
+      <label class="field"><span class="field-label">DESCRIPCIÓN / MEDIDAS</span><textarea id="input-descripcion" name="descripcion" placeholder="Detalles, medidas, edad, posición..."></textarea></label>
       <div class="modal-footer"><button type="submit" class="primary-button">Guardar Pedido</button></div>
     </form>
   `);
 
-  window.recalcFormOrderPayment = function() {
-    const total = parseFloat(document.getElementById("input-form-costo")?.value || 0);
-    const anticipo = parseFloat(document.getElementById("input-form-anticipo")?.value || 0);
-    const restaEl = document.getElementById("input-form-resta");
-    const badgeEl = document.getElementById("form-order-payment-badge");
-    const resta = Math.max(0, total - anticipo);
-    if (restaEl) restaEl.value = total > 0 ? resta.toFixed(2) : "0.00";
-    if (badgeEl) {
-      if (total <= 0) {
-        badgeEl.textContent = "Sin Cotizar";
-        badgeEl.style.background = "#64748b";
-      } else if (resta <= 0.01) {
-        badgeEl.textContent = "Pagado Completo";
-        badgeEl.style.background = "#10b981";
-      } else if (anticipo > 0) {
-        badgeEl.textContent = "Abonó Anticipo";
-        badgeEl.style.background = "#0ea5e9";
-      } else {
-        badgeEl.textContent = "Pendiente por Cobrar";
-        badgeEl.style.background = "#ef4444";
-      }
-    }
-  };
-
-  let formCapturedImages = [...(initialData?.images || [])];
-
-  const captureCurrentFormOrderData = () => {
-    const form = document.getElementById("order-form");
-    if (!form) return null;
-    return {
-      cliente: document.getElementById("input-cliente")?.value || "",
-      telefono: document.getElementById("input-telefono")?.value || "",
-      tipo: document.getElementById("input-tipo")?.value || "",
-      motivo: document.getElementById("input-motivo")?.value || "",
-      diseno: form.querySelector('select[name="diseno"]')?.value || "Sí",
-      fechaEntrega: document.getElementById("input-fecha-entrega")?.value || defaultDeliveryDate,
-      horaEntrega: document.getElementById("select-hora-entrega")?.value || "11:00 AM",
-      responsable: form.querySelector('select[name="responsable"]')?.value || "",
-      descripcion: document.getElementById("input-descripcion")?.value || "",
-      costo: document.getElementById("input-form-costo")?.value || "",
-      anticipo: document.getElementById("input-form-anticipo")?.value || "",
-      metodoPago: document.getElementById("select-form-metodo")?.value || "Pendiente",
-      notaPago: document.getElementById("input-form-notapago")?.value || "",
-      images: [...formCapturedImages],
-      selectedClientIdx: document.getElementById("fc-select")?.value || ""
-    };
-  };
+  let formCapturedImages = [];
 
   const updateFormRefThumbs = () => {
     const listEl = document.getElementById("form-ref-thumbs");
     if (!listEl) return;
     if (!formCapturedImages.length) {
-      listEl.innerHTML = '<span style="color:var(--text-muted); font-size:12px;">Sin fotos ni videos de referencia seleccionados.</span>';
+      listEl.innerHTML = '<span style="color:var(--text-muted); font-size:12px;">Sin fotos de referencia seleccionadas.</span>';
       return;
     }
-    listEl.innerHTML = formCapturedImages.map((img, idx) => {
-      if (img.isUrl) {
-        return `
-          <div class="ref-video-thumb-container" style="position:relative; width:65px; height:65px; border-radius:8px; overflow:hidden; border:1.5px solid #0ea5e9; background:#0f172a; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#38bdf8;">
-            <i class="fab fa-tiktok" style="font-size:18px; margin-bottom:2px;"></i>
-            <span style="font-size:9px; font-weight:800; text-align:center; padding:0 2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:60px;">Link Video</span>
-            <button type="button" onclick="removeFormRefThumb(${idx})" style="position:absolute; top:2px; right:2px; background:rgba(220,38,38,0.9); color:white; border:none; border-radius:50%; width:16px; height:16px; font-size:10px; cursor:pointer; display:flex; align-items:center; justify-content:center;">✕</button>
-          </div>
-        `;
-      }
-      if (img.isVideo) {
-        return `
-          <div class="ref-video-thumb-container" style="position:relative; width:65px; height:65px; border-radius:8px; overflow:hidden; border:1.5px solid #8b5cf6; background:#1e1b4b; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#a78bfa;">
-            <i class="fas fa-video" style="font-size:18px; margin-bottom:2px;"></i>
-            <span style="font-size:9px; font-weight:800; text-align:center; padding:0 2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:60px;">Video .mp4</span>
-            <button type="button" onclick="removeFormRefThumb(${idx})" style="position:absolute; top:2px; right:2px; background:rgba(220,38,38,0.9); color:white; border:none; border-radius:50%; width:16px; height:16px; font-size:10px; cursor:pointer; display:flex; align-items:center; justify-content:center;">✕</button>
-          </div>
-        `;
-      }
-      return `
-        <div style="position:relative; display:inline-block; border-radius:8px; overflow:hidden; border:1px solid var(--border-color); width:65px; height:65px;">
-          <img src="data:${img.mimeType || 'image/jpeg'};base64,${img.data}" style="width:100%; height:100%; object-fit:cover; display:block;">
-          <button type="button" onclick="removeFormRefThumb(${idx})" style="position:absolute; top:2px; right:2px; background:rgba(220,38,38,0.9); color:white; border:none; border-radius:50%; width:16px; height:16px; font-size:10px; cursor:pointer; display:flex; align-items:center; justify-content:center;">✕</button>
-        </div>
-      `;
-    }).join("");
+    listEl.innerHTML = formCapturedImages.map((img, idx) => `
+      <div style="position:relative; display:inline-block; border-radius:6px; overflow:hidden; border:1px solid var(--border-color);">
+        <img src="data:image/jpeg;base64,${img.data}" style="width:55px; height:55px; object-fit:cover; display:block;">
+        <button type="button" onclick="removeFormRefThumb(${idx})" style="position:absolute; top:2px; right:2px; background:rgba(220,38,38,0.85); color:white; border:none; border-radius:50%; width:16px; height:16px; font-size:9px; cursor:pointer; display:flex; align-items:center; justify-content:center;">×</button>
+      </div>
+    `).join("");
   };
 
   window.removeFormRefThumb = function(idx) {
@@ -8587,131 +5452,31 @@ function formOrder(initialData = null) {
     updateFormRefThumbs();
   };
 
-  const processRefFile = async (f) => {
-    if (!f || formCapturedImages.length >= 30) return;
-    const isVid = (f.type && f.type.startsWith("video/")) || /\.(mp4|webm|mov|mkv)$/i.test(f.name || "");
-    if (isVid) {
-      if (f.size > 40 * 1024 * 1024) {
-        alert("El archivo de video supera el límite de 40MB. Por favor sube un clip más corto o pega el enlace de TikTok.");
-        return;
-      }
-      showToast("⏳ Cargando video de referencia...");
-      const base64 = await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (evt) => resolve(evt.target.result.split(',')[1]);
-        reader.onerror = reject;
-        reader.readAsDataURL(f);
-      });
-      formCapturedImages.push({
-        data: base64,
-        mimeType: f.type || "video/mp4",
-        isVideo: true,
-        name: f.name || "video_referencia.mp4"
-      });
-      showToast("🎥 Video añadido a las referencias.");
-    } else {
+  document.getElementById("form-cam-ref-btn")?.addEventListener("click", () => {
+    if (formCapturedImages.length >= 3) {
+      alert("Límite de 3 fotos de referencia alcanzado.");
+      return;
+    }
+    openLiveCameraModal((base64) => {
+      formCapturedImages.push({ data: base64, mimeType: "image/jpeg" });
+      formOrder();
+      updateFormRefThumbs();
+    });
+  });
+
+  document.getElementById("reference-files-input")?.addEventListener("change", async (e) => {
+    const files = Array.from(e.target.files || []);
+    for (const f of files) {
+      if (formCapturedImages.length >= 3) break;
       const compressed = await compressImageFile(f);
       const base64 = await new Promise((resolve) => {
         const reader = new FileReader();
         reader.onload = (evt) => resolve(evt.target.result.split(',')[1]);
         reader.readAsDataURL(compressed);
       });
-      formCapturedImages.push({
-        data: base64,
-        mimeType: "image/jpeg",
-        isVideo: false,
-        name: f.name || "foto_referencia.jpg"
-      });
+      formCapturedImages.push({ data: base64, mimeType: "image/jpeg" });
     }
     updateFormRefThumbs();
-  };
-
-  // Drag & drop en formOrder
-  const dropZone = document.getElementById("form-ref-dropzone");
-  if (dropZone) {
-    dropZone.addEventListener("dragover", (e) => {
-      e.preventDefault();
-      dropZone.classList.add("dragover");
-    });
-    dropZone.addEventListener("dragleave", () => {
-      dropZone.classList.remove("dragover");
-    });
-    dropZone.addEventListener("drop", async (e) => {
-      e.preventDefault();
-      dropZone.classList.remove("dragover");
-      const files = Array.from(e.dataTransfer?.files || []);
-      for (const f of files) {
-        await processRefFile(f);
-      }
-    });
-  }
-
-  // Soporte Ctrl+V para pegar desde WhatsApp Web
-  const formOrderPasteHandler = async (e) => {
-    if (!document.getElementById("order-form")) return;
-    const items = (e.clipboardData || e.originalEvent?.clipboardData)?.items;
-    if (!items) return;
-    let imageItem = null;
-    for (let i = 0; i < items.length; i++) {
-      if (items[i].type && (items[i].type.startsWith("image/") || items[i].type.startsWith("video/"))) {
-        imageItem = items[i];
-        break;
-      }
-    }
-    if (!imageItem) return;
-    e.preventDefault();
-    const f = imageItem.getAsFile();
-    if (f) {
-      await processRefFile(f);
-      showToast("📋 Referencia pegada exitosamente desde el portapapeles (Ctrl+V).");
-    }
-  };
-  window.removeEventListener("paste", window._jjFormOrderPasteHandler);
-  window._jjFormOrderPasteHandler = formOrderPasteHandler;
-  window.addEventListener("paste", formOrderPasteHandler);
-
-  // Botón pegar enlace de TikTok / Video
-  document.getElementById("form-tiktok-ref-btn")?.addEventListener("click", () => {
-    const url = prompt("Pega el enlace del video (TikTok, Instagram Reel, YouTube o Google Drive):");
-    if (!url || !url.trim()) return;
-    const trimmed = url.trim();
-    if (!/^https?:\/\//i.test(trimmed)) {
-      alert("Por favor ingresa un enlace web válido (debe iniciar con http:// o https://).");
-      return;
-    }
-    formCapturedImages.push({
-      isUrl: true,
-      url: trimmed,
-      isVideo: true,
-      name: "Video Enlace"
-    });
-    updateFormRefThumbs();
-    showToast("🎵 Enlace de video añadido a las referencias.");
-  });
-
-  document.getElementById("form-cam-ref-btn")?.addEventListener("click", () => {
-    if (formCapturedImages.length >= 30) {
-      alert("Límite de 30 fotos de referencia alcanzado.");
-      return;
-    }
-    const curDraft = captureCurrentFormOrderData();
-    openLiveCameraModal(
-      (base64) => {
-        curDraft.images = curDraft.images || [];
-        curDraft.images.push({ data: base64, mimeType: "image/jpeg", isVideo: false, name: "camara_referencia.jpg" });
-        formOrder(curDraft);
-      },
-      () => {
-        formOrder(curDraft);
-      }
-    );
-  });
-
-  document.getElementById("reference-files-input")?.addEventListener("change", async (e) => {
-    const files = Array.from(e.target.files || []);
-    for (const f of files) {
-      await processRefFile(f);
-    }
   });
 
   $("#magic-paste-btn")?.addEventListener("click", () => {
@@ -8734,18 +5499,14 @@ function formOrder(initialData = null) {
   });
 
   $("#fc-select")?.addEventListener("change", (e) => {
-    const editBtn = document.getElementById("fc-edit-btn");
     if (e.target.value !== "") {
       const c = clients[e.target.value];
-      if (editBtn) editBtn.style.display = "inline-flex";
       if (c) {
         $("#input-cliente").value = c.name || "";
-        if (c.phone && c.phone.trim()) {
-          $("#input-telefono").value = c.phone.trim();
-        }
+        $("#input-telefono").value = c.phone || "";
         const deliveryWarn = document.getElementById("delivery-warning");
         if (deliveryWarn) {
-          if (c.delivery === "Sí" || c.delivery === "SI" || c.delivery === "SA-") {
+          if (c.delivery === "Sí") {
             deliveryWarn.style.display = "block";
             deliveryWarn.innerHTML = `🚚 <strong>Cliente con DELIVERY A DOMICILIO</strong><br>📍 <strong>Sector / Zona:</strong> ${escapeHtml(c.zona || 'No especificada')}<br>🏠 <strong>Dirección:</strong> ${escapeHtml(c.direccion || 'No especificada')}<br>⚠️ <em>El pedido DEBE quedar listo el día anterior al fin de jornada.</em>`;
           } else {
@@ -8753,61 +5514,6 @@ function formOrder(initialData = null) {
           }
         }
       }
-    } else {
-      if (editBtn) editBtn.style.display = "none";
-    }
-  });
-
-  document.getElementById("fc-edit-btn")?.addEventListener("click", () => {
-    const val = $("#fc-select")?.value;
-    const clientToEdit = (val !== "" && clients[val]) ? clients[val] : { name: $("#input-cliente")?.value || "", phone: $("#input-telefono")?.value || "" };
-    openEditClientModal(clientToEdit);
-  });
-
-  document.getElementById("fc-edit-full-btn")?.addEventListener("click", () => {
-    const cliName = $("#input-cliente")?.value?.trim() || "";
-    const phoneVal = $("#input-telefono")?.value?.trim() || "";
-    const c = clients.find(x => (x.name||"").toLowerCase() === cliName.toLowerCase());
-    const clientToEdit = c ? { ...c, phone: phoneVal || c.phone } : { name: cliName, phone: phoneVal };
-    openEditClientModal(clientToEdit);
-  });
-
-  $("#input-telefono")?.addEventListener("input", () => {
-    const btn = document.getElementById("fc-quick-save-phone-btn");
-    const cliName = $("#input-cliente")?.value?.trim();
-    if (btn) {
-      btn.style.display = (cliName && $("#input-telefono")?.value?.trim()) ? "inline-flex" : "none";
-    }
-  });
-
-  document.getElementById("fc-quick-save-phone-btn")?.addEventListener("click", async () => {
-    const cliName = $("#input-cliente")?.value?.trim();
-    const phoneVal = $("#input-telefono")?.value?.trim();
-    if (!cliName) return alert("Por favor escribe el nombre del cliente primero.");
-    if (!phoneVal) return alert("Por favor escribe el teléfono del cliente.");
-
-    const btn = document.getElementById("fc-quick-save-phone-btn");
-    btn.disabled = true;
-    btn.textContent = "⏳ Guardando...";
-    try {
-      await api("profile_edit_client", {
-        originalName: cliName,
-        name: cliName,
-        phone: phoneVal
-      });
-      let c = (state.frequentClients || []).find(x => (x.name||'').toLowerCase() === cliName.toLowerCase());
-      if (c) {
-        c.phone = phoneVal;
-      } else {
-        state.frequentClients.push({ name: cliName, phone: phoneVal, delivery: "No" });
-      }
-      showToast(`✅ Teléfono guardado para ${cliName} en Google Sheets.`);
-      btn.style.display = "none";
-    } catch(err) {
-      alert("Error al guardar teléfono: " + err.message);
-    } finally {
-      btn.disabled = false;
-      btn.textContent = "💾 Guardar en Directorio";
     }
   });
 
@@ -8838,10 +5544,6 @@ function formOrder(initialData = null) {
     `;
     list.appendChild(row);
   });
-
-    if (formCapturedImages.length > 0) {
-    updateFormRefThumbs();
-  }
 
   $("#order-form")?.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -8885,24 +5587,6 @@ function formOrder(initialData = null) {
     if (!formDataObj.descripcion && $("#input-descripcion")?.value) {
       formDataObj.descripcion = $("#input-descripcion").value.trim();
     }
-
-    // Extracción segura de finanzas opcionales (Creaciones JJ)
-    const fCosto = parseFloat(formDataObj.costo || document.getElementById("input-form-costo")?.value || 0);
-    const fAnticipo = parseFloat(formDataObj.anticipo || document.getElementById("input-form-anticipo")?.value || 0);
-    const fMetodo = formDataObj.metodoPago || document.getElementById("select-form-metodo")?.value || "Pendiente";
-    const fNotaPago = (formDataObj.notaPago || document.getElementById("input-form-notapago")?.value || "").trim();
-    const fSaldo = Math.max(0, fCosto - fAnticipo);
-
-    formDataObj.costo = fCosto;
-    formDataObj.anticipo = fAnticipo;
-    formDataObj.saldoPendiente = fSaldo;
-    formDataObj.metodoPago = fMetodo;
-
-    if (fCosto > 0 || fAnticipo > 0 || fNotaPago) {
-      const tagFinanzas = `[FINANZAS: total=${fCosto.toFixed(2)} | abono=${fAnticipo.toFixed(2)} | saldo=${fSaldo.toFixed(2)} | metodo=${fMetodo}${fNotaPago ? ' | ref=' + fNotaPago : ''}]`;
-      formDataObj.notas = formDataObj.notas ? `${formDataObj.notas}\n${tagFinanzas}` : tagFinanzas;
-    }
-
     formDataObj.clientRequestId = `${Date.now()}_${Math.random().toString(36).substr(2, 8)}`;
 
     // 2. Ahora sí deshabilitar el botón y los campos visualmente
@@ -9365,11 +6049,6 @@ function doLogin(e) {
       showWorkspace();
       render();
       refresh(false);
-      setTimeout(() => {
-        if (typeof checkAndShowDailyMotivation === "function") {
-          checkAndShowDailyMotivation();
-        }
-      }, 700);
     } else {
       throw new Error("No se pudo iniciar sesión. Respuesta inválida del servidor.");
     }
@@ -9442,11 +6121,6 @@ if (state.session) {
   showWorkspace();
   render();
   refresh(false);
-  setTimeout(() => {
-    if (typeof checkAndShowDailyMotivation === "function") {
-      checkAndShowDailyMotivation();
-    }
-  }, 800);
 } else {
   showLogin();
 }
@@ -10008,28 +6682,12 @@ window.triggerOcrForExpressInvoice = async function(base64Image) {
   }
 };
 
-window.openExpressOrderModal = function(initialDraft = null) {
-  const clients = [...(state.data?.clients || state.frequentClients || [])].sort((a,b) => (a.name || a.nombre || "").localeCompare(b.name || b.nombre || "", 'es', {sensitivity:'base'}));
+window.openExpressOrderModal = function() {
+  const clients = state.data?.clients || state.frequentClients || [];
   const types = state.frequentTypes || ["Topper", "Stickers", "Taza Sublimada", "Invitación Digital", "Letras 3D", "Pendón", "Caja Sorpresa", "Maqueta"];
   const motivos = state.frequentMotivos || [];
-  let expressInvoiceBase64 = initialDraft?.invoiceBase64 || "";
-  let expressRefItems = [...(initialDraft?.refItems || [])];
-
-  const captureCurrentExpressOrderFormData = () => {
-    return {
-      cliente: document.getElementById("express-cliente")?.value || "",
-      telefono: document.getElementById("express-telefono")?.value || "",
-      motivo: document.getElementById("express-motivo")?.value || "",
-      fecha: document.getElementById("express-fecha")?.value || "",
-      hora: document.getElementById("express-hora")?.value || "",
-      responsable: document.getElementById("express-responsable")?.value || "",
-      costo: document.getElementById("express-costo")?.value || "",
-      anticipo: document.getElementById("express-anticipo")?.value || "",
-      notaPago: document.getElementById("express-nota-pago")?.value || "",
-      refItems: [...expressRefItems],
-      invoiceBase64: expressInvoiceBase64
-    };
-  };
+  let expressInvoiceBase64 = "";
+  let expressRefBase64 = "";
 
   openModal(`
     <div class="modal-head">
@@ -10049,15 +6707,10 @@ window.openExpressOrderModal = function(initialDraft = null) {
       <label class="field">
         <span class="field-label">CLIENTE DEL LOCAL:</span>
         ${clients.length ? `
-          <div style="display:flex; gap:6px; margin-bottom:6px;">
-            <select id="express-client-select" style="flex:1; font-size:12px; background:var(--bg-main); color:var(--text-main); border:1px solid var(--border-color); border-radius:6px; padding:6px 8px;">
-              <option value="">-- Seleccionar cliente guardado (A-Z) o tipear abajo --</option>
-              ${clients.map(c => `<option value="${escapeHtml(c.name || c.nombre)}" data-phone="${escapeHtml(c.phone || c.telefono || '')}">${escapeHtml(c.name || c.nombre)} ${c.phone || c.telefono ? `(${escapeHtml(c.phone || c.telefono)})` : '(⚠️ Sin tel.)'}</option>`).join('')}
-            </select>
-            <button type="button" id="express-edit-client-btn" class="secondary-button" style="display:none; padding:4px 8px; font-size:11px; white-space:nowrap; background:#0ea5e9; color:white; border:none; border-radius:6px; font-weight:bold;" title="Editar datos o número de este cliente">
-              ✏️ Editar
-            </button>
-          </div>
+          <select id="express-client-select" style="margin-bottom:6px; font-size:12px; background:var(--bg-main); color:var(--text-main); border:1px solid var(--border-color); border-radius:6px; padding:6px 8px;">
+            <option value="">-- Seleccionar cliente guardado o tipear abajo --</option>
+            ${clients.map(c => `<option value="${escapeHtml(c.name || c.nombre)}" data-phone="${escapeHtml(c.phone || c.telefono || '')}">${escapeHtml(c.name || c.nombre)} ${c.phone || c.telefono ? `(${escapeHtml(c.phone || c.telefono)})` : ''}</option>`).join('')}
+          </select>
         ` : ''}
         <div style="display:flex; gap:6px;">
           <input type="text" id="express-cliente" name="cliente" required placeholder="Nombre del cliente en mostrador" style="flex:1;">
@@ -10069,18 +6722,8 @@ window.openExpressOrderModal = function(initialDraft = null) {
 
       <!-- Teléfono -->
       <label class="field">
-        <span class="field-label" style="display:flex; justify-content:space-between; align-items:center;">
-          <span>TELÉFONO / WHATSAPP:</span>
-          <button type="button" id="express-quick-save-phone-btn" style="display:none; background:#10b981; color:white; border:none; border-radius:4px; padding:2px 8px; font-size:10px; font-weight:bold; cursor:pointer;" title="Guardar este teléfono en la ficha del cliente en Google Sheets">
-            💾 Guardar en Directorio
-          </button>
-        </span>
-        <div style="display:flex; gap:6px;">
-          <input type="tel" id="express-telefono" name="telefono" placeholder="Ej. 04141234567" style="flex:1;">
-          <button type="button" id="express-edit-full-btn" class="secondary-button" style="padding:4px 8px; font-size:11px; white-space:nowrap; background:#0ea5e9; color:white; border:none; border-radius:6px; font-weight:bold; cursor:pointer;" title="Editar ficha completa de este cliente">
-            ✏️ Ficha
-          </button>
-        </div>
+        <span class="field-label">TELÉFONO / WHATSAPP:</span>
+        <input type="tel" id="express-telefono" name="telefono" placeholder="Ej. 04141234567">
       </label>
 
       <!-- Motivo / Temática Explícito con Selector Desplegable -->
@@ -10194,30 +6837,29 @@ window.openExpressOrderModal = function(initialDraft = null) {
         </div>
       </div>
 
-      <!-- FOTOS Y VIDEOS DE REFERENCIA DEL CLIENTE -->
-      <div class="physical-invoice-box ref-dropzone-box" id="express-ref-box" style="margin-bottom:12px; border-color:#0ea5e9; background:rgba(14,165,233,0.03);">
-        <div class="physical-invoice-header" style="flex-wrap:wrap; gap:6px;">
+      <!-- FOTO DE REFERENCIA DEL CLIENTE -->
+      <div class="physical-invoice-box" id="express-ref-box" style="margin-bottom:12px; border-color:#0ea5e9;">
+        <div class="physical-invoice-header">
           <span style="font-size:11px; font-weight:800; color:#0ea5e9; text-transform:uppercase;">
-            📸 / 🎥 Referencias (Fotos, Videos, TikTok):
+            🖼️ Fotos de Referencia del Cliente (Diseño):
           </span>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <div style="display:flex; gap:6px;">
             <button type="button" class="secondary-button" id="express-cam-ref-btn" style="background:#0ea5e9; color:white; border:none; padding:4px 8px; font-size:11px; font-weight:bold; border-radius:6px; cursor:pointer;">
-              📷 Foto
+              📸 Tomar Foto
             </button>
-            <label class="secondary-button" style="background:var(--bg-main); border:1px solid var(--border-color); padding:4px 8px; font-size:11px; font-weight:bold; border-radius:6px; cursor:pointer; margin:0;">
-              📁 Archivos / Video
-              <input type="file" id="express-file-ref" accept="image/*,video/mp4,video/webm,video/quicktime,video/*" multiple style="display:none;">
+            <label class="secondary-button" style="background:var(--bg-main); border:1px solid var(--border-color); padding:4px 8px; font-size:11px; font-weight:bold; border-radius:6px; cursor:pointer;">
+              📁 Subir Archivo
+              <input type="file" id="express-file-ref" accept="image/*" style="display:none;">
             </label>
-            <button type="button" class="secondary-button" id="express-tiktok-ref-btn" style="background:#111827; color:#38bdf8; border:1px solid #38bdf8; padding:4px 8px; font-size:11px; font-weight:bold; border-radius:6px; cursor:pointer;" title="Pegar enlace de TikTok o Reels">
-              🎵 TikTok
-            </button>
           </div>
         </div>
-        <div style="font-size:10.5px; color:var(--text-muted); margin:4px 0 6px 0;">
-          Arrastra fotos/videos aquí o presiona <kbd style="font-weight:bold; border:1px solid var(--border-color); padding:0 3px; border-radius:3px;">Ctrl + V</kbd> para pegar capturas de WhatsApp Web.
-        </div>
-        <div id="express-ref-thumbs-list" style="display:flex; gap:6px; flex-wrap:wrap; min-height:36px; align-items:center; background:var(--bg-main); padding:6px; border-radius:6px; border:1px dashed var(--border-color);">
-          <span style="color:var(--text-muted); font-size:11px;">Sin referencias seleccionadas aún.</span>
+        <div id="express-ref-preview-wrap" style="display:none;" class="physical-invoice-preview">
+          <img id="express-ref-img" class="physical-invoice-thumb" src="" alt="Referencia Cliente">
+          <div style="flex:1; font-size:11.5px;">
+            <strong style="color:#0ea5e9;"><i class="fas fa-check-circle"></i> Referencia Adjunta</strong>
+            <div style="color:var(--text-muted); font-size:10.5px;">Visible directamente para diseñadores y armadores en taller.</div>
+          </div>
+          <button type="button" class="subitem-del-btn" id="express-ref-del-btn" title="Eliminar foto">🗑️</button>
         </div>
       </div>
 
@@ -10278,22 +6920,7 @@ window.openExpressOrderModal = function(initialDraft = null) {
   const m = String(d.getMonth() + 1).padStart(2, '0');
   const day = String(d.getDate()).padStart(2, '0');
   const fechaInput = document.getElementById("express-fecha");
-  if (fechaInput) fechaInput.value = initialDraft?.fecha || `${y}-${m}-${day}`;
-  if (initialDraft) {
-    if (initialDraft.cliente) document.getElementById("express-cliente").value = initialDraft.cliente;
-    if (initialDraft.telefono) document.getElementById("express-telefono").value = initialDraft.telefono;
-    if (initialDraft.motivo) document.getElementById("express-motivo").value = initialDraft.motivo;
-    if (initialDraft.hora) document.getElementById("express-hora").value = initialDraft.hora;
-    if (initialDraft.responsable) document.getElementById("express-responsable").value = initialDraft.responsable;
-    if (initialDraft.costo) document.getElementById("express-costo").value = initialDraft.costo;
-    if (initialDraft.anticipo) document.getElementById("express-anticipo").value = initialDraft.anticipo;
-    if (initialDraft.notaPago) document.getElementById("express-nota-pago").value = initialDraft.notaPago;
-    if (expressRefItems.length > 0) updateExpressRefThumbs();
-    if (expressInvoiceBase64 && previewImg && previewWrap) {
-      previewImg.src = expressInvoiceBase64;
-      previewWrap.style.display = "flex";
-    }
-  }
+  if (fechaInput) fechaInput.value = `${y}-${m}-${day}`;
 
   // Helper de cálculo de saldo
   window.recalcExpressPayment = function() {
@@ -10323,70 +6950,16 @@ window.openExpressOrderModal = function(initialDraft = null) {
 
   // Cliente frecuente select
   const selCli = document.getElementById("express-client-select");
-  const editCliBtn = document.getElementById("express-edit-client-btn");
   if (selCli) {
     selCli.addEventListener("change", (e) => {
       const opt = selCli.options[selCli.selectedIndex];
       if (opt && opt.value) {
-        if (editCliBtn) editCliBtn.style.display = "inline-flex";
         document.getElementById("express-cliente").value = opt.value;
         const ph = opt.getAttribute("data-phone");
         if (ph) document.getElementById("express-telefono").value = ph;
-      } else {
-        if (editCliBtn) editCliBtn.style.display = "none";
       }
     });
   }
-  if (editCliBtn) {
-    editCliBtn.addEventListener("click", () => {
-      const opt = selCli?.options[selCli.selectedIndex];
-      const clientObj = (opt && opt.value) ? clients.find(c => (c.name || c.nombre) === opt.value) : { name: document.getElementById("express-cliente")?.value || "", phone: document.getElementById("express-telefono")?.value || "" };
-      openEditClientModal(clientObj || { name: opt?.value || "", phone: "" });
-    });
-  }
-
-  document.getElementById("express-edit-full-btn")?.addEventListener("click", () => {
-    const cliName = document.getElementById("express-cliente")?.value?.trim() || "";
-    const phoneVal = document.getElementById("express-telefono")?.value?.trim() || "";
-    const c = clients.find(x => (x.name || x.nombre || '').toLowerCase() === cliName.toLowerCase());
-    const clientObj = c ? { ...c, phone: phoneVal || c.phone || c.telefono } : { name: cliName, phone: phoneVal };
-    openEditClientModal(clientObj);
-  });
-
-  document.getElementById("express-telefono")?.addEventListener("input", () => {
-    const btn = document.getElementById("express-quick-save-phone-btn");
-    const cliName = document.getElementById("express-cliente")?.value?.trim();
-    if (btn) {
-      btn.style.display = (cliName && document.getElementById("express-telefono")?.value?.trim()) ? "inline-flex" : "none";
-    }
-  });
-
-  document.getElementById("express-quick-save-phone-btn")?.addEventListener("click", async () => {
-    const cliName = document.getElementById("express-cliente")?.value?.trim();
-    const phoneVal = document.getElementById("express-telefono")?.value?.trim();
-    if (!cliName) return alert("Por favor escribe el nombre del cliente primero.");
-    if (!phoneVal) return alert("Por favor escribe el teléfono del cliente.");
-
-    const btn = document.getElementById("express-quick-save-phone-btn");
-    btn.disabled = true;
-    btn.textContent = "⏳ Guardando...";
-    try {
-      await api("profile_edit_client", {
-        originalName: cliName,
-        name: cliName,
-        phone: phoneVal
-      });
-      let c = (state.frequentClients || []).find(x => (x.name||'').toLowerCase() === cliName.toLowerCase());
-      if (c) c.phone = phoneVal;
-      showToast(`✅ Teléfono guardado para ${cliName} en Google Sheets.`);
-      btn.style.display = "none";
-    } catch(err) {
-      alert("Error al guardar teléfono: " + err.message);
-    } finally {
-      btn.disabled = false;
-      btn.textContent = "💾 Guardar en Directorio";
-    }
-  });
 
     const motSel = document.getElementById("express-motivo-select");
   const motInp = document.getElementById("express-motivo");
@@ -10496,168 +7069,54 @@ window.openExpressOrderModal = function(initialDraft = null) {
     });
   }
 
-  // === GESTIÓN DE REFERENCIAS MULTI-FORMATO (FOTOS, VIDEOS, TIKTOK) ===
-  const updateExpressRefThumbs = () => {
-    const listEl = document.getElementById("express-ref-thumbs-list");
-    if (!listEl) return;
-    if (!expressRefItems.length) {
-      listEl.innerHTML = '<span style="color:var(--text-muted); font-size:11px;">Sin referencias seleccionadas aún.</span>';
-      return;
-    }
-    listEl.innerHTML = expressRefItems.map((img, idx) => {
-      if (img.isUrl) {
-        return `
-          <div class="ref-video-thumb-container" style="position:relative; width:58px; height:58px; border-radius:6px; overflow:hidden; border:1.5px solid #0ea5e9; background:#0f172a; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#38bdf8;">
-            <i class="fab fa-tiktok" style="font-size:16px; margin-bottom:2px;"></i>
-            <span style="font-size:8.5px; font-weight:800; text-align:center; padding:0 2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:54px;">Link Video</span>
-            <button type="button" onclick="window.removeExpressRefThumb(${idx})" style="position:absolute; top:2px; right:2px; background:rgba(220,38,38,0.9); color:white; border:none; border-radius:50%; width:16px; height:16px; font-size:10px; cursor:pointer; display:flex; align-items:center; justify-content:center; line-height:1;">✕</button>
-          </div>
-        `;
-      }
-      if (img.isVideo) {
-        return `
-          <div class="ref-video-thumb-container" style="position:relative; width:58px; height:58px; border-radius:6px; overflow:hidden; border:1.5px solid #8b5cf6; background:#1e1b4b; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#a78bfa;">
-            <i class="fas fa-video" style="font-size:16px; margin-bottom:2px;"></i>
-            <span style="font-size:8.5px; font-weight:800; text-align:center; padding:0 2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:54px;">Video</span>
-            <button type="button" onclick="window.removeExpressRefThumb(${idx})" style="position:absolute; top:2px; right:2px; background:rgba(220,38,38,0.9); color:white; border:none; border-radius:50%; width:16px; height:16px; font-size:10px; cursor:pointer; display:flex; align-items:center; justify-content:center; line-height:1;">✕</button>
-          </div>
-        `;
-      }
-      return `
-        <div style="position:relative; display:inline-block; border-radius:6px; overflow:hidden; border:1px solid var(--border-color); width:58px; height:58px;">
-          <img src="data:${img.mimeType || 'image/jpeg'};base64,${img.data}" style="width:100%; height:100%; object-fit:cover; display:block;">
-          <button type="button" onclick="window.removeExpressRefThumb(${idx})" style="position:absolute; top:2px; right:2px; background:rgba(220,38,38,0.9); color:white; border:none; border-radius:50%; width:16px; height:16px; font-size:10px; cursor:pointer; display:flex; align-items:center; justify-content:center; line-height:1;">✕</button>
-        </div>
-      `;
-    }).join("");
-  };
-
-  window.removeExpressRefThumb = function(idx) {
-    expressRefItems.splice(idx, 1);
-    updateExpressRefThumbs();
-  };
-
-  const processExpressRefFile = async (f) => {
-    if (!f || expressRefItems.length >= 20) return;
-    const isVid = (f.type && f.type.startsWith("video/")) || /\.(mp4|webm|mov|mkv)$/i.test(f.name || "");
-    if (isVid) {
-      if (f.size > 40 * 1024 * 1024) {
-        alert("El archivo de video supera el límite de 40MB. Por favor sube un clip más corto o pega el enlace de TikTok.");
-        return;
-      }
-      showToast("⏳ Cargando video de referencia...");
-      const base64 = await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (evt) => resolve(evt.target.result.split(',')[1]);
-        reader.onerror = reject;
-        reader.readAsDataURL(f);
-      });
-      expressRefItems.push({
-        data: base64,
-        mimeType: f.type || "video/mp4",
-        isVideo: true,
-        name: f.name || "video_referencia.mp4"
-      });
-      showToast("🎥 Video añadido a las referencias.");
-    } else {
-      let base64 = "";
-      if (typeof compressImageFile === "function") {
-        try {
-          const compressed = await compressImageFile(f);
-          base64 = await new Promise((resolve) => {
-            const reader = new FileReader();
-            reader.onload = (evt) => resolve(evt.target.result.split(',')[1]);
-            reader.readAsDataURL(compressed);
-          });
-        } catch(e) {
-          base64 = await new Promise((resolve) => {
-            const reader = new FileReader();
-            reader.onload = (evt) => resolve(evt.target.result.split(',')[1]);
-            reader.readAsDataURL(f);
-          });
-        }
-      } else {
-        base64 = await new Promise((resolve) => {
-          const reader = new FileReader();
-          reader.onload = (evt) => resolve(evt.target.result.split(',')[1]);
-          reader.readAsDataURL(f);
-        });
-      }
-      expressRefItems.push({
-        data: base64,
-        mimeType: "image/jpeg",
-        isVideo: false,
-        name: f.name || "foto_referencia.jpg"
-      });
-    }
-    updateExpressRefThumbs();
-  };
-
-  // Selector de archivos (Fotos y Videos)
+  // FOTO REFERENCIA CLIENTE
   const fileRefInp = document.getElementById("express-file-ref");
+  const camRefBtn = document.getElementById("express-cam-ref-btn");
+  const previewRefWrap = document.getElementById("express-ref-preview-wrap");
+  const previewRefImg = document.getElementById("express-ref-img");
+  const delRefBtn = document.getElementById("express-ref-del-btn");
+
   if (fileRefInp) {
-    fileRefInp.addEventListener("change", async (e) => {
-      const files = Array.from(e.target.files || []);
-      for (const f of files) {
-        await processExpressRefFile(f);
-      }
-      fileRefInp.value = "";
+    fileRefInp.addEventListener("change", (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = (ev) => {
+        expressRefBase64 = ev.target.result;
+        previewRefImg.src = expressRefBase64;
+        previewRefWrap.style.display = "flex";
+      };
+      r.readAsDataURL(f);
     });
   }
 
-  // Cámara en vivo
-  const camRefBtn = document.getElementById("express-cam-ref-btn");
   if (camRefBtn) {
     camRefBtn.addEventListener("click", () => {
-      if (expressRefItems.length >= 20) {
-        alert("Límite de 20 referencias alcanzado.");
-        return;
-      }
-      const curDraft = captureCurrentExpressOrderFormData();
-      if (typeof openLiveCameraModal === "function") {
-        openLiveCameraModal(
-          (base64) => {
-            curDraft.refItems = curDraft.refItems || [];
-            curDraft.refItems.push({ data: base64, mimeType: "image/jpeg", isVideo: false, name: "camara_referencia.jpg" });
-            openExpressOrderModal(curDraft);
-          },
-          () => {
-            openExpressOrderModal(curDraft);
-          }
-        );
-      } else {
-        const streamInp = document.createElement("input");
-        streamInp.type = "file";
-        streamInp.accept = "image/*";
-        streamInp.capture = "environment";
-        streamInp.onchange = async (e) => {
-          const f = e.target.files[0];
-          if (f) await processExpressRefFile(f);
+      const streamInp = document.createElement("input");
+      streamInp.type = "file";
+      streamInp.accept = "image/*";
+      streamInp.capture = "environment";
+      streamInp.onchange = (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = (ev) => {
+          expressRefBase64 = ev.target.result;
+          previewRefImg.src = expressRefBase64;
+          previewRefWrap.style.display = "flex";
         };
-        streamInp.click();
-      }
+        r.readAsDataURL(f);
+      };
+      streamInp.click();
     });
   }
 
-  // Botón TikTok / Reels
-  const tiktokRefBtn = document.getElementById("express-tiktok-ref-btn");
-  if (tiktokRefBtn) {
-    tiktokRefBtn.addEventListener("click", () => {
-      const url = prompt("Pega el enlace del video (TikTok, Instagram Reel, YouTube o Google Drive):");
-      if (!url || !url.trim()) return;
-      const trimmed = url.trim();
-      if (!/^https?:\/\//i.test(trimmed)) {
-        alert("Por favor ingresa un enlace web válido (debe iniciar con http:// o https://).");
-        return;
-      }
-      expressRefItems.push({
-        isUrl: true,
-        url: trimmed,
-        isVideo: true,
-        name: "Video Enlace"
-      });
-      updateExpressRefThumbs();
-      showToast("🎵 Enlace de video añadido a las referencias.");
+  if (delRefBtn) {
+    delRefBtn.addEventListener("click", () => {
+      expressRefBase64 = "";
+      previewRefImg.src = "";
+      previewRefWrap.style.display = "none";
+      if (fileRefInp) fileRefInp.value = "";
     });
   }
 
@@ -10707,38 +7166,46 @@ window.openExpressOrderModal = function(initialDraft = null) {
       refBoxDrop.style.background = "";
       refBoxDrop.style.borderColor = "#0ea5e9";
     });
-    refBoxDrop.addEventListener("drop", async (e) => {
+    refBoxDrop.addEventListener("drop", (e) => {
       e.preventDefault();
       refBoxDrop.style.background = "";
       refBoxDrop.style.borderColor = "#0ea5e9";
-      const files = Array.from(e.dataTransfer?.files || []);
-      for (const f of files) {
-        await processExpressRefFile(f);
-      }
-      if (files.length) {
-        showToast("📸 / 🎥 Referencias agregadas por arrastrar y soltar.");
+      const files = e.dataTransfer?.files;
+      if (files && files[0] && files[0].type.startsWith("image/")) {
+        const r = new FileReader();
+        r.onload = (ev) => {
+          expressRefBase64 = ev.target.result;
+          const pImg = document.getElementById("express-ref-img");
+          const pWrap = document.getElementById("express-ref-preview-wrap");
+          if (pImg) pImg.src = expressRefBase64;
+          if (pWrap) pWrap.style.display = "flex";
+          showToast("📸 Imagen de referencia soltada exitosamente.");
+        };
+        r.readAsDataURL(files[0]);
       }
     });
   }
 
   // === SOPORTE CTRL+V PARA PEGAR DESDE WHATSAPP WEB EN PC ===
-  const globalPasteHandler = async (e) => {
-    if (!document.getElementById("express-order-form")) return;
+  const globalPasteHandler = (e) => {
+    if (!document.getElementById("modal")?.classList.contains("open")) return;
     const items = (e.clipboardData || e.originalEvent?.clipboardData)?.items;
     if (!items) return;
-    let imageItem = null;
     for (let i = 0; i < items.length; i++) {
-      if (items[i].type && (items[i].type.startsWith("image/") || items[i].type.startsWith("video/"))) {
-        imageItem = items[i];
+      if (items[i].type.indexOf("image") !== -1) {
+        const file = items[i].getAsFile();
+        const r = new FileReader();
+        r.onload = (ev) => {
+          expressRefBase64 = ev.target.result;
+          const pImg = document.getElementById("express-ref-img");
+          const pWrap = document.getElementById("express-ref-preview-wrap");
+          if (pImg) pImg.src = expressRefBase64;
+          if (pWrap) pWrap.style.display = "flex";
+          showToast("📋 Imagen pegada con éxito desde el portapapeles (Ctrl+V).");
+        };
+        r.readAsDataURL(file);
         break;
       }
-    }
-    if (!imageItem) return;
-    e.preventDefault();
-    const file = imageItem.getAsFile();
-    if (file) {
-      await processExpressRefFile(file);
-      showToast("📋 Referencia pegada exitosamente desde el portapapeles (Ctrl+V).");
     }
   };
   window.removeEventListener("paste", window._jjExpressPasteHandler);
@@ -10811,12 +7278,11 @@ window.openExpressOrderModal = function(initialDraft = null) {
           subItems: JSON.stringify(subItems),
           notas: notasIniciales,
           fotoNotaFisica: expressInvoiceBase64,
-          fotosReferencia: JSON.stringify(expressRefItems.map(i => i.isUrl ? i.url : (i.data ? `data:${i.mimeType || 'image/jpeg'};base64,${i.data}` : ''))),
+          fotosReferencia: expressRefBase64 ? JSON.stringify([expressRefBase64]) : "[]",
           referenceImages: [
-            ...expressRefItems.map(i => i.isUrl ? { data: i.url, isVideo: true, isUrl: true } : i),
+            ...(expressRefBase64 ? [{ data: expressRefBase64, mimeType: "image/jpeg" }] : []),
             ...(expressInvoiceBase64 ? [{ data: expressInvoiceBase64, mimeType: "image/jpeg", isNotaFisica: true }] : [])
-          ],
-          referenceLinks: expressRefItems.filter(i => i.isUrl).map(i => i.url)
+          ]
         };
 
         const res = await api("profile_create_order", payload);
@@ -12620,140 +9086,6 @@ function saveStoredCashCloses(list) {
   if (state.data) state.data.cashCloses = cleanList;
 }
 
-// =========================================================================
-// GESTOR DE GASTOS OPERATIVOS / CAJA CHICA (EXCLUSIVO MANAGER)
-// =========================================================================
-function getStoredExpenses() {
-  const cached = store.get("pp_operational_expenses", null);
-  if (cached && Array.isArray(cached)) return cached;
-  return [];
-}
-function saveStoredExpenses(list) {
-  const clean = Array.isArray(list) ? list : [];
-  store.set("pp_operational_expenses", clean);
-}
-
-window.calcExpBs = function(usdVal) {
-  const tasa = parseFloat(store.get("pp_tasa_bcv", 798.33));
-  const el = document.getElementById("exp-monto-bs");
-  if (el) el.value = (parseFloat(usdVal || 0) * tasa).toFixed(2);
-};
-
-window.calcExpUSD = function(bsVal) {
-  const tasa = parseFloat(store.get("pp_tasa_bcv", 798.33));
-  const el = document.getElementById("exp-monto-usd");
-  if (el) el.value = (parseFloat(bsVal || 0) / (tasa || 1)).toFixed(2);
-};
-
-window.openNewOperationalExpenseModal = function() {
-  openModal(`
-    <div class="modal-head">
-      <h2>💸 Registrar Gasto Operativo / Caja Chica</h2>
-      <button class="close-button" data-action="close">×</button>
-    </div>
-    <form id="expense-form" class="form-grid" style="padding:16px; background:var(--bg-card);" onsubmit="event.preventDefault(); window.saveOperationalExpenseForm();">
-      <div class="form-inline" style="gap:8px;">
-        <label class="field" style="flex:1;">
-          <span class="field-label">Fecha:</span>
-          <input type="date" id="exp-fecha" value="${new Date().toISOString().split('T')[0]}" required>
-        </label>
-        <label class="field" style="flex:1.5;">
-          <span class="field-label">Categoría de Gasto:</span>
-          <select id="exp-categoria" required>
-            <option value="Flete / Encomienda">🚚 Flete / Encomienda / Delivery</option>
-            <option value="Insumos Menores">✂️ Insumos Menores / Papelería Taller</option>
-            <option value="Mantenimiento Equipos">🔧 Mantenimiento / Plotter / Impresora</option>
-            <option value="Refrigerios / Comida">☕ Refrigerios / Agua / Alimentación</option>
-            <option value="Servicios / Electricidad / Internet">⚡ Servicios / Internet / Luz</option>
-            <option value="Otro Gasto Operativo">📦 Otro Gasto Operativo</option>
-          </select>
-        </label>
-      </div>
-
-      <label class="field">
-        <span class="field-label">Concepto / Detalle del Gasto:</span>
-        <input type="text" id="exp-concepto" placeholder="Ej. Envío encomienda Zoom, cinta doble faz, tinta negra..." required>
-      </label>
-
-      <div class="form-inline" style="gap:8px;">
-        <label class="field" style="flex:1;">
-          <span class="field-label">Monto ($ USD):</span>
-          <input type="number" id="exp-monto-usd" step="0.01" min="0.01" placeholder="0.00" required oninput="window.calcExpBs(this.value)">
-        </label>
-        <label class="field" style="flex:1;">
-          <span class="field-label">Monto Equivalente (Bs):</span>
-          <input type="number" id="exp-monto-bs" step="0.01" min="0" placeholder="0.00" oninput="window.calcExpUSD(this.value)">
-        </label>
-      </div>
-
-      <div class="form-inline" style="gap:8px;">
-        <label class="field" style="flex:1;">
-          <span class="field-label">Método de Pago Utilizado:</span>
-          <select id="exp-metodo">
-            <option value="Efectivo USD">💵 Efectivo USD (Gaveta Caja Chica)</option>
-            <option value="Efectivo Bs">🇻🇪 Efectivo Bs (Gaveta)</option>
-            <option value="Pago Móvil">📱 Pago Móvil</option>
-            <option value="Punto de Venta">💳 Tarjeta / Punto</option>
-            <option value="Transferencia">🏦 Transferencia Bancaria</option>
-          </select>
-        </label>
-        <label class="field" style="flex:1;">
-          <span class="field-label">Referencia / Comprobante (Opcional):</span>
-          <input type="text" id="exp-referencia" placeholder="N° Referencia o factura">
-        </label>
-      </div>
-
-      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
-        <button type="button" class="secondary-button" data-action="close">Cancelar</button>
-        <button type="submit" class="primary-button" style="background:#ef4444; font-weight:bold;">Guardar Gasto</button>
-      </div>
-    </form>
-  `);
-};
-
-window.saveOperationalExpenseForm = function() {
-  const fecha = document.getElementById("exp-fecha")?.value || new Date().toISOString().split('T')[0];
-  const categoria = document.getElementById("exp-categoria")?.value || "Otro Gasto Operativo";
-  const concepto = document.getElementById("exp-concepto")?.value?.trim() || "Gasto Operativo";
-  const montoUSD = parseFloat(document.getElementById("exp-monto-usd")?.value || 0);
-  const montoBs = parseFloat(document.getElementById("exp-monto-bs")?.value || 0);
-  const metodo = document.getElementById("exp-metodo")?.value || "Efectivo USD";
-  const ref = document.getElementById("exp-referencia")?.value?.trim() || "";
-
-  if (montoUSD <= 0 && montoBs <= 0) {
-    alert("Por favor ingresa un monto válido.");
-    return;
-  }
-
-  const tasa = parseFloat(store.get("pp_tasa_bcv", 798.33));
-  const newExp = {
-    id: "EXP-" + Date.now(),
-    fecha,
-    categoria,
-    concepto,
-    montoUSD: montoUSD > 0 ? montoUSD : (montoBs / (tasa || 1)),
-    montoBs: montoBs > 0 ? montoBs : (montoUSD * tasa),
-    metodo,
-    referencia: ref,
-    registradoPor: state.session?.name || "Gerencia"
-  };
-
-  const list = getStoredExpenses();
-  list.unshift(newExp);
-  saveStoredExpenses(list);
-  showToast("✅ Gasto operativo registrado con éxito.");
-  closeModal();
-  if (typeof render === "function") render();
-};
-
-window.deleteOperationalExpense = function(id) {
-  if (!confirm("¿Deseas eliminar este registro de gasto?")) return;
-  const list = getStoredExpenses().filter(e => String(e.id) !== String(id));
-  saveStoredExpenses(list);
-  showToast("🗑️ Gasto eliminado.");
-  if (typeof render === "function") render();
-};
-
 window.editCashClose = function(cashId) {
   const closes = getStoredCashCloses();
   const close = closes.find(c => c.id === cashId);
@@ -12917,493 +9249,11 @@ window.editProviderAbono = function(invoiceId, abonoIndex) {
   });
 };
 
-// =========================================================================
-// TERMINAL DE CIERRE DE CAJA DIGITAL & SINCRONIZACIÓN POS (EXCLUSIVO MANAGER)
-// =========================================================================
-window.setManagerCashMode = function(mode) {
-  state.managerCashMode = mode;
-  if (typeof render === "function") render();
-};
-
-window.onDigitalCashDateChange = function(d) {
-  state.digitalCashDate = d;
-  if (typeof render === "function") render();
-};
-
-window.onDigitalCashShiftChange = function(s) {
-  state.digitalCashShift = s;
-  if (typeof render === "function") render();
-};
-
-window.updateDrawerBill = function(field, val) {
-  if (!state.drawerCount) state.drawerCount = { b100:0, b50:0, b20:0, b10:0, b5:0, b1:0, coins:0, bs:0, posLote:'', posVoucher:0, pmVerified:0, obs:'' };
-  state.drawerCount[field] = parseFloat(val) || (field === 'posLote' ? String(val) : 0);
-  
-  // Recalcular en vivo sin recargar pantalla completa para no perder foco
-  const tasa = parseFloat(store.get("pp_tasa_bcv", 798.33));
-  const b100 = parseFloat(document.getElementById("drawer-b100")?.value || 0);
-  const b50 = parseFloat(document.getElementById("drawer-b50")?.value || 0);
-  const b20 = parseFloat(document.getElementById("drawer-b20")?.value || 0);
-  const b10 = parseFloat(document.getElementById("drawer-b10")?.value || 0);
-  const b5 = parseFloat(document.getElementById("drawer-b5")?.value || 0);
-  const b1 = parseFloat(document.getElementById("drawer-b1")?.value || 0);
-  const coins = parseFloat(document.getElementById("drawer-coins")?.value || 0);
-  const totalUSDCounted = (b100 * 100) + (b50 * 50) + (b20 * 20) + (b10 * 10) + (b5 * 5) + (b1 * 1) + coins;
-  
-  const elCountedUSD = document.getElementById("drawer-total-usd-disp");
-  if (elCountedUSD) elCountedUSD.textContent = '$' + totalUSDCounted.toFixed(2);
-
-  const posVoucher = parseFloat(document.getElementById("drawer-pos-voucher")?.value || 0);
-  const pmVerified = parseFloat(document.getElementById("drawer-pm-verified")?.value || 0);
-  const bsCounted = parseFloat(document.getElementById("drawer-bs-counted")?.value || 0);
-  const bsUSD = bsCounted / (tasa || 1);
-
-  const expectedUSD = parseFloat(document.getElementById("hidden-expected-total-usd")?.value || 0);
-  const declaredUSD = totalUSDCounted + posVoucher + pmVerified + bsUSD;
-  const diffUSD = declaredUSD - expectedUSD;
-
-  const elDeclared = document.getElementById("disp-declared-total-usd");
-  if (elDeclared) elDeclared.textContent = '$' + declaredUSD.toFixed(2);
-
-  const elDiff = document.getElementById("disp-cash-difference");
-  if (elDiff) {
-    if (Math.abs(diffUSD) <= 0.05) {
-      elDiff.innerHTML = '<span style="color:#10b981; font-weight:900;">🟢 ¡CAJA CUADRADA EXACTA! (Diferencia: $0.00)</span>';
-    } else if (diffUSD > 0.05) {
-      elDiff.innerHTML = `<span style="color:#0284c7; font-weight:900;">🔵 SOBRANTE EN CAJA: +$${diffUSD.toFixed(2)} USD (Bs. ${(diffUSD * tasa).toFixed(2)})</span>`;
-    } else {
-      elDiff.innerHTML = `<span style="color:#ef4444; font-weight:900;">🔴 FALTANTE EN CAJA: -$${Math.abs(diffUSD).toFixed(2)} USD (Bs. ${(Math.abs(diffUSD) * tasa).toFixed(2)})</span>`;
-    }
-  }
-};
-
-function renderManagerDigitalCashRegister() {
-  const mode = state.managerCashMode || 'digital';
-  const closes = getStoredCashCloses();
-  const currentTasa = parseFloat(store.get("pp_tasa_bcv", 798.33));
-  const selectedDate = state.digitalCashDate || new Date().toISOString().split('T')[0];
-  const selectedShift = state.digitalCashShift || 'Tarde (1:00 PM - 8:00 PM)';
-
-  // Si el manager prefiere ver la planilla tradicional
-  if (mode === 'sheets') {
-    return renderStandardCashView();
+function cashView() {
+  if (!isLead()) {
+    return `<div style="text-align:center; padding:50px; color:#ef4444;"><h2>🔒 Acceso Restringido</h2><p>Este módulo es exclusivo para Gerencia y Jefes.</p></div>`;
   }
 
-  // Escanear ventas reales registradas en el sistema para esta fecha
-  const allOrders = [...(state.data?.finishedOrders || []), ...(state.data?.allOrders || [])];
-  const isDateMatch = (o) => {
-    const d1 = safeParseDate(o.fechaCierre || o.finProduccion || o.entrega || o.creado);
-    if (d1 && d1.toISOString().split('T')[0] === selectedDate) return true;
-    const notas = String(o.notas || "");
-    if (notas.includes(selectedDate)) return true;
-    return false;
-  };
-
-  const dayOrders = allOrders.filter(isDateMatch);
-
-  let autoPuntoUSD = 0;
-  let autoPagoMovilUSD = 0;
-  let autoEfectivoUSD = 0;
-  let autoEfectivoBsUSD = 0;
-  let autoTransfUSD = 0;
-  let orderCount = 0;
-
-  dayOrders.forEach(o => {
-    const f = getOrderFinances(o);
-    if (f.abono > 0) {
-      orderCount++;
-      const met = String(f.metodo || "");
-      if (met.includes("Punto") || met.includes("POS") || met.includes("Tarjeta")) {
-        autoPuntoUSD += f.abono;
-      } else if (met.includes("Móvil") || met.includes("Movil")) {
-        autoPagoMovilUSD += f.abono;
-      } else if (met.includes("USD") || met.includes("Dólar") || met.includes("$")) {
-        autoEfectivoUSD += f.abono;
-      } else if (met.includes("Bs")) {
-        autoEfectivoBsUSD += f.abono;
-      } else if (met.includes("Transferencia")) {
-        autoTransfUSD += f.abono;
-      } else {
-        autoPuntoUSD += f.abono; // Default a POS
-      }
-    }
-  });
-
-  const autoTotalUSD = autoPuntoUSD + autoPagoMovilUSD + autoEfectivoUSD + autoEfectivoBsUSD + autoTransfUSD;
-  const autoTotalBs = autoTotalUSD * currentTasa;
-
-  if (!state.drawerCount) {
-    state.drawerCount = { b100:0, b50:0, b20:0, b10:0, b5:0, b1:0, coins:0, bs: (autoEfectivoBsUSD * currentTasa), posLote:'', posVoucher: autoPuntoUSD, pmVerified: autoPagoMovilUSD, obs:'' };
-  }
-  const dc = state.drawerCount;
-  const countedUSD = (dc.b100 * 100) + (dc.b50 * 50) + (dc.b20 * 20) + (dc.b10 * 10) + (dc.b5 * 5) + (dc.b1 * 1) + (dc.coins || 0);
-  const posVal = dc.posVoucher !== undefined ? dc.posVoucher : autoPuntoUSD;
-  const pmVal = dc.pmVerified !== undefined ? dc.pmVerified : autoPagoMovilUSD;
-  const bsUSD = (dc.bs || 0) / (currentTasa || 1);
-  const declaredTotalUSD = countedUSD + posVal + pmVal + bsUSD + autoTransfUSD;
-  const diffUSD = declaredTotalUSD - autoTotalUSD;
-
-  return `
-    <div style="max-width:1150px; margin:0 auto; padding-bottom:50px; animation:sicsFadeIn 0.3s ease-out;">
-      
-      <!-- ENCABEZADO GERENCIAL & SELECTOR DE MODO -->
-      <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:14px; margin-bottom:18px; border-bottom:1px solid var(--border-color); padding-bottom:16px;">
-        <div>
-          <div style="display:flex; align-items:center; gap:8px;">
-            <span style="background:linear-gradient(135deg, #10b981 0%, #059669 100%); color:white; font-size:10px; font-weight:900; padding:3px 8px; border-radius:6px; text-transform:uppercase; letter-spacing:0.5px;">
-              ⚡ CIERRE DIGITAL &amp; SINCRONIZACIÓN POS
-            </span>
-            <span style="font-size:12px; color:var(--text-muted); font-weight:600;">
-              Creaciones JJ · Panel de Cuadre
-            </span>
-          </div>
-          <h1 style="font-size:22px; margin:6px 0 2px 0; display:flex; align-items:center; gap:8px;">
-            <i class="fas fa-cash-register" style="color:#10b981;"></i> Terminal de Cierre de Caja Digital
-          </h1>
-          <p style="font-size:12.5px; color:var(--text-muted); margin:0;">
-            Reconciliación sin papel: detecta cobros del sistema, cuadra el lote del punto de venta y cuenta el efectivo de gaveta en tiempo real.
-          </p>
-        </div>
-
-        <div style="display:flex; gap:8px; align-items:center;">
-          <button type="button" onclick="window.setManagerCashMode('sheets')" style="background:var(--bg-main); color:var(--text-main); border:1px solid var(--border-color); padding:8px 12px; border-radius:8px; font-size:12px; font-weight:bold; cursor:pointer;">
-            📄 Ver Historial Tradicional
-          </button>
-        </div>
-      </div>
-
-      <!-- BARRA DE FECHA, TURNO Y TASA BCV -->
-      <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:12px; padding:14px 18px; margin-bottom:20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
-        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-          <div>
-            <label style="font-size:11px; font-weight:bold; color:var(--text-muted); display:block; margin-bottom:2px;">FECHA DE CIERRE:</label>
-            <input type="date" value="${selectedDate}" onchange="window.onDigitalCashDateChange(this.value)" style="padding:6px 10px; border-radius:6px; border:1px solid var(--border-color); background:var(--bg-main); color:var(--text-main); font-weight:bold; font-size:12px;">
-          </div>
-          <div>
-            <label style="font-size:11px; font-weight:bold; color:var(--text-muted); display:block; margin-bottom:2px;">TURNO DE CAJA:</label>
-            <select onchange="window.onDigitalCashShiftChange(this.value)" style="padding:6px 10px; border-radius:6px; border:1px solid var(--border-color); background:var(--bg-main); color:var(--text-main); font-weight:bold; font-size:12px;">
-              <option value="Tarde (1:00 PM - 8:00 PM)" ${selectedShift.includes("Tarde") ? "selected" : ""}>🌆 Turno Tarde (1:00 PM - 8:00 PM)</option>
-              <option value="Mañana (Apertura - 1:00 PM)" ${selectedShift.includes("Mañana") ? "selected" : ""}>🌅 Turno Mañana (Apertura - 1:00 PM)</option>
-              <option value="Jornada Completa" ${selectedShift.includes("Completa") ? "selected" : ""}>🌟 Jornada Completa (Día)</option>
-            </select>
-          </div>
-        </div>
-
-        <div style="display:flex; align-items:center; gap:10px;">
-          <div style="text-align:right;">
-            <div style="font-size:11px; color:#10b981; font-weight:800; text-transform:uppercase;">TASA BCV OFICIAL:</div>
-            <div style="font-size:14px; font-weight:bold; color:var(--text-main);">Bs. ${currentTasa.toFixed(2)} / $</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- AUTO-DETECCIÓN DE VENTAS DEL SISTEMA VS DECLARADO EN GAVETA/POS -->
-      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(340px, 1fr)); gap:18px; margin-bottom:22px;">
-        
-        <!-- COLUMNA 1: VENTAS DETECTADAS EN SISTEMA -->
-        <div style="background:var(--bg-card); border:1.5px solid #0284c7; border-radius:12px; padding:18px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; border-bottom:1px solid var(--border-color); padding-bottom:8px;">
-            <h3 style="margin:0; font-size:15px; color:#0284c7; display:flex; align-items:center; gap:6px;">
-              💻 1. Cobros en Sistema (${orderCount} pedidos)
-            </h3>
-            <span style="font-size:11px; background:rgba(2,132,199,0.15); color:#0284c7; padding:2px 8px; border-radius:10px; font-weight:bold;">
-              Auditado Auto
-            </span>
-          </div>
-
-          <div style="display:flex; flex-direction:column; gap:10px; font-size:13px;">
-            <div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px dashed var(--border-color);">
-              <span>💳 Punto de Venta (POS):</span>
-              <strong>$${autoPuntoUSD.toFixed(2)} <small style="color:var(--text-muted);">(Bs. ${(autoPuntoUSD * currentTasa).toLocaleString('es-VE')})</small></strong>
-            </div>
-            <div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px dashed var(--border-color);">
-              <span>📱 Pago Móvil:</span>
-              <strong>$${autoPagoMovilUSD.toFixed(2)} <small style="color:var(--text-muted);">(Bs. ${(autoPagoMovilUSD * currentTasa).toLocaleString('es-VE')})</small></strong>
-            </div>
-            <div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px dashed var(--border-color);">
-              <span>💵 Efectivo USD ($):</span>
-              <strong style="color:#10b981;">$${autoEfectivoUSD.toFixed(2)}</strong>
-            </div>
-            <div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px dashed var(--border-color);">
-              <span>🇻🇪 Efectivo Bs:</span>
-              <strong>$${autoEfectivoBsUSD.toFixed(2)} <small style="color:var(--text-muted);">(Bs. ${(autoEfectivoBsUSD * currentTasa).toLocaleString('es-VE')})</small></strong>
-            </div>
-            <div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px dashed var(--border-color);">
-              <span>🏦 Transferencias / Otros:</span>
-              <strong>$${autoTransfUSD.toFixed(2)}</strong>
-            </div>
-          </div>
-
-          <div style="margin-top:16px; background:rgba(2,132,199,0.08); padding:10px; border-radius:8px; display:flex; justify-content:space-between; align-items:center;">
-            <span style="font-weight:bold; font-size:13px; color:#0284c7;">TOTAL ESPERADO:</span>
-            <div style="text-align:right;">
-              <strong style="font-size:18px; color:#0284c7;">$${autoTotalUSD.toFixed(2)} USD</strong>
-              <div style="font-size:11px; color:var(--text-muted);">Bs. ${autoTotalBs.toLocaleString('es-VE', { minimumFractionDigits: 2 })}</div>
-            </div>
-          </div>
-          <input type="hidden" id="hidden-expected-total-usd" value="${autoTotalUSD}">
-        </div>
-
-        <!-- COLUMNA 2: CONTEO FÍSICO EN GAVETA & VOUCHER POS -->
-        <div style="background:var(--bg-card); border:1.5px solid #10b981; border-radius:12px; padding:18px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; border-bottom:1px solid var(--border-color); padding-bottom:8px;">
-            <h3 style="margin:0; font-size:15px; color:#10b981; display:flex; align-items:center; gap:6px;">
-              🧮 2. Arqueo Físico &amp; Cierre de Terminal
-            </h3>
-            <span style="font-size:11px; background:rgba(16,185,129,0.15); color:#10b981; padding:2px 8px; border-radius:10px; font-weight:bold;">
-              En Gaveta
-            </span>
-          </div>
-
-          <!-- Sincronización Lote POS -->
-          <div style="background:var(--bg-main); border:1px solid var(--border-color); border-radius:8px; padding:10px; margin-bottom:10px;">
-            <div style="font-size:11px; font-weight:bold; color:var(--text-muted); text-transform:uppercase; margin-bottom:6px;">💳 Cierre Terminal Punto de Venta (POS):</div>
-            <div style="display:flex; gap:8px;">
-              <input type="text" id="drawer-pos-lote" placeholder="N° Lote (ej. 142)" value="${escapeHtml(dc.posLote || '')}" oninput="window.updateDrawerBill('posLote', this.value)" style="flex:1; padding:6px; border:1px solid var(--border-color); border-radius:6px; font-size:12px;">
-              <input type="number" id="drawer-pos-voucher" step="0.01" min="0" placeholder="Monto Voucher ($)" value="${dc.posVoucher !== undefined ? dc.posVoucher : autoPuntoUSD.toFixed(2)}" oninput="window.updateDrawerBill('posVoucher', this.value)" style="flex:1.5; padding:6px; border:1px solid var(--border-color); border-radius:6px; font-size:12px; font-weight:bold; color:#0284c7;">
-            </div>
-          </div>
-
-          <!-- Pago Móvil Verificado -->
-          <div style="background:var(--bg-main); border:1px solid var(--border-color); border-radius:8px; padding:10px; margin-bottom:10px;">
-            <div style="font-size:11px; font-weight:bold; color:var(--text-muted); text-transform:uppercase; margin-bottom:6px;">📱 Pago Móvil Verificado en Banco ($):</div>
-            <input type="number" id="drawer-pm-verified" step="0.01" min="0" value="${dc.pmVerified !== undefined ? dc.pmVerified : autoPagoMovilUSD.toFixed(2)}" oninput="window.updateDrawerBill('pmVerified', this.value)" style="width:100%; padding:6px; border:1px solid var(--border-color); border-radius:6px; font-size:12px; font-weight:bold;">
-          </div>
-
-          <!-- Arqueo de Dólares Efectivo por Billetes -->
-          <div style="background:var(--bg-main); border:1px solid var(--border-color); border-radius:8px; padding:10px; margin-bottom:10px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-              <span style="font-size:11px; font-weight:bold; color:#10b981; text-transform:uppercase;">💵 Conteo Billetes USD ($):</span>
-              <strong id="drawer-total-usd-disp" style="color:#10b981; font-size:14px;">$${countedUSD.toFixed(2)}</strong>
-            </div>
-            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; font-size:11px;">
-              <div>$100: <input type="number" id="drawer-b100" min="0" value="${dc.b100 || 0}" oninput="window.updateDrawerBill('b100', this.value)" style="width:45px; padding:3px; border-radius:4px; border:1px solid var(--border-color);"></div>
-              <div>$50: <input type="number" id="drawer-b50" min="0" value="${dc.b50 || 0}" oninput="window.updateDrawerBill('b50', this.value)" style="width:45px; padding:3px; border-radius:4px; border:1px solid var(--border-color);"></div>
-              <div>$20: <input type="number" id="drawer-b20" min="0" value="${dc.b20 || 0}" oninput="window.updateDrawerBill('b20', this.value)" style="width:45px; padding:3px; border-radius:4px; border:1px solid var(--border-color);"></div>
-              <div>$10: <input type="number" id="drawer-b10" min="0" value="${dc.b10 || 0}" oninput="window.updateDrawerBill('b10', this.value)" style="width:45px; padding:3px; border-radius:4px; border:1px solid var(--border-color);"></div>
-              <div>$5: <input type="number" id="drawer-b5" min="0" value="${dc.b5 || 0}" oninput="window.updateDrawerBill('b5', this.value)" style="width:45px; padding:3px; border-radius:4px; border:1px solid var(--border-color);"></div>
-              <div>$1: <input type="number" id="drawer-b1" min="0" value="${dc.b1 || 0}" oninput="window.updateDrawerBill('b1', this.value)" style="width:45px; padding:3px; border-radius:4px; border:1px solid var(--border-color);"></div>
-            </div>
-            <div style="margin-top:6px; font-size:11px;">
-              Sencillo / Monedas ($): <input type="number" id="drawer-coins" step="0.01" min="0" value="${dc.coins || 0}" oninput="window.updateDrawerBill('coins', this.value)" style="width:65px; padding:3px; border-radius:4px; border:1px solid var(--border-color);">
-            </div>
-          </div>
-
-          <!-- Efectivo en Bolívares Físico -->
-          <div style="background:var(--bg-main); border:1px solid var(--border-color); border-radius:8px; padding:10px;">
-            <div style="font-size:11px; font-weight:bold; color:var(--text-muted); text-transform:uppercase; margin-bottom:4px;">🇻🇪 Efectivo Bs en Gaveta:</div>
-            <input type="number" id="drawer-bs-counted" step="0.01" min="0" value="${dc.bs !== undefined ? dc.bs : (autoEfectivoBsUSD * currentTasa).toFixed(2)}" oninput="window.updateDrawerBill('bs', this.value)" style="width:100%; padding:6px; border:1px solid var(--border-color); border-radius:6px; font-size:12px; font-weight:bold;">
-          </div>
-
-        </div>
-
-      </div>
-
-      <!-- TERMÓMETRO DE CUADRE EN TIEMPO REAL & DIFERENCIA -->
-      <div style="background:var(--bg-card); border:2px solid ${Math.abs(diffUSD) <= 0.05 ? '#10b981' : (diffUSD > 0.05 ? '#0284c7' : '#ef4444')}; border-radius:14px; padding:18px; margin-bottom:24px; box-shadow:0 4px 15px rgba(0,0,0,0.06);">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
-          <div>
-            <div style="font-size:11px; font-weight:bold; color:var(--text-muted); text-transform:uppercase;">RESULTADO DEL CUADRE DE CAJA:</div>
-            <div id="disp-cash-difference" style="font-size:18px; margin-top:2px;">
-              ${Math.abs(diffUSD) <= 0.05 ? 
-                '<span style="color:#10b981; font-weight:900;">🟢 ¡CAJA CUADRADA EXACTA! (Diferencia: $0.00)</span>' :
-                (diffUSD > 0.05 ? 
-                  `<span style="color:#0284c7; font-weight:900;">🔵 SOBRANTE EN CAJA: +$${diffUSD.toFixed(2)} USD (Bs. ${(diffUSD * currentTasa).toFixed(2)})</span>` :
-                  `<span style="color:#ef4444; font-weight:900;">🔴 FALTANTE EN CAJA: -$${Math.abs(diffUSD).toFixed(2)} USD (Bs. ${(Math.abs(diffUSD) * currentTasa).toFixed(2)})</span>`
-                )
-              }
-            </div>
-          </div>
-
-          <div style="display:flex; gap:16px; align-items:center;">
-            <div style="text-align:right;">
-              <span style="font-size:11px; color:var(--text-muted); display:block;">TOTAL DECLARADO:</span>
-              <strong id="disp-declared-total-usd" style="font-size:18px; color:var(--text-main);">$${declaredTotalUSD.toFixed(2)}</strong>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- BOTONES DE ACCIÓN EJECUTIVA (WHATSAPP, IMPRIMIR, GUARDAR) -->
-      <div style="display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap;">
-        <button type="button" onclick="window.shareDigitalCashCloseWA('${selectedDate}', '${selectedShift}')" style="background:#059669; color:white; border:none; padding:10px 18px; border-radius:8px; font-weight:bold; font-size:13px; cursor:pointer; display:inline-flex; align-items:center; gap:8px; box-shadow:0 3px 10px rgba(5,150,105,0.3);">
-          📲 Enviar Cierre por WhatsApp
-        </button>
-        <button type="button" onclick="window.printDigitalCashClose('${selectedDate}', '${selectedShift}')" style="background:#4f46e5; color:white; border:none; padding:10px 18px; border-radius:8px; font-weight:bold; font-size:13px; cursor:pointer; display:inline-flex; align-items:center; gap:8px; box-shadow:0 3px 10px rgba(79,70,229,0.3);">
-          🖨️ Imprimir Ticket de Cierre
-        </button>
-        <button type="button" onclick="window.saveDigitalCashClose('${selectedDate}', '${selectedShift}')" style="background:#10b981; color:white; border:none; padding:10px 22px; border-radius:8px; font-weight:900; font-size:13px; cursor:pointer; display:inline-flex; align-items:center; gap:8px; box-shadow:0 3px 12px rgba(16,185,129,0.35);">
-          💾 Guardar Cierre Digital
-        </button>
-      </div>
-
-    </div>
-  `;
-}
-
-window.saveDigitalCashClose = async function(fecha, turno) {
-  const tasa = parseFloat(store.get("pp_tasa_bcv", 798.33));
-  const b100 = parseFloat(document.getElementById("drawer-b100")?.value || 0);
-  const b50 = parseFloat(document.getElementById("drawer-b50")?.value || 0);
-  const b20 = parseFloat(document.getElementById("drawer-b20")?.value || 0);
-  const b10 = parseFloat(document.getElementById("drawer-b10")?.value || 0);
-  const b5 = parseFloat(document.getElementById("drawer-b5")?.value || 0);
-  const b1 = parseFloat(document.getElementById("drawer-b1")?.value || 0);
-  const coins = parseFloat(document.getElementById("drawer-coins")?.value || 0);
-  const totalUSDCounted = (b100 * 100) + (b50 * 50) + (b20 * 20) + (b10 * 10) + (b5 * 5) + (b1 * 1) + coins;
-  
-  const posLote = document.getElementById("drawer-pos-lote")?.value?.trim() || "";
-  const posVoucher = parseFloat(document.getElementById("drawer-pos-voucher")?.value || 0);
-  const pmVerified = parseFloat(document.getElementById("drawer-pm-verified")?.value || 0);
-  const bsCounted = parseFloat(document.getElementById("drawer-bs-counted")?.value || 0);
-  const expectedUSD = parseFloat(document.getElementById("hidden-expected-total-usd")?.value || 0);
-  const declaredUSD = totalUSDCounted + posVoucher + pmVerified + (bsCounted / (tasa || 1));
-  const diffUSD = declaredUSD - expectedUSD;
-
-  const newClose = {
-    id: "DIGITAL-" + Date.now(),
-    fecha: fecha,
-    turno: turno,
-    isDigital: true,
-    totalPuntoBs: (posVoucher * tasa),
-    totalPuntoUSD: posVoucher,
-    posLote: posLote,
-    totalPagoMovilBs: (pmVerified * tasa),
-    totalPagoMovilUSD: pmVerified,
-    totalEfectivoBs: bsCounted,
-    totalEfectivoUSD: totalUSDCounted,
-    tasaBCV: tasa,
-    totalDiaUSD: declaredUSD,
-    totalDiaBs: (declaredUSD * tasa),
-    expectedUSD: expectedUSD,
-    diferenciaUSD: diffUSD,
-    cuadrado: Math.abs(diffUSD) <= 0.05,
-    responsable: state.session?.name || "Moisés González (Manager)",
-    observaciones: `Cierre Digital auditado. Diferencia: $${diffUSD.toFixed(2)} USD. Lote POS: ${posLote || 'N/A'}.`
-  };
-
-  const list = getStoredCashCloses();
-  list.unshift(newClose);
-  saveStoredCashCloses(list);
-
-  try {
-    api("profile_save_cash_close", newClose).catch(()=>{});
-  } catch(e){}
-
-  showToast("✅ Cierre digital guardado y auditado con éxito.");
-  if (typeof render === "function") render();
-};
-
-window.shareDigitalCashCloseWA = function(fecha, turno) {
-  const tasa = parseFloat(store.get("pp_tasa_bcv", 798.33));
-  const b100 = parseFloat(document.getElementById("drawer-b100")?.value || 0);
-  const b50 = parseFloat(document.getElementById("drawer-b50")?.value || 0);
-  const b20 = parseFloat(document.getElementById("drawer-b20")?.value || 0);
-  const b10 = parseFloat(document.getElementById("drawer-b10")?.value || 0);
-  const b5 = parseFloat(document.getElementById("drawer-b5")?.value || 0);
-  const b1 = parseFloat(document.getElementById("drawer-b1")?.value || 0);
-  const coins = parseFloat(document.getElementById("drawer-coins")?.value || 0);
-  const totalUSDCounted = (b100 * 100) + (b50 * 50) + (b20 * 20) + (b10 * 10) + (b5 * 5) + (b1 * 1) + coins;
-  
-  const posLote = document.getElementById("drawer-pos-lote")?.value?.trim() || "N/A";
-  const posVoucher = parseFloat(document.getElementById("drawer-pos-voucher")?.value || 0);
-  const pmVerified = parseFloat(document.getElementById("drawer-pm-verified")?.value || 0);
-  const bsCounted = parseFloat(document.getElementById("drawer-bs-counted")?.value || 0);
-  const expectedUSD = parseFloat(document.getElementById("hidden-expected-total-usd")?.value || 0);
-  const declaredUSD = totalUSDCounted + posVoucher + pmVerified + (bsCounted / (tasa || 1));
-  const diffUSD = declaredUSD - expectedUSD;
-
-  const diffText = Math.abs(diffUSD) <= 0.05 ? "🟢 CUADRADO EXACTO ($0.00)" : (diffUSD > 0 ? `🔵 SOBRANTE (+$${diffUSD.toFixed(2)})` : `🔴 FALTANTE (-$${Math.abs(diffUSD).toFixed(2)})`);
-
-  const msg = `📊 *CIERRE DE CAJA DIGITAL - CREACIONES JJ* 📊
-📅 *Fecha:* ${fecha}
-⏰ *Turno:* ${turno}
-👤 *Auditor:* ${state.session?.name || 'Moisés González'}
-💵 *Tasa BCV:* Bs. ${tasa.toFixed(2)}/$
-
-💳 *PUNTO DE VENTA (POS):*
-• Lote Terminal: #${posLote}
-• Monto Voucher: $${posVoucher.toFixed(2)} (Bs. ${(posVoucher * tasa).toLocaleString('es-VE')})
-
-📱 *PAGO MÓVIL:*
-• Total Verificado: $${pmVerified.toFixed(2)} (Bs. ${(pmVerified * tasa).toLocaleString('es-VE')})
-
-💵 *EFECTIVO USD (GAVETA):*
-• Total Contado: $${totalUSDCounted.toFixed(2)}
-  (Desglose: ${b100 ? `${b100}x$100, ` : ''}${b50 ? `${b50}x$50, ` : ''}${b20 ? `${b20}x$20, ` : ''}${b10 ? `${b10}x$10, ` : ''}${b5 ? `${b5}x$5, ` : ''}${b1 ? `${b1}x$1` : ''})
-
-🇻🇪 *EFECTIVO BS:*
-• Total Contado: Bs. ${bsCounted.toLocaleString('es-VE', { minimumFractionDigits: 2 })}
-
-📈 *TOTALES & BALANCE:*
-• Esperado por Sistema: $${expectedUSD.toFixed(2)} USD
-• Total Declarado en Caja: $${declaredUSD.toFixed(2)} USD
-• Estado del Cuadre: ${diffText}`;
-
-  window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
-};
-
-window.printDigitalCashClose = function(fecha, turno) {
-  const tasa = parseFloat(store.get("pp_tasa_bcv", 798.33));
-  const b100 = parseFloat(document.getElementById("drawer-b100")?.value || 0);
-  const b50 = parseFloat(document.getElementById("drawer-b50")?.value || 0);
-  const b20 = parseFloat(document.getElementById("drawer-b20")?.value || 0);
-  const b10 = parseFloat(document.getElementById("drawer-b10")?.value || 0);
-  const b5 = parseFloat(document.getElementById("drawer-b5")?.value || 0);
-  const b1 = parseFloat(document.getElementById("drawer-b1")?.value || 0);
-  const coins = parseFloat(document.getElementById("drawer-coins")?.value || 0);
-  const totalUSDCounted = (b100 * 100) + (b50 * 50) + (b20 * 20) + (b10 * 10) + (b5 * 5) + (b1 * 1) + coins;
-  
-  const posLote = document.getElementById("drawer-pos-lote")?.value?.trim() || "N/A";
-  const posVoucher = parseFloat(document.getElementById("drawer-pos-voucher")?.value || 0);
-  const pmVerified = parseFloat(document.getElementById("drawer-pm-verified")?.value || 0);
-  const bsCounted = parseFloat(document.getElementById("drawer-bs-counted")?.value || 0);
-  const expectedUSD = parseFloat(document.getElementById("hidden-expected-total-usd")?.value || 0);
-  const declaredUSD = totalUSDCounted + posVoucher + pmVerified + (bsCounted / (tasa || 1));
-  const diffUSD = declaredUSD - expectedUSD;
-
-  const printWin = window.open('', '_blank');
-  if (!printWin) return;
-  printWin.document.write(`
-    <html>
-      <head>
-        <title>Comprobante de Cierre Digital - Creaciones JJ</title>
-        <style>
-          body { font-family: monospace; font-size: 13px; padding: 20px; max-width: 380px; margin: 0 auto; color: #000; }
-          .header { text-align: center; border-bottom: 1px dashed #000; padding-bottom: 10px; margin-bottom: 10px; }
-          .row { display: flex; justify-content: space-between; margin: 4px 0; }
-          .bold { font-weight: bold; }
-          .divider { border-bottom: 1px dashed #000; margin: 8px 0; }
-        </style>
-      </head>
-      <body>
-        <div class="header">
-          <h3>CREACIONES JJ</h3>
-          <div>COMPROBANTE DE CIERRE DIGITAL</div>
-          <div>Fecha: ${fecha} | ${turno}</div>
-          <div>Auditor: ${state.session?.name || 'Moisés González'}</div>
-          <div>Tasa BCV: Bs. ${tasa.toFixed(2)}</div>
-        </div>
-        <div class="row"><span>PUNTO POS (Lote #${posLote}):</span><span class="bold">$${posVoucher.toFixed(2)}</span></div>
-        <div class="row"><span>PAGO MÓVIL:</span><span class="bold">$${pmVerified.toFixed(2)}</span></div>
-        <div class="row"><span>EFECTIVO USD:</span><span class="bold">$${totalUSDCounted.toFixed(2)}</span></div>
-        <div class="row"><span>EFECTIVO BS:</span><span class="bold">Bs. ${bsCounted.toLocaleString('es-VE')}</span></div>
-        <div class="divider"></div>
-        <div class="row bold"><span>ESPERADO SISTEMA:</span><span>$${expectedUSD.toFixed(2)}</span></div>
-        <div class="row bold"><span>TOTAL DECLARADO:</span><span>$${declaredUSD.toFixed(2)}</span></div>
-        <div class="row bold"><span>DIFERENCIA:</span><span>${diffUSD >= 0 ? '+' : ''}$${diffUSD.toFixed(2)}</span></div>
-        <div class="divider"></div>
-        <div style="text-align:center; font-size:11px; margin-top:15px;">Firma Auditor Gerencia</div>
-        <br><br>
-        <div style="text-align:center;">_________________________</div>
-        <script>window.onload = function() { window.print(); };</script>
-      </body>
-    </html>
-  `);
-  printWin.document.close();
-};
-
-function renderStandardCashView() {
   const closes = getStoredCashCloses();
   const currentTasa = parseFloat(store.get("pp_tasa_bcv", 798.33));
 
@@ -13415,19 +9265,12 @@ function renderStandardCashView() {
             <i class="fas fa-cash-register" style="color:#f59e0b;"></i> Cierre de Caja &amp; Arqueo Diario
           </h1>
           <p style="font-size:12.5px; color:var(--text-muted); margin:0;">
-            Planillas de cierre de turno de Creaciones JJ.
+            Transcribe los cierres de turno (1:00 PM y 8:00 PM) basados en la planilla física de Creaciones JJ para el contador fiscal.
           </p>
         </div>
-        <div style="display:flex; gap:8px;">
-          ${isManagerOnly() ? `
-            <button type="button" onclick="window.setManagerCashMode('digital')" style="background:#10b981; color:white; border:none; padding:9px 16px; border-radius:8px; font-weight:800; font-size:12px; cursor:pointer;">
-              ⚡ Terminal Digital &amp; POS
-            </button>
-          ` : ''}
-          <button type="button" class="primary-button" onclick="window.openNewCashCloseModal()" style="background:#f59e0b; color:white; border:none; padding:9px 16px; border-radius:8px; font-weight:800; font-size:12px; display:inline-flex; align-items:center; gap:6px;">
-            <i class="fas fa-plus-circle"></i> + Nuevo Cierre Tradicional
-          </button>
-        </div>
+        <button type="button" class="primary-button" onclick="window.openNewCashCloseModal()" style="background:#f59e0b; color:white; border:none; padding:9px 16px; border-radius:8px; font-weight:800; font-size:12px; display:inline-flex; align-items:center; gap:6px;">
+          <i class="fas fa-plus-circle"></i> + Nuevo Cierre de Turno
+        </button>
       </div>
 
       <!-- Historial de Cierres -->
@@ -13437,10 +9280,10 @@ function renderStandardCashView() {
             <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
               <div>
                 <span style="font-size:11px; font-weight:bold; color:#f59e0b; text-transform:uppercase;">
-                  <i class="fas fa-clock"></i> ${escapeHtml(c.turno)} ${c.isDigital ? '· ⚡ Digital' : ''}
+                  <i class="fas fa-clock"></i> ${escapeHtml(c.turno)}
                 </span>
                 <h3 style="margin:2px 0 0 0; font-size:16px; color:var(--text-main);">Fecha: ${escapeHtml(c.fecha)}</h3>
-                <div style="font-size:11.5px; color:var(--text-muted);">Elaborado por: <strong>${escapeHtml(c.responsable || 'Gerencia')}</strong> | Fondo inicial: <strong>Bs. ${c.inicioBs || 0} / $${c.inicioUSD || 0}</strong></div>
+                <div style="font-size:11.5px; color:var(--text-muted);">Elaborado por: <strong>${escapeHtml(c.responsable || 'Gerencia')}</strong> | Fondo inicial: <strong>Bs. ${c.inicioBs} / $${c.inicioUSD}</strong></div>
               </div>
               <div style="text-align:right;">
                 <span style="font-size:11px; color:var(--text-muted); display:block;">TOTAL EN BS:</span>
@@ -13485,17 +9328,6 @@ function renderStandardCashView() {
     </div>
   `;
 }
-
-function cashView() {
-  if (!isLead()) {
-    return `<div style="text-align:center; padding:50px; color:#ef4444;"><h2>🔒 Acceso Restringido</h2><p>Este módulo es exclusivo para Gerencia y Jefes.</p></div>`;
-  }
-  if (isManagerOnly()) {
-    return renderManagerDigitalCashRegister();
-  }
-  return renderStandardCashView();
-}
-
 
 window.openNewCashCloseModal = function() {
   let photoRespaldoBase64 = "";
@@ -14472,59 +10304,24 @@ window.printReport = function() {
     });
   };
   
-  const isCancelled = (o) => String(o.estado || "").toLowerCase().trim() === "cancelado";
-  const realFinished = finishedOrders.filter(o => !isCancelled(o));
-  const cancelledOnly = finishedOrders.filter(isCancelled);
-  const activeOnly = allOrders.filter(active);
-
-  const viewType = state.reportsViewType || 'completed';
-  const targetOrders = (viewType === 'cancelled') 
-    ? filterByPeriod(cancelledOnly)
-    : (viewType === 'active')
-    ? filterByPeriod(activeOnly)
-    : (viewType === 'overdue')
-    ? activeOnly.filter(o => priority(o) === 'overdue')
-    : (viewType === 'all')
-    ? [...filterByPeriod(activeOnly), ...filterByPeriod(realFinished), ...filterByPeriod(cancelledOnly)]
-    : filterByPeriod(realFinished); // 'completed'
-
-  const reportTitle = (viewType === 'cancelled')
-    ? 'Reporte de Pedidos Cancelados'
-    : (viewType === 'active')
-    ? 'Reporte de Pedidos Activos en Taller'
-    : (viewType === 'overdue')
-    ? 'Reporte de Pedidos Rezagados'
-    : (viewType === 'all')
-    ? 'Reporte General de Pedidos'
-    : 'Reporte de Pedidos Completados';
-
-  // Calcular estadísticas por trabajador y finanzas del reporte
+  const periodFinishedOrders = filterByPeriod(finishedOrders);
+  
+  // Calcular estadísticas por trabajador
   const workerStats = {};
-  let printBilled = 0;
-  let printCollected = 0;
-  let printReceivable = 0;
-
-  targetOrders.forEach(o => {
+  periodFinishedOrders.forEach(o => {
     const resp = String(o.responsable || "").trim();
     if (!workerStats[resp]) {
       workerStats[resp] = { count: 0, totalMin: 0 };
     }
     workerStats[resp].count++;
     workerStats[resp].totalMin += Number(o.duracionRealMin || 0);
-
-    const f = getOrderFinances(o);
-    if (f.total > 0) {
-      printBilled += f.total;
-      printCollected += f.abono;
-      printReceivable += f.saldo;
-    }
   });
   
   // Generar contenido HTML para imprimir
   const printContent = `
     <html>
     <head>
-      <title>${reportTitle} - Creaciones JJ</title>
+      <title>Reporte de Pedidos Completados - Creaciones JJ</title>
       <style>
         body { font-family: Arial, sans-serif; padding: 15px; color: #333; font-size: 11px; background: #fff; }
         h1 { text-align: center; color: #1e40af; margin: 0 0 5px 0; font-size: 16px; }
@@ -14537,11 +10334,11 @@ window.printReport = function() {
         th { background-color: #f3f4f6; font-weight: bold; font-size: 9px; }
         tr:nth-child(even) { background-color: #f9fafb; }
         .summary { background-color: #eff6ff; padding: 10px; border-radius: 6px; margin-bottom: 15px; font-size: 10px; }
-        .summary-item { display: inline-block; margin-right: 20px; margin-bottom: 4px; }
+        .summary-item { display: inline-block; margin-right: 20px; }
         .summary-label { font-weight: bold; color: #1e40af; }
-        .summary-value { color: #374151; font-weight: 600; }
+        .summary-value { color: #6b7280; }
         .worker-summary { margin-top: 15px; background-color: #fef3c7; padding: 10px; border-radius: 6px; }
-        .worker-item { display: inline-block; margin-right: 25px; margin-bottom: 4px; }
+        .worker-item { display: inline-block; margin-right: 25px; }
         .footer { margin-top: 20px; text-align: center; font-size: 9px; color: #9ca3af; }
         @media print { body { padding: 5px; } }
       </style>
@@ -14549,74 +10346,50 @@ window.printReport = function() {
     <body>
       <div class="logo-container">
         <div class="logo-text">CREACIONES JJ</div>
-        <div class="logo-sub">Ochoa & Risquez · Taller de Producción</div>
+        <div class="logo-sub">Ochoa & Risquez · Taller</div>
       </div>
-      <h1>${reportTitle}</h1>
+      <h1>Reporte de Pedidos Completados</h1>
       <h2>Creaciones JJ Ochoa & Risquez · Taller</h2>
       
       <div class="summary">
         <div class="summary-item">
-          <span class="summary-label">Total en reporte:</span>
-          <span class="summary-value">${targetOrders.length}</span>
+          <span class="summary-label">Total:</span>
+          <span class="summary-value">${periodFinishedOrders.length}</span>
         </div>
         <div class="summary-item">
-          <span class="summary-label">Fecha de emisión:</span>
+          <span class="summary-label">Fecha:</span>
           <span class="summary-value">${new Date().toLocaleDateString()}</span>
         </div>
         <div class="summary-item">
-          <span class="summary-label">Filtro aplicado:</span>
+          <span class="summary-label">Filtro:</span>
           <span class="summary-value">${currentFilter === 'month' ? 'Este mes' : currentFilter === 'today' ? 'Hoy' : currentFilter === 'week' ? 'Esta semana' : currentFilter === 'custom' ? 'Personalizado' : 'Todo el historial'}</span>
-        </div>
-        <div class="summary-item">
-          <span class="summary-label">Categoría:</span>
-          <span class="summary-value">${viewType === 'cancelled' ? '🚫 Solo Cancelados' : viewType === 'active' ? '⚡ Activos en taller' : viewType === 'overdue' ? '🚨 Rezagados' : viewType === 'all' ? '📋 Todos' : '✅ Completados exitosos'}</span>
-        </div>
-        <div class="summary-item" style="border-left: 2px solid #1e40af; padding-left: 10px;">
-          <span class="summary-label">Facturación:</span>
-          <span class="summary-value" style="color:#0284c7;">$${printBilled.toFixed(2)} USD</span>
-        </div>
-        <div class="summary-item">
-          <span class="summary-label">Cobrado:</span>
-          <span class="summary-value" style="color:#059669;">$${printCollected.toFixed(2)} USD</span>
-        </div>
-        <div class="summary-item">
-          <span class="summary-label">Saldo por Cobrar:</span>
-          <span class="summary-value" style="color:${printReceivable > 0 ? '#b91c1c' : '#059669'};">$${printReceivable.toFixed(2)} USD</span>
         </div>
       </div>
       
       <table>
         <thead>
           <tr>
-            <th style="width: 10%;">ID</th>
-            <th style="width: 18%;">Cliente</th>
-            <th style="width: 14%;">Responsable</th>
-            <th style="width: 12%;">Fecha</th>
-            <th style="width: 8%;">Tiempo</th>
+            <th style="width: 12%;">ID</th>
+            <th style="width: 20%;">Cliente</th>
+            <th style="width: 15%;">Responsable</th>
+            <th style="width: 13%;">Fecha Cierre</th>
+            <th style="width: 10%;">Tiempo</th>
             <th style="width: 10%;">Estado</th>
-            <th style="width: 18%;">Tipo</th>
-            <th style="width: 10%; text-align:right;">Total / Saldo</th>
+            <th style="width: 20%;">Tipo</th>
           </tr>
         </thead>
         <tbody>
-          ${targetOrders.map(o => {
-            const f = getOrderFinances(o);
-            return `
-              <tr>
-                <td>${escapeHtml(o.id)}</td>
-                <td>${escapeHtml(o.cliente)}</td>
-                <td>${escapeHtml(o.responsable)}</td>
-                <td>${escapeHtml(formatDate(o.fechaCierre || o.entrega))}</td>
-                <td>${o.duracionRealMin || 0} min</td>
-                <td style="font-weight:bold; color:${String(o.estado||'').toLowerCase().includes('cancel') ? '#ef4444' : '#10b981'};">${escapeHtml(o.estado)}</td>
-                <td>${escapeHtml(o.tipo)}</td>
-                <td style="text-align:right; font-weight:bold;">
-                  ${f.total > 0 ? `$${f.total.toFixed(2)}` : '<span style="color:#9ca3af;">-</span>'}
-                  ${f.saldo > 0 ? `<br><small style="color:#ef4444;">Debe: $${f.saldo.toFixed(2)}</small>` : ''}
-                </td>
-              </tr>
-            `;
-          }).join('') || '<tr><td colspan="8" style="text-align:center; padding:10px;">No hay registros para este filtro.</td></tr>'}
+          ${periodFinishedOrders.map(o => `
+            <tr>
+              <td>${escapeHtml(o.id)}</td>
+              <td>${escapeHtml(o.cliente)}</td>
+              <td>${escapeHtml(o.responsable)}</td>
+              <td>${escapeHtml(formatDate(o.fechaCierre))}</td>
+              <td>${o.duracionRealMin || 0} min</td>
+              <td>${escapeHtml(o.estado)}</td>
+              <td>${escapeHtml(o.tipo)}</td>
+            </tr>
+          `).join('')}
         </tbody>
       </table>
       
@@ -15632,603 +11405,3 @@ window.openWorkshopPricesModal = function() {
     </div>
   `);
 };
-
-/* =========================================================================
-   SISTEMA DE MENSAJES MOTIVACIONALES DIARIOS PERSONALIZADOS (CREACIONES JJ)
-   - Personalizados con el nombre de cada trabajador/a.
-   - Rotación matemática determinista (coprima 17 mod 65) garantizando:
-     * Mensajes distintos cada día del mes para cada trabajador.
-     * Cero repetición entre trabajadores en una misma jornada.
-     * Cero repetición en semanas y meses consecutivos (historial en memoria).
-   - No invasivo: Se muestra SOLO 1 vez al iniciar jornada y no se repite durante el día.
-   - Botón permanente ✨ en el header para releerlo cuando el usuario desee.
-   ========================================================================= */
-
-const DAILY_MOTIVATION_MESSAGES = [
-  {
-    title: "✨ ¡Tu talento transforma cada detalle, {nombre}! 🎨",
-    body: "En Creaciones JJ, cada pieza que pasa por tus manos lleva una dosis de magia. Gracias por tu dedicación, por cuidar cada corte y por hacer que los momentos especiales de nuestros clientes brillen. ¡Hoy será una jornada fantástica!",
-    mantra: "La excelencia no es un acto, es el cariño que pones en cada acabado.",
-    tag: "Pasión por los Detalles",
-    icon: "🎨"
-  },
-  {
-    title: "🌟 ¡Buenos días, {nombre}! Hoy el taller brilla contigo ✨",
-    body: "Detrás de cada pedido entregado a tiempo hay horas de concentración, paciencia y entrega. Tu esfuerzo diario es el pilar de este equipo. ¡Arranca este día sabiendo que tu trabajo marca la diferencia!",
-    mantra: "Cada proyecto terminado con amor es una sonrisa asegurada para quien lo recibe.",
-    tag: "Pilar del Taller",
-    icon: "🌟"
-  },
-  {
-    title: "🎄 ¡Feliz y productiva jornada, {nombre}! 💖",
-    body: "La temporada navideña trae alegría y mucho movimiento, pero con tu energía y constancia todo fluye con armonía. ¡Gracias por tu compromiso y por ponerle el corazón a Creaciones JJ!",
-    mantra: "Con calma, precisión y buena actitud, hasta el pedido más complejo sale perfecto.",
-    tag: "Espíritu & Energía",
-    icon: "🎄"
-  },
-  {
-    title: "💎 ¡Tu destreza y precisión son únicas, {nombre}! ✂️",
-    body: "Armar, diseñar y perfeccionar no es tarea fácil, pero tú haces que parezca sencillo gracias a tu habilidad. Tómate un respiro, disfruta el proceso y haz de hoy otra obra maestra.",
-    mantra: "El verdadero arte está en la paciencia con la que cuidamos cada milímetro.",
-    tag: "Destreza & Arte",
-    icon: "💎"
-  },
-  {
-    title: "☀️ ¡Un gran día para crear sonrisas, {nombre}! 🚀",
-    body: "Cuando un cliente recibe su topper, sus letras o su caja y se le iluminan los ojos, es por el empeño que pusiste en cada paso. ¡Qué orgullo contar con tu dedicación en el equipo!",
-    mantra: "No hacemos solo manualidades; creamos recuerdos que duran toda la vida.",
-    tag: "Impacto Real",
-    icon: "☀️"
-  },
-  {
-    title: "🌸 ¡Buenos días, {nombre}! Tu creatividad inspira al equipo ✨",
-    body: "Tu capacidad para resolver retos y ponerle un toque impecable a cada trabajo es admirable. Que la jornada de hoy esté llena de fluidez, concentración y satisfacción.",
-    mantra: "La creatividad nace del corazón y se nota en cada resultado.",
-    tag: "Creatividad & Enfoque",
-    icon: "🌸"
-  },
-  {
-    title: "💪 ¡Fuerza, talento y entusiasmo hoy, {nombre}! ⚡",
-    body: "Los días intensos demuestran de qué estamos hechos. Tu profesionalismo y tus ganas de sacar las cosas adelante inspiran a todo el taller. ¡Vamos por un día genial!",
-    mantra: "Paso a paso, pieza por pieza, logramos metas increíbles.",
-    tag: "Fuerza & Compromiso",
-    icon: "💪"
-  },
-  {
-    title: "🎁 ¡Tu esfuerzo tiene un valor inmenso, {nombre}! 🌟",
-    body: "A veces la rutina nos hace olvidar lo importante que es cada rol. Hoy queremos recordarte que en Creaciones JJ valoramos profundamente todo lo que aportas con tu trabajo diario.",
-    mantra: "Hacer las cosas con ganas convierte lo ordinario en algo extraordinario.",
-    tag: "Gratitud & Valor",
-    icon: "🎁"
-  },
-  {
-    title: "✨ ¡La magia de tus manos hace la fiesta, {nombre}! 🎈",
-    body: "Cada cumpleaños, bautizo o celebración cobra vida gracias a los detalles que perfeccionas aquí en el taller. Comienza hoy sintiéndote orgulloso/a de tu talento.",
-    mantra: "Donde hay dedicación y esmero, el resultado siempre emociona.",
-    tag: "Magia en las Manos",
-    icon: "✨"
-  },
-  {
-    title: "🎯 ¡Enfoque, precisión y tranquilidad para hoy, {nombre}! 🌈",
-    body: "Respira hondo y confía en tu experiencia. Cada pedido tiene su ritmo y tu paciencia es la clave para que todo quede pulcro y hermoso. ¡Que tengas un día brillante!",
-    mantra: "La calma y la precisión son las mejores compañeras de la calidad.",
-    tag: "Precisión & Calma",
-    icon: "🎯"
-  },
-  {
-    title: "🌺 ¡Buenos días, {nombre}! Qué alegría coincidir contigo en el taller 💫",
-    body: "Tu buena vibra y tu dedicación hacen que el ambiente de trabajo sea mucho más cálido y productivo. Gracias por poner tu mejor disposición en cada jornada.",
-    mantra: "Un equipo unido y con buena actitud logra cosas asombrosas.",
-    tag: "Compañerismo & Calidez",
-    icon: "🌺"
-  },
-  {
-    title: "✂️ ¡Tu precisión es el sello de calidad de la marca, {nombre}! 💎",
-    body: "En el mundo de los detalles finos, tu ojo crítico y tus manos firmes garantizan la distinción de Creaciones JJ. ¡A brillar en cada creación de hoy!",
-    mantra: "La perfección no es casualidad; es la suma de mil pequeños cuidados.",
-    tag: "Sello de Calidad",
-    icon: "✂️"
-  },
-  {
-    title: "🌟 ¡Que hoy todo te salga a pedir de boca, {nombre}! 🍀",
-    body: "Empieza tu día con una sonrisa. Las mejores ideas y los mejores resultados surgen cuando disfrutamos lo que hacemos. ¡Toda la buena energía para ti!",
-    mantra: "Disfrutar el proceso es el secreto para que el resultado sea inolvidable.",
-    tag: "Buena Vibra",
-    icon: "🌟"
-  },
-  {
-    title: "🎄 ¡Espíritu navideño y manos a la obra, {nombre}! 🔔",
-    body: "La Navidad es época de ilusión, y en nuestro taller somos los artesanos que la construyen. Gracias por tu entrega incansable en cada entrega.",
-    mantra: "Llevar alegría a los hogares es el regalo más hermoso de nuestro oficio.",
-    tag: "Navidad en el Taller",
-    icon: "🎄"
-  },
-  {
-    title: "🔥 ¡Tu constancia es digna de admirar, {nombre}! 🚀",
-    body: "Día tras día demuestras tu lealtad, tu puntualidad y tu amor por el buen trabajo. Esa constancia es lo que nos hace grandes como taller y como familia.",
-    mantra: "La constancia vence lo que la dicha no alcanza.",
-    tag: "Constancia & Orgullo",
-    icon: "🔥"
-  },
-  {
-    title: "🎨 ¡Hoy es un lienzo en blanco para tu talento, {nombre}! 🌈",
-    body: "Cada jornada es una nueva oportunidad para demostrar de lo que eres capaz. Despliega tu creatividad y ponle tu sello único a cada pedido.",
-    mantra: "Tu creatividad no tiene límites cuando crees en tu capacidad.",
-    tag: "Creatividad Pura",
-    icon: "🎨"
-  },
-  {
-    title: "💖 ¡Gracias por tu empeño y dedicación sincera, {nombre}! ✨",
-    body: "Sabemos que hay días más retadores que otros, pero tu perseverancia siempre supera cualquier obstáculo. ¡Mucho ánimo y éxito en tu turno de hoy!",
-    mantra: "Cada reto superado es una habilidad más que sumas a tu experiencia.",
-    tag: "Superación Continua",
-    icon: "💖"
-  },
-  {
-    title: "🚀 ¡A conquistar la jornada con entusiasmo, {nombre}! ⚡",
-    body: "La mejor manera de empezar el día es con la certeza de que tu trabajo vale oro. En Creaciones JJ somos afortunados de contar con tus manos y tu corazón.",
-    mantra: "Ponle entusiasmo a lo que haces y el día te devolverá satisfacciones.",
-    tag: "Entusiasmo & Valor",
-    icon: "🚀"
-  },
-  {
-    title: "🌸 ¡Buenos días, {nombre}! Que hoy la inspiración te acompañe 🌿",
-    body: "Que cada combinación de colores, cada pliegue y cada trazo fluyan de manera armónica. Tu sentido estético eleva la calidad de todo lo que hacemos.",
-    mantra: "El amor por lo bello se refleja en cada terminación.",
-    tag: "Sentido Estético",
-    icon: "🌸"
-  },
-  {
-    title: "⭐ ¡Tu compromiso marca el compás del taller, {nombre}! 🏆",
-    body: "El ritmo y la puntualidad de nuestras entregas son posibles gracias a personas comprometidas como tú. ¡Gracias por no rendirte y dar siempre lo mejor!",
-    mantra: "La puntualidad y la calidad son el reflejo del respeto por lo que hacemos.",
-    tag: "Compromiso Firme",
-    icon: "⭐"
-  },
-  {
-    title: "🎁 ¡Hoy construyes recuerdos que serán tesoros, {nombre}! 🎈",
-    body: "Una fiesta pasa en horas, pero las fotos con tus creaciones quedan para siempre en el álbum de una familia. ¡Qué hermoso impacto tiene tu trabajo!",
-    mantra: "Crear recuerdos es uno de los oficios más nobles del mundo.",
-    tag: "Impacto Emocional",
-    icon: "🎁"
-  },
-  {
-    title: "💎 ¡Tu paciencia y esmero son pura maestría, {nombre}! 🕊️",
-    body: "Las cosas buenas toman tiempo, y tu paciencia para cuidar cada borde y cada acabado demuestra tu nivel de maestría. ¡Que tengas un día sereno y productivo!",
-    mantra: "La maestría se construye con paciencia y cariño en cada detalle.",
-    tag: "Maestría & Paciencia",
-    icon: "💎"
-  },
-  {
-    title: "✨ ¡Buenos días, {nombre}! Que la energía positiva te guíe hoy 💫",
-    body: "Inicia tu turno con mente despejada y confianza plena. Cuentas con un equipo que te apoya y te valora. ¡A romperla hoy en el taller!",
-    mantra: "La confianza en uno mismo es el primer secreto del éxito.",
-    tag: "Confianza & Éxito",
-    icon: "✨"
-  },
-  {
-    title: "🎄 ¡Un día más cerca de la meta con tu ayuda, {nombre}! 🌟",
-    body: "En esta temporada alta, cada orden despachada es un triunfo compartido. Gracias por tu ritmo, tu energía y tu sonrisa en el taller.",
-    mantra: "Las grandes metas se alcanzan con pasos firmes y corazón alegre.",
-    tag: "Triunfos Compartidos",
-    icon: "🎄"
-  },
-  {
-    title: "🌈 ¡El arte de hacer las cosas bien hechas, {nombre}! 🎨",
-    body: "Hacer las cosas bien a la primera es tu mayor virtud. Esa responsabilidad nos da tranquilidad y nos llena de orgullo a todos.",
-    mantra: "La calidad nunca es un accidente; siempre es el fruto del esfuerzo inteligente.",
-    tag: "Calidad Inteligente",
-    icon: "🌈"
-  },
-  {
-    title: "☀️ ¡Buenos días, {nombre}! Tu alegría contagia al taller 🌻",
-    body: "Trabajar con personas positivas hace que las horas pasen volando y los pedidos salgan con más luz. ¡Gracias por aportar tanta buena onda al equipo!",
-    mantra: "La mejor herramienta del taller es una actitud alegre y colaborativa.",
-    tag: "Alegría Compartida",
-    icon: "☀️"
-  },
-  {
-    title: "✂️ ¡Manos hábiles y mente clara para hoy, {nombre}! 💫",
-    body: "Tu coordinación y agilidad para resolver las órdenes son extraordinarias. Concéntrate en una pieza a la vez y verás cómo el día rinde al máximo.",
-    mantra: "Enfócate en el presente y cada tarea fluirá con naturalidad.",
-    tag: "Agilidad & Enfoque",
-    icon: "✂️"
-  },
-  {
-    title: "💖 ¡Tu dedicación es el verdadero motor de Creaciones JJ, {nombre}! 🚀",
-    body: "Detrás del nombre de la marca están las personas que le dan vida todos los días. Hoy queremos darte las gracias por ser parte fundamental de esta historia.",
-    mantra: "El éxito de un taller reside en el corazón de su gente.",
-    tag: "Corazón del Taller",
-    icon: "💖"
-  },
-  {
-    title: "🌟 ¡Que hoy sea un día de logros y satisfacción, {nombre}! 🎯",
-    body: "Al terminar el día, mirarás la mesa de trabajo y sentirás el orgullo de haber cumplido con creces. ¡Comienza hoy con esa misma convicción!",
-    mantra: "La satisfacción del deber cumplido es el mejor premio al final del día.",
-    tag: "Satisfacción & Logros",
-    icon: "🌟"
-  },
-  {
-    title: "🌸 ¡Buenos días, {nombre}! Tu dedicación florece en cada entrega 🌺",
-    body: "Cada detalle ensamblado con cariño es como una semilla que alegra el día de alguien más. Gracias por cuidar tu trabajo con tanta finura.",
-    mantra: "Quien pone amor en lo que hace, siempre recoge admiración y respeto.",
-    tag: "Amor por el Oficio",
-    icon: "🌸"
-  },
-  {
-    title: "⚡ ¡Energía, concentración y triunfo para hoy, {nombre}! 🔥",
-    body: "Tienes la capacidad y las herramientas para tener una jornada impecable. No te apresures: la rapidez viene de la técnica, no del apuro.",
-    mantra: "Técnica, orden y serenidad: la fórmula infalible de la eficiencia.",
-    tag: "Eficiencia & Técnica",
-    icon: "⚡"
-  },
-  {
-    title: "🎁 ¡Un detalle con cariño para empezar tu día, {nombre}! ✨",
-    body: "Queremos que inicies tu jornada sabiendo lo mucho que apreciamos tus madrugadas, tu dedicación y tus ganas de ver crecer este taller.",
-    mantra: "El agradecimiento es la memoria del corazón.",
-    tag: "Reconocimiento Sincero",
-    icon: "🎁"
-  },
-  {
-    title: "💎 ¡Tu ingenio resuelve lo que parece imposible, {nombre}! 💡",
-    body: "Cuando surge un detalle difícil o un material delicado, siempre encuentras la forma de que quede perfecto. ¡Esa es la chispa de los mejores artesanos!",
-    mantra: "El ingenio convierte los desafíos en oportunidades para brillar.",
-    tag: "Ingenio & Chispa",
-    icon: "💎"
-  },
-  {
-    title: "🔔 ¡Buenos días, {nombre}! Que la paz y la alegría reinen hoy 🕊️",
-    body: "Trabajar en un ambiente sereno y armónico saca lo mejor de cada uno de nosotros. Deseamos que tu día sea ligero, ameno y muy provechoso.",
-    mantra: "La armonía interior es el secreto de una productividad serena.",
-    tag: "Paz & Armonía",
-    icon: "🔔"
-  },
-  {
-    title: "🎨 ¡Color, vida y emoción en tus manos hoy, {nombre}! 🌈",
-    body: "Combinar colores, texturas y formas es un don. Aprovéchalo hoy al máximo y deja tu huella personal en cada pedido que completes.",
-    mantra: "El color que le pones a tu trabajo ilumina el día de los demás.",
-    tag: "Don & Talento",
-    icon: "🎨"
-  },
-  {
-    title: "🏆 ¡Eres ejemplo de responsabilidad y entrega, {nombre}! ⭐",
-    body: "Tu ética laboral y tu respeto por los compromisos del taller hablan muy alto de ti. Es un verdadero privilegio trabajar a tu lado.",
-    mantra: "La integridad y el compromiso abren todas las puertas.",
-    tag: "Ética & Responsabilidad",
-    icon: "🏆"
-  },
-  {
-    title: "🎄 ¡Que el espíritu navideño encienda tu creatividad, {nombre}! ✨",
-    body: "En cada figura festiva, en cada lazo y en cada caja hay un pedacito de ilusión navideña. ¡Que tu día esté lleno de esa misma luz y esperanza!",
-    mantra: "La verdadera Navidad vive en el amor con el que servimos a los demás.",
-    tag: "Luz Navideña",
-    icon: "🎄"
-  },
-  {
-    title: "☀️ ¡Buenos días, {nombre}! Hoy es un gran día para superarte 🚀",
-    body: "Cada día eres más rápido/a, más preciso/a y más sabio/a en tu oficio. Celebra tu propio crecimiento mientras avanzas en tu jornada.",
-    mantra: "El único límite a tu crecimiento es el que tú mismo te pones.",
-    tag: "Crecimiento Personal",
-    icon: "☀️"
-  },
-  {
-    title: "💖 ¡Tu presencia hace más fuerte a este equipo, {nombre}! 🤝",
-    body: "Creaciones JJ no es solo una marca; somos una familia de creadores, y tú eres parte esencial de nuestra fuerza. ¡Mucho éxito en tu jornada!",
-    mantra: "Juntos somos imparables; el apoyo mutuo es nuestro mayor tesoro.",
-    tag: "Unión de Equipo",
-    icon: "💖"
-  },
-  {
-    title: "💎 ¡Detallista por naturaleza y profesional por convicción, {nombre}! ✂️",
-    body: "Ese milímetro de más, esa curvita bien pulida, ese pegado limpio... Todo eso es lo que nuestros clientes agradecen. ¡Sigue con ese estándar de oro!",
-    mantra: "Cuidar los detalles pequeños hace gigantes los resultados.",
-    tag: "Estándar de Oro",
-    icon: "💎"
-  },
-  {
-    title: "🌸 ¡Buenos días, {nombre}! Hoy te deseamos tranquilidad y éxito 🍃",
-    body: "Toma las cosas una a una, respira y disfruta de la música del taller y del movimiento creativo. ¡Hoy será un día muy gratificante para ti!",
-    mantra: "Un paso firme a la vez te lleva a la cumbre más alta.",
-    tag: "Tranquilidad & Éxito",
-    icon: "🌸"
-  },
-  {
-    title: "🌟 ¡Tu pasión se nota a leguas, {nombre}! 💫",
-    body: "Cuando a alguien le apasiona su trabajo, las creaciones tienen vida propia. Gracias por transmitir esa pasión en cada pedido de Creaciones JJ.",
-    mantra: "La pasión convierte el trabajo diario en una obra de arte.",
-    tag: "Pasión Viva",
-    icon: "🌟"
-  },
-  {
-    title: "🎈 ¡Hoy llenas de color otra celebración, {nombre}! ✨",
-    body: "Alguien hoy celebrará la vida de su hijo, de su madre o de un amigo gracias a la pieza que tú vas a terminar. ¡Siéntete orgulloso/a de tu misión!",
-    mantra: "Nuestro trabajo celebra los momentos más bonitos de la vida.",
-    tag: "Celebración & Vida",
-    icon: "🎈"
-  },
-  {
-    title: "🔥 ¡Con toda la energía y el ánimo arriba, {nombre}! ⚡",
-    body: "No hay meta difícil cuando se le pone corazón y disciplina. ¡Que hoy superes todas tus expectativas y termines con la frente en alto!",
-    mantra: "La actitud positiva es el imán de los buenos resultados.",
-    tag: "Actitud Ganadora",
-    icon: "🔥"
-  },
-  {
-    title: "🎁 ¡Buenos días, {nombre}! Gracias por tu lealtad y esmero 💝",
-    body: "Tu constancia día a día construye la reputación de excelencia que nos caracteriza. Te deseamos una jornada llena de bendiciones y fluidez.",
-    mantra: "El trabajo honesto y dedicado siempre da los mejores frutos.",
-    tag: "Frutos del Esfuerzo",
-    icon: "🎁"
-  },
-  {
-    title: "🌈 ¡Tu creatividad es una bendición para el taller, {nombre}! 🎨",
-    body: "Ver cómo transformas simples materiales en piezas deslumbrantes es una maravilla. ¡Gracias por compartir tu talento con todos nosotros hoy!",
-    mantra: "La creatividad es la inteligencia divirtiéndose en el taller.",
-    tag: "Bendición Creativa",
-    icon: "🌈"
-  },
-  {
-    title: "✂️ ¡Manos que crean arte y corazón que no se rinde, {nombre}! 💪",
-    body: "Cada corte limpio y cada capa ensamblada demuestran tu dedicación incansable. ¡Que hoy tu esfuerzo rinda y te llene de orgullo!",
-    mantra: "La perseverancia es la madre de las obras maestras.",
-    tag: "Perseverancia & Arte",
-    icon: "✂️"
-  },
-  {
-    title: "✨ ¡Buenos días, {nombre}! Despliega tus alas creativas 🕊️",
-    body: "Hoy es una nueva oportunidad para innovar, para pulir técnicas y para aprender algo nuevo. ¡Afronta el día con curiosidad y alegría!",
-    mantra: "Aprender y mejorar cada día es la verdadera esencia del progreso.",
-    tag: "Innovación & Progreso",
-    icon: "✨"
-  },
-  {
-    title: "🎄 ¡Un abrazo cálido de inicio de jornada, {nombre}! 💖",
-    body: "En estas fechas tan movidas, queremos que sientas el respaldo y el aprecio de todo Creaciones JJ. ¡Juntos hacemos posible lo imposible!",
-    mantra: "La calidez humana es lo que convierte a un equipo en una familia.",
-    tag: "Calidez & Familia",
-    icon: "🎄"
-  },
-  {
-    title: "💎 ¡Tu atención al detalle es un superpoder, {nombre}! 🔍",
-    body: "Nada se te escapa: alineaciones perfectas, colores exactos y terminaciones pulcras. ¡Ese nivel de detalle es lo que nos distingue ante los clientes!",
-    mantra: "Hacer las cosas con esmero es tu mejor carta de presentación.",
-    tag: "Superpoder Detallista",
-    icon: "💎"
-  },
-  {
-    title: "☀️ ¡Buenos días, {nombre}! Que la luz del taller te inspire 🌻",
-    body: "Que cada minuto de tu turno sea agradable y productivo. Gracias por poner tu granito de arena para que este taller siga siendo el número uno.",
-    mantra: "Cada pequeño aporte hace inmenso el resultado final.",
-    tag: "Aporte Valioso",
-    icon: "☀️"
-  },
-  {
-    title: "🚀 ¡A volar alto con tus creaciones hoy, {nombre}! 🌟",
-    body: "Tus ideas y tu destreza no tienen techo. Inicia hoy con la mente lista para romper récords y crear cosas verdaderamente hermosas.",
-    mantra: "Cree en lo que haces y no habrá meta que no puedas alcanzar.",
-    tag: "Mente Imparable",
-    icon: "🚀"
-  },
-  {
-    title: "🌺 ¡La dulzura y el cariño se sienten en tu trabajo, {nombre}! 🌸",
-    body: "Los clientes sienten el amor con el que preparas cada detalle. Gracias por imprimir tanta ternura y profesionalismo en cada pedido.",
-    mantra: "El amor que das en tu trabajo vuelve a ti multiplicado.",
-    tag: "Amor & Ternura",
-    icon: "🌺"
-  },
-  {
-    title: "🎯 ¡Buenos días, {nombre}! Enfoque firme y sonrisa amplia 💫",
-    body: "Cuando te enfocas en dar lo mejor, el tiempo rinde y el cansancio disminuye. ¡Que tu jornada de hoy sea ligera, alegre y súper exitosa!",
-    mantra: "La sonrisa abre caminos y el enfoque asegura la victoria.",
-    tag: "Enfoque & Sonrisa",
-    icon: "🎯"
-  },
-  {
-    title: "⚡ ¡Tu dinamismo mueve montañas, {nombre}! 💥",
-    body: "Tu energía activa motiva a los que te rodean. Gracias por no bajar los brazos y mantener siempre el ritmo del taller arriba.",
-    mantra: "El entusiasmo es contagioso y transforma cualquier ambiente.",
-    tag: "Dinamismo Puro",
-    icon: "⚡"
-  },
-  {
-    title: "🏆 ¡Orgullo total de tenerte en Creaciones JJ, {nombre}! 🎖️",
-    body: "Personas con tu talento y compromiso son las que hacen posible que este negocio crezca día con día. ¡Gracias de corazón por todo lo que haces!",
-    mantra: "El verdadero valor de una empresa está en las personas que la construyen.",
-    tag: "Orgullo de Marca",
-    icon: "🏆"
-  },
-  {
-    title: "🎁 ¡Hoy es un día para agradecer tu trabajo, {nombre}! 💝",
-    body: "Antes de que comience el ajetreo del día, tómate este segundo para reconocer lo valioso/a que eres en este taller. ¡Que tengas un día maravilloso!",
-    mantra: "Reconocer tu propio valor es el primer paso para brillar aún más.",
-    tag: "Autovaloración & Éxito",
-    icon: "🎁"
-  },
-  {
-    title: "🌟 ¡Buenos días, {nombre}! Que tus manos sean bendecidas hoy ✨",
-    body: "Que cada tijerazo, cada pegado y cada trazo salgan con precisión divina. Tu trabajo honra a quienes confían en nosotros.",
-    mantra: "Manos que trabajan con amor reciben bendiciones en cada paso.",
-    tag: "Manos Bendecidas",
-    icon: "🌟"
-  },
-  {
-    title: "🔔 ¡Campanadas de éxito y productividad para ti, {nombre}! 🎄",
-    body: "Que este nuevo día de trabajo te traiga paz mental, pedidos que fluyan rápido y la satisfacción de saber que diste el 100%.",
-    mantra: "La paz mental es la mejor aliada de la productividad.",
-    tag: "Paz Mental & Éxito",
-    icon: "🔔"
-  },
-  {
-    title: "💎 ¡Tu sello artesanal no se compara con nada, {nombre}! 🎨",
-    body: "En una época donde todo se hace en serie, el valor de lo hecho a mano con dedicación como lo haces tú es irreemplazable. ¡Eres un/a verdadero/a artista!",
-    mantra: "Lo hecho a mano con amor tiene un alma que ninguna máquina puede igualar.",
-    tag: "Alma Artesanal",
-    icon: "💎"
-  },
-  {
-    title: "🌈 ¡Buenos días, {nombre}! A pintar el día de optimismo ☀️",
-    body: "Una actitud optimista resuelve la mitad de las tareas antes de empezar. Saluda a tus compañeros, respira profundo y ¡a disfrutar de tu talento!",
-    mantra: "El optimismo es la fe que conduce al logro.",
-    tag: "Optimismo Activo",
-    icon: "🌈"
-  },
-  {
-    title: "🔥 ¡Tu resiliencia y empuje son inspiradores, {nombre}! ⚡",
-    body: "No importa qué tan larga sea la lista de órdenes pendientes: con tu ritmo y tu serenidad siempre salimos victoriosos. ¡Gracias por estar ahí!",
-    mantra: "La paciencia y el ritmo constante vencen cualquier montaña de tareas.",
-    tag: "Resiliencia & Empuje",
-    icon: "🔥"
-  },
-  {
-    title: "🌸 ¡Que hoy florezcan nuevas ideas y soluciones, {nombre}! 🌿",
-    body: "Tu capacidad para innovar y encontrar mejores maneras de trabajar hace crecer a todo el equipo. ¡Ten un día lleno de descubrimientos gratos!",
-    mantra: "Siempre hay una manera más bonita y eficiente de hacer las cosas.",
-    tag: "Innovación Cotidiana",
-    icon: "🌸"
-  },
-  {
-    title: "🎉 ¡Hoy celebramos tu esfuerzo diario, {nombre}! 🥳",
-    body: "Este mensaje es un recordatorio de que tu esfuerzo diario no pasa desapercibido. Eres una pieza clave de este engranaje llamado Creaciones JJ.",
-    mantra: "Cada pieza del equipo es indispensable para que la melodía suene perfecta.",
-    tag: "Pieza Clave",
-    icon: "🎉"
-  },
-  {
-    title: "🎄 ¡Feliz inicio de jornada, {nombre}! A brillar con luz propia ✨",
-    body: "Que la magia de esta temporada te acompañe en cada orden que tomes hoy. Tu dedicación es nuestro mayor regalo. ¡A darle con todo!",
-    mantra: "Brilla con luz propia y contagiarás de entusiasmo a todos a tu alrededor.",
-    tag: "Luz Propia",
-    icon: "🎄"
-  }
-];
-
-function getTodayDateKey() {
-  const d = new Date();
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
-}
-
-function getDailyMotivationalMessage(workerName, dateStr) {
-  if (!DAILY_MOTIVATION_MESSAGES || !DAILY_MOTIVATION_MESSAGES.length) return null;
-  const N = DAILY_MOTIVATION_MESSAGES.length;
-  const prime = 17; // Coprimo con 65 (mcd(17,65)=1), ciclo hamiltoniano perfecto sin repetición mensual
-  
-  const raw = String(workerName || "Equipo").trim();
-  const first = raw.split(" ")[0];
-  const nombre = first ? (first.charAt(0).toUpperCase() + first.slice(1).toLowerCase()) : "Equipo";
-  
-  let nameHash = 0;
-  for (let i = 0; i < nombre.length; i++) {
-    nameHash = ((nameHash * 31) + nombre.charCodeAt(i)) & 0x7fffffff;
-  }
-  
-  const parts = dateStr.split("-");
-  const year = parseInt(parts[0], 10) || 2026;
-  const month = (parseInt(parts[1], 10) || 1) - 1;
-  const day = parseInt(parts[2], 10) || 1;
-  const targetDate = new Date(year, month, day);
-  const startOfYear = new Date(year, 0, 1);
-  const dayOfYear = Math.floor((targetDate - startOfYear) / (24 * 60 * 60 * 1000)) + 1;
-  
-  let baseIndex = (((dayOfYear * prime) + (nameHash % N)) % N);
-  if (baseIndex < 0) baseIndex += N;
-  
-  // Garantía de no colisión en un mismo día entre compañeros (almacenamiento compartido)
-  const claimedKey = "jj_daily_claimed_msgs_" + dateStr;
-  let claimedToday = store.get(claimedKey, {});
-  if (typeof claimedToday !== "object" || claimedToday === null) claimedToday = {};
-  
-  // Historial personal reciente del trabajador (evita repeticiones en semanas/meses)
-  const historyKey = "jj_worker_msg_hist_" + nombre.toLowerCase();
-  let history = store.get(historyKey, []);
-  if (!Array.isArray(history)) history = [];
-  
-  let selectedIndex = baseIndex;
-  let attempts = 0;
-  while (attempts < N) {
-    const isClaimedByOther = claimedToday[selectedIndex] && claimedToday[selectedIndex] !== nombre;
-    const isSeenRecently = history.includes(selectedIndex) && attempts < (N - 15);
-    
-    if (!isClaimedByOther && !isSeenRecently) {
-      break;
-    }
-    selectedIndex = (selectedIndex + 1) % N;
-    attempts++;
-  }
-  
-  claimedToday[selectedIndex] = nombre;
-  store.set(claimedKey, claimedToday);
-  
-  if (!history.includes(selectedIndex)) {
-    history.push(selectedIndex);
-    if (history.length > 35) history.shift();
-    store.set(historyKey, history);
-  }
-  
-  const template = DAILY_MOTIVATION_MESSAGES[selectedIndex];
-  return {
-    index: selectedIndex,
-    title: template.title.replace(/\{nombre\}/g, nombre),
-    body: template.body.replace(/\{nombre\}/g, nombre),
-    mantra: template.mantra.replace(/\{nombre\}/g, nombre),
-    tag: template.tag,
-    icon: template.icon,
-    nombre: nombre
-  };
-}
-
-function checkAndShowDailyMotivation(force = false) {
-  if (!state.session || !state.session.name) return;
-  
-  const rawName = String(state.session.name).trim();
-  const firstName = rawName.split(" ")[0];
-  const nombre = firstName ? (firstName.charAt(0).toUpperCase() + firstName.slice(1).toLowerCase()) : "Equipo";
-  const todayKey = getTodayDateKey();
-  
-  const storageSeenKey = "jj_daily_seen_" + nombre.toLowerCase() + "_" + todayKey;
-  const alreadySeen = store.get(storageSeenKey, false);
-  
-  if (alreadySeen && !force) {
-    console.log("Mensaje motivacional de hoy ya visto por " + nombre);
-    return;
-  }
-  
-  const msg = getDailyMotivationalMessage(nombre, todayKey);
-  if (!msg) return;
-  
-  renderDailyMotivationModal(msg);
-  store.set(storageSeenKey, true);
-}
-
-function renderDailyMotivationModal(msg) {
-  const backdrop = document.getElementById("jj-daily-motivation-backdrop");
-  if (!backdrop) return;
-  
-  const titleEl = document.getElementById("jjMotivTitle");
-  const bodyEl = document.getElementById("jjMotivBody");
-  const mantraEl = document.getElementById("jjMotivMantra");
-  const iconEl = document.getElementById("jjMotivIcon");
-  const tagEl = document.getElementById("jjMotivTag");
-  
-  if (titleEl) titleEl.textContent = msg.title;
-  if (bodyEl) bodyEl.textContent = msg.body;
-  if (mantraEl) mantraEl.textContent = msg.mantra;
-  if (iconEl) iconEl.textContent = msg.icon || "✨";
-  if (tagEl) tagEl.textContent = msg.tag || "Detalle Creaciones JJ";
-  
-  backdrop.classList.remove("hidden");
-  backdrop.setAttribute("aria-hidden", "false");
-}
-
-function closeDailyMotivationModal() {
-  const backdrop = document.getElementById("jj-daily-motivation-backdrop");
-  if (backdrop) {
-    backdrop.classList.add("hidden");
-    backdrop.setAttribute("aria-hidden", "true");
-  }
-}
-
-window.showDailyMotivationModal = checkAndShowDailyMotivation;
-window.closeDailyMotivationModal = closeDailyMotivationModal;
