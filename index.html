@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-christmas="on">
 <head>
   <script>
     window.__ERRORS__ = [];
@@ -18,17 +18,18 @@
 
 <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
-  <meta name="theme-color" content="#1a1a2e"/>
-  <meta name="description" content="Sistema de gestión de producción para Creaciones JJ – Ochoa & Risquez."/>
-  <link rel="manifest" href="./manifest.webmanifest?v=76"/>
+  <meta name="theme-color" content="#0f172a"/>
+  <meta name="description" content="Sistema de gestión de producción, finanzas multidivisa y equipo para Creaciones JJ – Ochoa & Risquez."/>
+  <link rel="manifest" href="./manifest.webmanifest?v=20261222_v21"/>
   <link rel="icon" type="image/png" href="./logo_creaciones_jj.png"/>
   <link rel="apple-touch-icon" href="./logo_creaciones_jj.png"/>
-    <!-- FontAwesome 6, SweetAlert2 v11 e Inter Font (Creaciones JJ) -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <!-- FontAwesome 6, SweetAlert2 v11, Inter & JetBrains Mono (Creaciones JJ v2.1) -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <link rel="stylesheet" href="./styles.css?v=99"/>
-  <title>Creaciones JJ – Prioridad Producción</title>
+  <link rel="stylesheet" href="./styles.css?v=80"/>
+  <link rel="stylesheet" href="./styles-modern-v2.css?v=20261222_v21"/>
+  <title>Creaciones JJ – Gestión de Producción v2.1</title>
   <!-- CSS crítico: oculta workspace ANTES de que corra cualquier JS -->
   <style>
     #workspace { display: none; }
@@ -47,119 +48,96 @@
         <div class="login-bg-circle login-bg-circle--2"></div>
       </div>
 
-      <!-- Logo de la empresa con Gorrito Navideño Adaptado al Contorno Circular -->
-      <div class="login-logo-wrapper">
-        <span class="christmas-santa-hat" aria-hidden="true">
-          <svg viewBox="0 0 100 85" fill="none" xmlns="http://www.w3.org/2000/svg" style="overflow: visible;">
+      <!-- Tarjeta de inicio de sesión v2.1 -->
+      <div class="jj-login-card-v2">
+        <div class="login-logo-wrapper">
+          <img
+            src="./logo_creaciones_jj.png"
+            alt="Creaciones JJ"
+            class="login-logo"
+            onerror="this.src='./LOGO JJ_Mesa de trabajo 1.png'"
+          />
+          <!-- Gorrito Navideño Vectorial Artesanal (oculto si Ambiente Navideño está desactivado) -->
+          <svg class="jj-santa-hat jj-santa-hat--login" viewBox="0 0 120 90" fill="none" aria-hidden="true">
             <defs>
-              <linearGradient id="solidSantaRed" x1="20%" y1="10%" x2="80%" y2="90%">
-                <stop offset="0%" stop-color="#ff3b5c"/>
-                <stop offset="25%" stop-color="#e11d48"/>
-                <stop offset="70%" stop-color="#be123c"/>
-                <stop offset="100%" stop-color="#881337"/>
+              <linearGradient id="jjHatRedL" x1="18" y1="14" x2="96" y2="62" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#f87171"/>
+                <stop offset="28%" stop-color="#dc2626"/>
+                <stop offset="72%" stop-color="#b91c1c"/>
+                <stop offset="100%" stop-color="#7f1d1d"/>
               </linearGradient>
-              <linearGradient id="solidFluffyWhite" x1="0%" y1="0%" x2="0%" y2="100%">
+              <linearGradient id="jjHatFurL" x1="12" y1="54" x2="86" y2="78" gradientUnits="userSpaceOnUse">
                 <stop offset="0%" stop-color="#ffffff"/>
-                <stop offset="75%" stop-color="#f8fafc"/>
+                <stop offset="60%" stop-color="#f1f5f9"/>
                 <stop offset="100%" stop-color="#cbd5e1"/>
               </linearGradient>
-              <filter id="solidHatShadow" x="-30%" y="-30%" width="160%" height="160%">
-                <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000000" flood-opacity="0.45"/>
-              </filter>
+              <radialGradient id="jjHatPomL" cx="38%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="68%" stop-color="#f1f5f9"/>
+                <stop offset="100%" stop-color="#cbd5e1"/>
+              </radialGradient>
             </defs>
-
-            <!-- Cuerpo Rojo del Gorro (100% Sólido y Relleno) -->
-            <path d="M 18 56 
-                     C 18 34 32 14 54 8 
-                     C 68 5 82 12 90 22 
-                     C 96 30 96 42 94 48 
-                     L 76 52 
-                     C 56 56 36 58 18 56 Z" 
-                  fill="url(#solidSantaRed)"/>
-
-            <!-- Sombra interior en el doblez de la punta -->
-            <path d="M 54 8 C 68 5 82 12 90 22 C 96 30 96 42 94 48 C 88 44 80 32 70 24 C 62 18 56 12 54 8 Z" 
-                  fill="#700e28" opacity="0.45"/>
-
-            <!-- Reflejo suave en la curva izquierda -->
-            <path d="M 24 50 C 24 36 34 20 48 12" 
-                  stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.3"/>
-
-            <!-- Pompón blanco esponjoso cayendo a la derecha -->
-            <g filter="url(#solidHatShadow)">
-              <circle cx="94" cy="48" r="9" fill="url(#solidFluffyWhite)"/>
-              <circle cx="89" cy="44" r="6" fill="url(#solidFluffyWhite)"/>
-              <circle cx="98" cy="45" r="5.5" fill="url(#solidFluffyWhite)"/>
-              <circle cx="96" cy="53" r="5.5" fill="url(#solidFluffyWhite)"/>
-              <circle cx="90" cy="52" r="5" fill="url(#solidFluffyWhite)"/>
-            </g>
-
-            <!-- Borde / Ribete blanco afelpado que corona el logo -->
-            <g filter="url(#solidHatShadow)">
-              <path d="M 10 58 
-                       C 8 52 14 47 21 49 
-                       C 26 44 35 43 42 46 
-                       C 49 41 59 40 66 43 
-                       C 73 39 82 40 86 44 
-                       C 90 49 88 56 83 59 
-                       C 79 65 71 62 64 60 
-                       C 57 65 45 66 38 63 
-                       C 31 67 22 66 16 63 
-                       C 10 61 8 60 10 58 Z" 
-                    fill="url(#solidFluffyWhite)"/>
-              <circle cx="16" cy="56" r="7" fill="url(#solidFluffyWhite)"/>
-              <circle cx="28" cy="54" r="8" fill="url(#solidFluffyWhite)"/>
-              <circle cx="43" cy="52" r="8.5" fill="url(#solidFluffyWhite)"/>
-              <circle cx="58" cy="50" r="8.5" fill="url(#solidFluffyWhite)"/>
-              <circle cx="72" cy="50" r="8" fill="url(#solidFluffyWhite)"/>
-              <circle cx="82" cy="52" r="7" fill="url(#solidFluffyWhite)"/>
-            </g>
+            <ellipse cx="50" cy="74" rx="35" ry="6.5" fill="rgba(15,23,42,0.28)"/>
+            <path d="M18 62 C21 31, 44 9, 73 14 C89 17, 102 30, 104 45 C95 40, 86 43, 81 51 C79 56, 77 61, 76 64 C57 57, 36 57, 18 62 Z" fill="url(#jjHatRedL)"/>
+            <path d="M27 52 C32 30, 49 17, 71 19 C54 22, 39 34, 34 52 Z" fill="rgba(255,255,255,0.22)"/>
+            <path d="M72 28 C82 32, 91 39, 98 44 C88 41, 80 46, 75 60 C72 48, 70 37, 72 28 Z" fill="rgba(69,10,10,0.28)"/>
+            <path d="M12 63 C16 55, 28 53, 38 55 C47 51, 61 52, 70 57 C79 57, 86 62, 85 69 C84 75, 76 77, 68 74 C59 71, 48 69, 38 71 C28 74, 17 76, 12 71 C9 68, 9.5 65, 12 63 Z" fill="url(#jjHatFurL)" stroke="#e2e8f0" stroke-width="1"/>
+            <path d="M103 39 C108 38, 113 42, 113 47 C114 52, 110 57, 105 57 C100 58, 95 54, 95 49 C94 44, 98 39, 103 39 Z" fill="url(#jjHatPomL)" stroke="#e2e8f0" stroke-width="0.9"/>
           </svg>
-        </span>
-        <img
-          src="./logo_creaciones_jj.png"
-          alt="Creaciones JJ"
-          class="login-logo"
-          onerror="this.src='./icons/icon-192.png'"
-        />
-      </div>
+        </div>
 
-      <!-- Nombre de la empresa -->
-      <div class="login-brand">
-        <p class="login-brand-sub">Sistema de Producción</p>
-        <h1 class="login-brand-name">Creaciones JJ</h1>
-        <p class="login-brand-tag">Ochoa &amp; Risquez</p>
-      </div>
+        <span class="jj-login-version-pill"><i class="fas fa-shield-halved"></i> Gestión Interna v2.1 · SHA-256</span>
 
-      <!-- Formulario de inicio de sesión -->
-      <form id="login-form" class="unlock-form">
-        <label for="login-name">Tu nombre</label>
-        <input
-          id="login-name"
-          autocomplete="off"
-          placeholder="Ej. Valentina"
-          required
-        />
-        <label for="login-pin">Tu PIN personal</label>
-        <input
-          id="login-pin"
-          type="password"
-          inputmode="numeric"
-          autocomplete="off"
-          placeholder="Seis dígitos"
-          required
-        />
-        <button type="submit" id="login-btn-manual" class="primary-button login-submit-btn">
-          Iniciar sesión
-        </button>
-        <button type="button" class="secondary-button" onclick="window.clearAllCache()" style="margin-top:8px; width:100%; font-size:11px; padding:6px; background:#64748b; color:white; border:none;">
-          🗑️ Limpiar caché y datos guardados
-        </button>
-        <button type="button" class="secondary-button pwa-install-btn" onclick="if (window.triggerPwaInstall) window.triggerPwaInstall();" style="margin-top:10px; width:100%; border:1px solid #3b82f6; background:rgba(59,130,246,0.12); color:#60a5fa; font-weight:700; display:flex; align-items:center; justify-content:center; gap:8px;">
-          💻 Instalar App en esta Computadora
-        </button>
-        <p id="login-error" class="form-error"></p>
-      </form>
+        <div class="login-brand">
+          <p class="login-brand-sub">Sistema de Producción</p>
+          <h1 class="login-brand-name">Creaciones JJ</h1>
+          <p class="login-brand-tag">Ochoa &amp; Risquez</p>
+        </div>
+
+        <!-- Selector rápido de perfiles del equipo -->
+        <div id="jj-login-profiles" class="jj-login-quick-profiles" aria-label="Perfiles del equipo"></div>
+
+        <!-- Formulario de inicio de sesión -->
+        <form id="login-form" class="unlock-form">
+          <label for="login-name">Usuario o nombre</label>
+          <input
+            id="login-name"
+            autocomplete="off"
+            placeholder="Ej. Valentina"
+            required
+          />
+          <label for="login-pin">PIN personal</label>
+          <div class="jj-pin-field-wrap">
+            <input
+              id="login-pin"
+              type="password"
+              inputmode="numeric"
+              autocomplete="off"
+              placeholder="Ingresa tu PIN personal"
+              required
+            />
+            <button type="button" class="jj-pin-eye-btn" onclick="if (window.JJModernV2) window.JJModernV2.toggleLoginPinEye();" title="Mostrar u ocultar PIN">
+              <i class="fas fa-eye" id="login-pin-eye-icon"></i>
+            </button>
+          </div>
+          <button type="submit" id="login-btn-manual" class="primary-button login-submit-btn">
+            Iniciar sesión
+          </button>
+
+          <div class="jj-login-secondary-row">
+            <button type="button" class="jj-login-btn-ghost pwa-install-btn" onclick="if (window.triggerPwaInstall) window.triggerPwaInstall();">
+              <i class="fas fa-download"></i> Instalar App
+            </button>
+            <button type="button" class="jj-login-btn-ghost" onclick="if (window.JJModernV2) window.JJModernV2.clearPwaCacheAndReload(); else if (window.clearAllCache) window.clearAllCache();">
+              <i class="fas fa-broom"></i> Limpiar Caché
+            </button>
+          </div>
+          <p id="login-error" class="form-error"></p>
+        </form>
+
+        <!-- Frase Motivacional Diaria del Taller -->
+        <div id="jj-login-quote" class="jj-login-quote" aria-live="polite"></div>
+      </div>
 
       <p class="login-footer-copy">
         © Creaciones JJ – Ochoa &amp; Risquez · Gestión de Producción
@@ -171,66 +149,62 @@
       <!-- HEADER FLOTANTE STICKY (ESTILO SICS 2026) -->
       <header class="jj-main-header">
         <a class="jj-header-brand" onclick="navigate('modules')">
-          <div class="jj-brand-logo-wrap">
-            <span class="christmas-santa-hat-sm" aria-hidden="true">
-              <svg viewBox="0 0 100 85" fill="none" xmlns="http://www.w3.org/2000/svg" style="overflow: visible;">
-                <defs>
-                  <linearGradient id="solidRedSm" x1="20%" y1="10%" x2="80%" y2="90%">
-                    <stop offset="0%" stop-color="#ff3b5c"/>
-                    <stop offset="25%" stop-color="#e11d48"/>
-                    <stop offset="70%" stop-color="#be123c"/>
-                    <stop offset="100%" stop-color="#881337"/>
-                  </linearGradient>
-                </defs>
-                <path d="M 18 56 C 18 34 32 14 54 8 C 68 5 82 12 90 22 C 96 30 96 42 94 48 L 76 52 C 56 56 36 58 18 56 Z" fill="url(#solidRedSm)"/>
-                <circle cx="94" cy="48" r="9" fill="#ffffff"/>
-                <path d="M 10 58 C 10 46 86 40 86 46 C 86 58 10 66 10 58 Z" fill="#ffffff"/>
-                <circle cx="16" cy="56" r="7" fill="#ffffff"/>
-                <circle cx="28" cy="54" r="8" fill="#ffffff"/>
-                <circle cx="43" cy="52" r="8.5" fill="#ffffff"/>
-                <circle cx="58" cy="50" r="8.5" fill="#ffffff"/>
-                <circle cx="72" cy="50" r="8" fill="#ffffff"/>
-                <circle cx="82" cy="52" r="7" fill="#ffffff"/>
-              </svg>
-            </span>
+          <span class="jj-brand-logo-wrap">
             <img src="./logo_creaciones_jj.png" class="jj-brand-logo-img" alt="Creaciones JJ">
-          </div>
+            <svg class="jj-santa-hat jj-santa-hat--nav" viewBox="0 0 120 90" fill="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="jjHatRedN" x1="18" y1="14" x2="96" y2="62" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#f87171"/>
+                  <stop offset="30%" stop-color="#dc2626"/>
+                  <stop offset="100%" stop-color="#881337"/>
+                </linearGradient>
+                <linearGradient id="jjHatFurN" x1="12" y1="54" x2="86" y2="78" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#ffffff"/>
+                  <stop offset="100%" stop-color="#e2e8f0"/>
+                </linearGradient>
+              </defs>
+              <path d="M18 62 C21 31, 44 9, 73 14 C89 17, 102 30, 104 45 C95 40, 86 43, 81 51 C79 56, 77 61, 76 64 C57 57, 36 57, 18 62 Z" fill="url(#jjHatRedN)"/>
+              <path d="M27 52 C32 30, 49 17, 71 19 C54 22, 39 34, 34 52 Z" fill="rgba(255,255,255,0.24)"/>
+              <path d="M12 63 C16 55, 28 53, 38 55 C47 51, 61 52, 70 57 C79 57, 86 62, 85 69 C84 75, 76 77, 68 74 C59 71, 48 69, 38 71 C28 74, 17 76, 12 71 C9 68, 9.5 65, 12 63 Z" fill="url(#jjHatFurN)" stroke="#cbd5e1" stroke-width="1"/>
+              <circle cx="104" cy="48" r="9.5" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+            </svg>
+          </span>
           <div>
-            <div class="jj-brand-title">Creaciones JJ <span class="navidad-tree-svg" aria-label="Árbol de Navidad">
-              <svg viewBox="0 0 24 26" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <!-- Tronco -->
-                <rect x="10.2" y="21.5" width="3.6" height="4" rx="0.8" fill="#854d0e"/>
-                <!-- Base nivel 3 -->
-                <path d="M4 21.5 C6.5 20.2 17.5 20.2 20 21.5 C19.2 19 16 16.5 16 16.5 L17.5 16.5 C16 14 13.5 12 12 12 C10.5 12 8 14 6.5 16.5 L8 16.5 C8 16.5 4.8 19 4 21.5 Z" fill="#047857"/>
-                <!-- Nivel 2 -->
-                <path d="M6 16.8 C8 15.6 16 15.6 18 16.8 C17.2 14.5 14.8 12.2 14.8 12.2 L16 12.2 C14.5 9.8 13 8 12 8 C11 8 9.5 9.8 8 12.2 L9.2 12.2 C9.2 12.2 6.8 14.5 6 16.8 Z" fill="#059669"/>
-                <!-- Nivel 1 cúspide -->
-                <path d="M8.2 12.5 C9.8 11.5 14.2 11.5 15.8 12.5 C15 10 13.5 7.5 12 4.5 C10.5 7.5 9 10 8.2 12.5 Z" fill="#10b981"/>
-                <!-- Bolas brillantes decorativas -->
-                <circle cx="8" cy="19.5" r="1.1" fill="#f43f5e"/>
-                <circle cx="12" cy="18.5" r="1.1" fill="#fbbf24"/>
-                <circle cx="16" cy="19.5" r="1.1" fill="#06b6d4"/>
-                <circle cx="10" cy="14.5" r="1" fill="#ec4899"/>
-                <circle cx="14" cy="14.8" r="1" fill="#fbbf24"/>
-                <circle cx="12" cy="10" r="0.95" fill="#f43f5e"/>
-                <!-- Estrella dorada brillante -->
-                <path d="M12 1.2 L13.1 3.5 L15.6 3.8 L13.8 5.5 L14.2 8 L12 6.8 L9.8 8 L10.2 5.5 L8.4 3.8 L10.9 3.5 Z" fill="#f59e0b" stroke="#fef08a" stroke-width="0.5"/>
-              </svg>
-            </span></div>
+            <div class="jj-brand-title">Creaciones JJ</div>
             <div class="jj-brand-sub">Ochoa &amp; Risquez · Taller</div>
           </div>
         </a>
 
         <div class="jj-header-controls">
-          <!-- Botón Detalle Inspirador del Día -->
-          <button type="button" id="btnDailyMotivation" class="control-btn-circle" onclick="window.showDailyMotivationModal(true)" title="Tu mensaje motivador de hoy ✨" style="background:rgba(251,191,36,0.16); border:1px solid rgba(251,191,36,0.45); color:#fbbf24; width:36px; height:36px; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; cursor:pointer; font-size:15px; box-shadow:0 2px 8px rgba(251,191,36,0.25);">
-            <span style="font-size:15px; line-height:1;">✨</span>
-          </button>
+          <!-- Widget Multi-Tasa Siempre Visible (Casa + BCV $ + BCV €) + Conversor Popover -->
+          <div id="jj-header-rate-wrap" class="jj-header-rate-wrap">
+            <button type="button" id="jj-header-rate-pill" class="jj-header-rate-pill" onclick="if (window.JJModernV2) window.JJModernV2.toggleRatesPopover(event);" title="Tasas en vivo y conversor rápido ($ / € ↔ Bs.)">
+              <span class="jj-rate-seg jj-rate-seg--casa">
+                <i class="fas fa-coins"></i>
+                <span class="jj-rate-seg-lbl">Casa</span>
+                <strong id="jj-header-rate-val" class="jj-mono">Bs. 65.00</strong>
+              </span>
+              <span class="jj-rate-sep" aria-hidden="true">·</span>
+              <span class="jj-rate-seg jj-rate-seg--usd">
+                <span class="jj-rate-seg-lbl">BCV $</span>
+                <strong id="jj-header-bcv-usd" class="jj-mono">—</strong>
+              </span>
+              <span class="jj-rate-sep" aria-hidden="true">·</span>
+              <span class="jj-rate-seg jj-rate-seg--eur">
+                <span class="jj-rate-seg-lbl">BCV €</span>
+                <strong id="jj-header-bcv-eur" class="jj-mono">—</strong>
+              </span>
+            </button>
+            <button type="button" id="jj-header-rate-refresh" class="jj-header-rate-refresh" onclick="if (window.JJModernV2) window.JJModernV2.refreshRatesFromHeader(event);" title="Actualizar BCV $ y € en vivo">
+              <i class="fas fa-rotate"></i>
+            </button>
+            <button type="button" id="jj-mobile-rate-btn" class="jj-mobile-rate-btn" onclick="if (window.JJModernV2) window.JJModernV2.toggleRatesPopover(event);" title="Ver tasas Casa, BCV $ y BCV € + Conversor">
+              <i class="fas fa-coins"></i>
+              <span>BCV</span>
+            </button>
+          </div>
 
           <!-- Botón Pedido Rápido Mostrador -->
-          <button type="button" id="btn-full-order" class="control-btn-circle" onclick="formOrder()" title="Registrar Pedido Completo" style="background:#0ea5e9; color:white; border:none; padding:8px; border-radius:50%; font-weight:800; font-size:14px; display:inline-flex; align-items:center; justify-content:center; gap:6px; cursor:pointer; box-shadow:0 3px 10px rgba(14,165,233,0.35); width:36px; height:36px;">
-            <i class="fas fa-plus"></i>
-          </button>
           <button type="button" id="btn-fast-order" class="control-btn-circle" onclick="openExpressOrderModal()" title="Mostrador Rápido" style="background:#f59e0b; color:white; border:none; padding:8px; border-radius:50%; font-weight:800; font-size:14px; display:inline-flex; align-items:center; justify-content:center; gap:6px; cursor:pointer; box-shadow:0 3px 10px rgba(245,158,11,0.35); width:36px; height:36px;">
             <i class="fas fa-bolt"></i>
           </button>
@@ -286,7 +260,11 @@
             <i class="fas fa-user"></i>
             <span id="userPillName">Usuario</span>
           </button>
-          <button type="button" class="btn-change-pin-header" onclick="if (window.openChangePinModal) window.openChangePinModal();" title="Cambiar mi PIN o contraseña personal">
+          <button type="button" id="btn-lock-switch" class="jj-header-lock-btn" onclick="if (window.JJModernV2) window.JJModernV2.openLockScreen();" title="Bloquear pantalla o cambiar de usuario (Alt + L)">
+            <i class="fas fa-user-lock"></i>
+            <span>Cambiar</span>
+          </button>
+          <button type="button" class="btn-change-pin-header" onclick="if (window.openChangePinModal) window.openChangePinModal();" title="Cambiar mi PIN personal (SHA-256)">
             <i class="fas fa-key"></i>
           </button>
 
@@ -337,6 +315,9 @@
         </button>
       </nav>
 
+      <!-- Bienvenida Diaria Motivacional (descartable por el resto del día) -->
+      <div id="jj-daily-welcome-banner" class="jj-daily-welcome-wrap" aria-live="polite"></div>
+
       <main id="screen" class="screen" aria-live="polite"></main>
 
       <nav id="app-nav" class="bottom-nav">
@@ -371,45 +352,19 @@
   </datalist>
 
   <dialog id="modal" class="modal"></dialog>
+  <div id="jj-rates-popover" class="jj-rates-popover" role="dialog" aria-label="Tasas en vivo y conversor rápido"></div>
+  <div id="jj-lock-overlay" class="jj-lock-overlay" role="dialog" aria-modal="true" aria-label="Bloqueo de sesión"></div>
   <div id="toast" class="toast" role="status"></div>
 
-  <!-- ========== MODAL DE MENSAJE MOTIVACIONAL DIARIO (DETALLE CREACIONES JJ) ========== -->
-  <div id="jj-daily-motivation-backdrop" class="jj-motivation-backdrop hidden" aria-hidden="true" onclick="if(event.target === this) window.closeDailyMotivationModal()">
-    <div class="jj-motivation-card">
-      <div class="jj-motivation-decor-top">
-        <span class="jj-motivation-badge">
-          <span class="jj-badge-sparkle">✨</span> <span id="jjMotivTag">Detalle Creaciones JJ</span> · Taller
-        </span>
-        <button type="button" class="jj-motivation-close-btn" onclick="window.closeDailyMotivationModal()" title="Cerrar ventana">✕</button>
-      </div>
-      <div class="jj-motivation-icon-wrap" id="jjMotivIcon">🌟</div>
-      <h2 class="jj-motivation-title" id="jjMotivTitle">¡Buenos días, Valentina! ✨</h2>
-      <div class="jj-motivation-body" id="jjMotivBody">
-        Cada pieza que pasa por tus manos lleva una dosis de magia. Gracias por tu dedicación, por cuidar cada corte y por hacer que los momentos especiales de nuestros clientes brillen. ¡Hoy será una jornada fantástica!
-      </div>
-      <div class="jj-motivation-mantra-box">
-        <div class="jj-mantra-label">💡 PENSAMIENTO DE HOY</div>
-        <div class="jj-mantra-text" id="jjMotivMantra">"La excelencia no es un acto, es el cariño que pones en cada acabado."</div>
-      </div>
-      <div class="jj-motivation-actions">
-        <button type="button" class="primary-button jj-motivation-start-btn" onclick="window.closeDailyMotivationModal()">
-          ¡A darle con todo hoy! 💪✨
-        </button>
-      </div>
-      <p class="jj-motivation-footer-note">
-        ✨ Un detalle pensado para ti al empezar tu jornada. ¡Gracias por todo tu esfuerzo diario!
-      </p>
-    </div>
-  </div>
-
   <script src="./firebase-config.js"></script>
-  <script src="./app-registrar-fix.js?v=99"></script>
+  <script src="./app-registrar-fix.js?v=85"></script>
+  <script src="./app-modern-v2.js?v=20261222_v21"></script>
 
   <script>
     /* ---- PWA y Registro de Service Worker para PC / Móvil ---- */
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function() {
-        navigator.serviceWorker.register('./sw.js?v=6').then(function(reg) {
+        navigator.serviceWorker.register('./sw.js?v=20261222_v21').then(function(reg) {
           console.log('SW Creaciones JJ registrado:', reg.scope);
         }).catch(function(err) {
           console.warn('Error al registrar SW:', err);
