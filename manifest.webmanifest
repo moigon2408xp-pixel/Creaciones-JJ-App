@@ -1,12 +1,12 @@
 {
-  "name": "Creaciones JJ – Prioridad Producción",
+  "name": "Creaciones JJ — Sistema de Gestión Interna",
   "short_name": "Creaciones JJ",
-  "description": "Sistema de gestión de producción para Creaciones JJ – Ochoa & Risquez",
+  "description": "Plataforma interna de producción, finanzas multidivisa, inventario y equipo para Creaciones JJ — Ochoa & Risquez.",
   "start_url": "./index.html",
   "display": "standalone",
   "scope": "./",
-  "background_color": "#1a1a2e",
-  "theme_color": "#1a1a2e",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
   "orientation": "any",
   "categories": ["business", "productivity"],
   "icons": [
