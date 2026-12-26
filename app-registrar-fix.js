@@ -910,10 +910,19 @@ function parseMagicPasteText(rawText) {
 
 async function api(action, extra = {}, timeoutMs = null) {
   const baseUrl = window.PRIORIDAD_CONFIG?.appsScriptUrl || "https://creaciones-jj-api.creacionesjj10.workers.dev";
-  const payload = { action, user: state.session?.name || "", userTipo: state.session?.tipo || "taller", token: state.session?.token || "", ...extra };
+  const authTok = state.session?.authToken || state.session?.token || "";
+  const payload = {
+    action,
+    user: state.session?.name || "",
+    userTipo: state.session?.tipo || "taller",
+    token: authTok,
+    authToken: authTok,
+    appVersion: "v2.3.0",
+    ...extra
+  };
   
-  // Timeout extendido para creación, fotos, actualización o eliminación (GAS + Drive suelen tardar 15-30s)
-  const isHeavy = ["profile_create_order", "profile_update_order", "profile_delete_order", "profile_archive_old_orders"].includes(action) || extra.referenceImages || extra.images;
+  // Timeout extendido para creación, fotos, actualización, IA o eliminación
+  const isHeavy = ["profile_create_order", "profile_update_order", "profile_delete_order", "profile_archive_old_orders", "ai_gemini_proxy", "ai_generate", "profile_ai_transcribe"].includes(action) || extra.referenceImages || extra.images;
   const finalTimeout = timeoutMs || (isHeavy ? 60000 : 35000);
 
   const controller = new AbortController();
@@ -927,8 +936,23 @@ async function api(action, extra = {}, timeoutMs = null) {
       signal: controller.signal
     });
     clearTimeout(timeoutId);
-    const data = await response.json();
-    if (data && (data.ok || data.exito)) return data;
+    const data = await response.json().catch(() => ({ ok: false, error: `Error HTTP ${response.status}` }));
+    if (response.status === 401 && action !== "profile_login" && action !== "login" && action !== "auth_login") {
+      // Token expirado o inválido en servidor -> abrir pantalla de desbloqueo/login
+      if (state.session) {
+        state.session.token = "";
+        state.session.authToken = "";
+        store.set("pp_profile_session", state.session);
+      }
+      if (window.JJModernV2 && typeof window.JJModernV2.openLockScreen === "function" && document.getElementById("workspace")?.style.display !== "none") {
+        window.JJModernV2.openLockScreen();
+      }
+      throw new Error(data?.error || data?.mensaje || "Sesión expirada. Ingresa tu PIN nuevamente.");
+    }
+    if (response.status === 429) {
+      throw new Error(data?.error || data?.mensaje || "Demasiados intentos. Espera unos minutos e intenta de nuevo.");
+    }
+    if (response.ok && data && (data.ok || data.exito)) return data;
     throw new Error(data?.error || data?.mensaje || "Error al procesar la solicitud.");
   } catch (err) {
     clearTimeout(timeoutId);
@@ -944,10 +968,10 @@ async function api(action, extra = {}, timeoutMs = null) {
     }
     if (window.checkTallerAlertas) setTimeout(window.checkTallerAlertas, 100);
     if (err.name === 'AbortError') {
-      throw new Error("La conexión con Google Sheets tardó demasiado. Revisa tu internet o vuelve a intentar.");
+      throw new Error("La conexión con el servidor tardó demasiado. Revisa tu internet o vuelve a intentar.");
     }
     if (err.message && (err.message.includes("Failed to fetch") || err.message.includes("NetworkError"))) {
-      throw new Error("Error de conexión con Google Sheets. Verifica tu internet.");
+      throw new Error("Error de conexión con el servidor. Verifica tu internet.");
     }
     throw err;
   }
@@ -994,13 +1018,16 @@ async function refresh(showMessage = true) {
       providerInvoices: rawData.providerInvoices || [],
       cashCloses: rawData.cashCloses || [],
       workshopPrices: rawData.workshopPrices || [],
-      geminiApiKey: rawData.geminiApiKey || ""
+      geminiConfigured: Boolean(rawData.geminiConfigured)
     };
-    
-    // Si hay API key del backend, usarla (prioridad sobre local)
-    if (rawData.geminiApiKey) {
-      window.setGeminiApiKey(rawData.geminiApiKey);
-    }
+
+    // Purgar cualquier clave Gemini heredada de versiones anteriores en almacenamiento local
+    try {
+      localStorage.removeItem("jj_gemini_api_key");
+      store.remove("jj_gemini_api_key");
+      store.remove("pp_gemini_api_key");
+      delete window.__SHARED_GEMINI_KEY__;
+    } catch {}
     
     state.waTemplate = rawData.waTemplate || state.waTemplate;
     state.offline = false;
@@ -3441,26 +3468,14 @@ function settingsView() {
           </div>
           <div class="jj-accordion-body">
             <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:12px; line-height:1.5;">
-              Al tomar o subir fotos de comandas de <strong>JJ Express</strong> o planillas de <strong>Cierre de Caja</strong>, el sistema utiliza <strong>Google Gemini Flash</strong> para transcribir automáticamente los datos manuscritos y montos para que no tengas que copiarlos a mano.
+              Al tomar o subir fotos de comandas de <strong>JJ Express</strong> o planillas de <strong>Cierre de Caja</strong>, el sistema procesa la lectura mediante un <strong>proxy autenticado en el servidor Cloudflare</strong> usando <strong>Google Gemini Flash</strong>. La clave secreta nunca se expone ni se almacena en el navegador.
             </p>
-            <div class="field" style="margin-bottom:12px;">
-              <span class="field-label">CLAVE DE API GOOGLE GEMINI (GRATUITA):</span>
-              <div style="display:flex; gap:8px;">
-                <input type="password" id="settings-gemini-key" placeholder="AIzaSy..." value="${escapeHtml(window.getGeminiApiKey ? window.getGeminiApiKey() : '')}" style="flex:1;">
-                <button type="button" class="secondary-button" id="toggle-gemini-key-vis" style="padding:6px 10px;" onclick="const inp=document.getElementById('settings-gemini-key'); inp.type = inp.type==='password'?'text':'password';">
-                  <i class="fas fa-eye"></i>
-                </button>
-              </div>
-              <small style="color:var(--text-muted); font-size:11px; margin-top:4px; display:block;">
-                ¿No tienes clave? Obtén una 100% gratis en: <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" style="color:#0ea5e9; text-decoration:underline; font-weight:bold;">Google AI Studio (1 minuto)</a>
-              </small>
+            <div style="background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.35); border-radius:8px; padding:10px 12px; font-size:12px; margin-bottom:12px;">
+              <strong>Estado del Proxy IA:</strong> ${state.data?.geminiConfigured ? 'Activo y protegido en Cloudflare Secrets' : 'Pendiente de configurar con <code>wrangler secret put GEMINI_API_KEY</code>'}
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button type="button" class="primary-button" onclick="window.saveGeminiKeyFromSettings()" style="background:#10b981; border:none; padding:8px 16px; font-weight:bold; cursor:pointer;">
-                💾 Guardar Clave de IA
-              </button>
               <button type="button" class="secondary-button" onclick="window.testGeminiConnection()" style="padding:8px 14px; font-weight:bold; cursor:pointer;">
-                🧪 Probar Conexión
+                🧪 Probar Conexión IA (Proxy Seguro)
               </button>
             </div>
             <div id="gemini-test-result" style="margin-top:10px; font-size:12px;"></div>
@@ -6384,9 +6399,10 @@ window.checkTallerAlertas = function() {
 
     let html = SUGGESTION_BTN_HTML;
     alerts.forEach(al => {
+      const safeOrderIdAttr = al.orderId ? escapeHtml(String(al.orderId).replace(/[^A-Za-z0-9_-]/g, "")) : "";
       html += `
-        <div class="notif-item" onclick="${al.orderId ? `detailById('${al.orderId}')` : ''}">
-          ${al.orderId ? `<button class="notif-btn-action"><i class="fas fa-eye"></i> Atender</button>` : ''}
+        <div class="notif-item" onclick="${safeOrderIdAttr ? `detailById('${safeOrderIdAttr}')` : ''}">
+          ${safeOrderIdAttr ? `<button class="notif-btn-action"><i class="fas fa-eye"></i> Atender</button>` : ''}
           <div style="font-weight:800; margin-bottom:4px; color:var(--text-main); font-size:12.5px;">
             ${al.icono} ${escapeHtml(al.titulo)}
           </div>
@@ -7368,8 +7384,8 @@ window.parseAndFillExpressForm = function(text) {
     summaryBox.innerHTML = `
       <div><strong>Cliente:</strong> ${escapeHtml(p.cliente || 'Detectado')}</div>
       ${p.motivo ? `<div><strong>Motivo:</strong> ${escapeHtml(p.motivo)}</div>` : ''}
-      <div><strong>Trabajos:</strong> ${p.items.map(i => `${i.cant}x ${i.tipo}`).join(', ')}</div>
-      <div><strong>Entrega:</strong> ${p.fechaEntrega} a las ${p.entregaHora}</div>
+      <div><strong>Trabajos:</strong> ${p.items.map(i => `${Number(i.cant) || 1}x ${escapeHtml(i.tipo)}`).join(', ')}</div>
+      <div><strong>Entrega:</strong> ${escapeHtml(p.fechaEntrega)} a las ${escapeHtml(p.entregaHora)}</div>
     `;
     confirmBox.style.display = "block";
   }
@@ -7964,8 +7980,8 @@ window.parseAndFillExpressForm = function(text) {
     confirmSummary.innerHTML = `
       <div><strong>Cliente:</strong> ${escapeHtml(parsed.cliente || 'Detectado')} ${parsed.telefono ? `(${escapeHtml(parsed.telefono)})` : ''}</div>
       ${parsed.motivo ? `<div><strong>Motivo:</strong> ${escapeHtml(parsed.motivo)}</div>` : ''}
-      <div><strong>Trabajos:</strong> ${parsed.items.map(it => `${it.cantidad || it.cant || 1}x ${it.tipo}`).join(", ")}</div>
-      <div><strong>Entrega:</strong> ${parsed.fechaEntrega} a las ${parsed.entregaHora}</div>
+      <div><strong>Trabajos:</strong> ${parsed.items.map(it => `${Number(it.cantidad || it.cant) || 1}x ${escapeHtml(it.tipo)}`).join(", ")}</div>
+      <div><strong>Entrega:</strong> ${escapeHtml(parsed.fechaEntrega)} a las ${escapeHtml(parsed.entregaHora)}</div>
       ${parsed.notas ? `<div><strong>Notas:</strong> ${escapeHtml(parsed.notas)}</div>` : ''}
     `;
   }
@@ -7975,6 +7991,8 @@ window.processVoiceTranscript = function(text) {
   const parsed = window.parseOrderNaturalLanguage(text);
   const confirmArea = document.getElementById("jj-bot-confirm-area");
   if (!confirmArea) return;
+  window.__jjLastVoiceParsed = parsed;
+  window.__jjLastVoiceText = String(text || "");
 
   confirmArea.innerHTML = `
     <div class="visual-confirm-box">
@@ -7982,15 +8000,15 @@ window.processVoiceTranscript = function(text) {
       <div style="font-size:12px; margin-bottom:8px; line-height:1.4;">
         👤 <strong>Cliente:</strong> ${escapeHtml(parsed.cliente || 'Cliente nuevo')} ${parsed.telefono ? `(${escapeHtml(parsed.telefono)})` : ''}<br/>
         ${parsed.motivo ? `🎨 <strong>Motivo:</strong> ${escapeHtml(parsed.motivo)}<br/>` : ''}
-        📦 <strong>Trabajos:</strong> ${parsed.items.map(it => `${it.cantidad || it.cant || 1}x ${it.tipo} ${it.detalles ? '('+it.detalles+')' : ''}`).join(', ')}<br/>
-        📅 <strong>Entrega:</strong> ${parsed.fechaEntrega} a las ${parsed.entregaHora}
+        📦 <strong>Trabajos:</strong> ${parsed.items.map(it => `${Number(it.cantidad || it.cant) || 1}x ${escapeHtml(it.tipo)} ${it.detalles ? '(' + escapeHtml(it.detalles) + ')' : ''}`).join(', ')}<br/>
+        📅 <strong>Entrega:</strong> ${escapeHtml(parsed.fechaEntrega)} a las ${escapeHtml(parsed.entregaHora)}
         ${parsed.notas ? `<br/>📝 <strong>Notas:</strong> ${escapeHtml(parsed.notas)}` : ''}
       </div>
       <div style="display:flex; gap:6px;">
-        <button type="button" class="primary-button" style="padding:6px 10px; font-size:11px; background:#10b981;" onclick="confirmBotOrder(${JSON.stringify(parsed).replace(/"/g, '&quot;')})">
+        <button type="button" class="primary-button" style="padding:6px 10px; font-size:11px; background:#10b981;" onclick="if (window.__jjLastVoiceParsed) confirmBotOrder(window.__jjLastVoiceParsed);">
           💾 Guardar de Inmediato
         </button>
-        <button type="button" class="secondary-button" style="padding:6px 10px; font-size:11px;" onclick="closeModal(); openExpressOrderModal(); setTimeout(() => parseAndFillExpressForm('${text.replace(/'/g, "\'")}'), 200);">
+        <button type="button" class="secondary-button" style="padding:6px 10px; font-size:11px;" onclick="closeModal(); openExpressOrderModal(); setTimeout(() => parseAndFillExpressForm(window.__jjLastVoiceText || ''), 200);">
           ✏️ Ajustar en Pantalla
         </button>
       </div>
@@ -10427,16 +10445,9 @@ window.toggleUserStatus = async function(userName, currentActive) {
 };
 
 window.saveGeminiApiKey = function() {
-  const input = document.getElementById("gemini-api-key-input");
-  const apiKey = input?.value.trim();
-  
-  if (!apiKey) {
-    showToast("⚠️ Ingresa una API Key válida");
-    return;
-  }
-  
-  store.set("pp_gemini_api_key", apiKey);
-  showToast("✅ API Key de Gemini guardada. El OCR debería funcionar ahora.");
+  localStorage.removeItem("jj_gemini_api_key");
+  store.remove("pp_gemini_api_key");
+  showToast("🔒 La clave de Gemini se administra de forma segura en Cloudflare Secrets (wrangler secret put GEMINI_API_KEY).");
 };
 
 window.openReportIssueModal = function() {
@@ -10859,7 +10870,7 @@ window.openChangePinModal = function() {
           newPin: p1
         });
         if (res && (res.ok || res.exito)) {
-          if (state.session) state.session.pin = p1;
+          if (state.session) delete state.session.pin;
           store.set("pp_profile_session", state.session);
           closeModal();
           if (window.Swal) {
@@ -10886,104 +10897,39 @@ window.openChangePinModal = function() {
   }
 };
 
-// 2. CONFIGURACIÓN DE GEMINI API KEY (Persistente y compartida entre usuarios)
+// 2. PROXY AUTENTICADO DE GEMINI IA EN SERVIDOR (CERO EXPOSICIÓN DE CLAVE EN NAVEGADOR)
 window.getGeminiApiKey = function() {
-  // 1. Clave en memoria de la sesión compartida
-  if (window.__SHARED_GEMINI_KEY__) return window.__SHARED_GEMINI_KEY__;
-  if (state.data?.geminiApiKey) {
-    window.__SHARED_GEMINI_KEY__ = state.data.geminiApiKey;
-    return window.__SHARED_GEMINI_KEY__;
-  }
-  
-  // 2. Almacenamiento persistente
-  let key = store.get("jj_gemini_api_key") || localStorage.getItem("jj_gemini_api_key") || "";
-  if (key) {
-    window.__SHARED_GEMINI_KEY__ = key;
-    return key;
-  }
-
-  // 3. Fallback a configuración de app si existe
-  if (window.PRIORIDAD_CONFIG?.geminiApiKey) {
-    window.__SHARED_GEMINI_KEY__ = window.PRIORIDAD_CONFIG.geminiApiKey;
-    return window.__SHARED_GEMINI_KEY__;
-  }
-  
+  // Por seguridad v2.3.0 la clave GEMINI_API_KEY nunca reside en el navegador
   return "";
 };
 
-window.setGeminiApiKey = function(key) {
-  const clean = String(key || "").trim();
-  
-  // Guardar en localStorage (rápido, se usa durante la sesión)
-  if (clean) {
-    localStorage.setItem("jj_gemini_api_key", clean);
-  } else {
+window.setGeminiApiKey = function() {
+  try {
     localStorage.removeItem("jj_gemini_api_key");
-  }
-  
-  // Guardar en almacenamiento persistente de la app (sobrevive limpiezas de caché)
-  if (clean) {
-    store.set("jj_gemini_api_key", clean);
-  } else {
     store.remove("jj_gemini_api_key");
-  }
-  
-  // Sincronizar con backend para que esté disponible en otros dispositivos
-  if (clean) {
-    api("profile_save_gemini_key", { apiKey: clean }).catch(() => {
-      console.log("No se pudo sincronizar API key con backend, pero se guardó localmente");
-    });
-  }
+    store.remove("pp_gemini_api_key");
+    delete window.__SHARED_GEMINI_KEY__;
+  } catch {}
 };
 
 window.saveGeminiKeyFromSettings = function() {
-  const val = document.getElementById("settings-gemini-key")?.value?.trim() || "";
-  window.setGeminiApiKey(val);
-  showToast(val ? "✅ Clave de Gemini guardada correctamente." : "🗑️ Clave de Gemini eliminada.");
+  window.setGeminiApiKey();
+  showToast("🔒 La clave de Gemini se gestiona exclusivamente en Cloudflare Secrets del servidor.");
 };
 
 window.testGeminiConnection = async function() {
   const resEl = document.getElementById("gemini-test-result");
-  const key = document.getElementById("settings-gemini-key")?.value?.trim() || window.getGeminiApiKey();
-  if (!key) {
-    if (resEl) resEl.innerHTML = '<span style="color:#ef4444; font-weight:bold;">⚠️ Por favor ingresa una clave API primero.</span>';
-    return;
-  }
-  if (resEl) resEl.innerHTML = '<span style="color:#0ea5e9;"><i class="fas fa-spinner fa-spin"></i> Conectando con Google Gemini...</span>';
-  
-  const testModels = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-1.5-flash"];
-  let successModel = null;
-  let lastErr = "";
-  
-  for (const m of testModels) {
-    try {
-      const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${key}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: "Responde exactamente: OK Creaciones JJ" }] }]
-        })
-      });
-      if (resp.ok) {
-        const data = await resp.json();
-        const text = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
-        successModel = m;
-        if (resEl) resEl.innerHTML = `<span style="color:#10b981; font-weight:bold;"><i class="fas fa-check-circle"></i> ¡Conexión Exitosa con Google Gemini (${m})! Respuesta: ${escapeHtml(text.trim())}</span>`;
-        // Guardar la clave en el backend para compartirla entre todas las sesiones
-        api("profile_save_gemini_key", { apiKey: key }).catch(() => {});
-        window.setGeminiApiKey(key);
-        break;
-      } else {
-        const errJson = await resp.json().catch(() => ({}));
-        lastErr = errJson.error?.message || `HTTP ${resp.status}`;
-      }
-    } catch (e) {
-      lastErr = e.message;
+  if (resEl) resEl.innerHTML = '<span style="color:#0ea5e9;"><i class="fas fa-spinner fa-spin"></i> Probando conexión segura con Google Gemini vía servidor...</span>';
+
+  try {
+    const res = await api("ai_gemini_proxy", { mode: "test" }, 25000);
+    if (resEl) {
+      resEl.innerHTML = `<span style="color:#10b981; font-weight:bold;"><i class="fas fa-check-circle"></i> ¡Conexión segura exitosa (${escapeHtml(res.model || 'Gemini Flash')})! Respuesta: ${escapeHtml(res.text || 'OK')}</span>`;
     }
-  }
-  
-  if (!successModel && resEl) {
-    resEl.innerHTML = `<span style="color:#ef4444; font-weight:bold;">❌ Error de conexión: ${escapeHtml(lastErr)}</span>`;
+  } catch (e) {
+    if (resEl) {
+      resEl.innerHTML = `<span style="color:#ef4444; font-weight:bold;">❌ Error en proxy IA: ${escapeHtml(e?.message || String(e))}</span>`;
+    }
   }
 };
 
@@ -11048,160 +10994,28 @@ window.compressImageForOcr = function(dataUrl, maxDim = 1000, quality = 0.65) {
   });
 };
 
-// 3. MOTOR DE TRANSCRIPCIÓN CON IA (GEMINI VISION) - OPTIMIZADO PARA VELOCIDAD
+// 3. MOTOR DE TRANSCRIPCIÓN CON IA (PROXY AUTENTICADO EN WORKER CLOUDFLARE)
 window.transcribePhysicalSheet = async function(base64Image, sheetType) {
   if (!base64Image) {
     throw new Error("No hay imagen cargada para transcribir.");
   }
 
-  let apiKey = window.getGeminiApiKey();
-
-  if (!apiKey) {
-    let enteredKey = "";
-    if (window.Swal) {
-      const result = await Swal.fire({
-        title: "✨ Transcripción Automática con IA",
-        html: `
-          <div style="font-size:12.5px; text-align:left; line-height:1.5; color:var(--text-main, #333);">
-            El sistema de Creaciones JJ utiliza <strong>Google Gemini Flash</strong> para transcribir hojas y recibos físicos al instante sin tipear.<br><br>
-            Por favor, introduce tu <strong>Gemini API Key gratuita</strong> de Google AI Studio (se guardará en este dispositivo):
-          </div>
-          <input type="password" id="swal-gemini-key" class="swal2-input" placeholder="AIzaSy..." style="width:85%; font-size:13px;">
-          <div style="margin-top:8px; font-size:11.5px;">
-            <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" style="color:#0284c7; font-weight:bold; text-decoration:underline;">
-              🔗 Obtén tu clave gratis en Google AI Studio (toma 1 minuto)
-            </a>
-          </div>
-        `,
-        showCancelButton: true,
-        confirmButtonText: "Guardar y Transcribir",
-        cancelButtonText: "Cancelar",
-        confirmButtonColor: "#0284c7",
-        preConfirm: () => {
-          const val = document.getElementById("swal-gemini-key")?.value?.trim();
-          if (!val) {
-            Swal.showValidationMessage("Debes ingresar una clave válida");
-          }
-          return val;
-        }
-      });
-      if (!result.isConfirmed || !result.value) return null;
-      apiKey = result.value;
-      window.setGeminiApiKey(apiKey);
-    } else {
-      apiKey = prompt("Introduce tu clave API de Google Gemini para transcripción automática:");
-      if (!apiKey) return null;
-      window.setGeminiApiKey(apiKey);
-    }
-  }
-
-  console.log("Gemini API Key configured:", apiKey ? "Yes" : "No");
-
-  // Comprimir imagen en el navegador: subida mucho más rápida a la API
+  // Comprimir imagen en el navegador antes de enviarla al proxy autenticado
   const compressedDataUrl = await window.compressImageForOcr(base64Image);
-  const cleanBase64 = compressedDataUrl.replace(/^data:image\/[a-zA-Z]+;base64,/, "");
-  
-  let promptText = "";
-  if (sheetType === "caja") {
-    promptText = `Eres un transcriptor contable experto para el taller de Creaciones JJ.
-Analiza la foto de la planilla física de Cierre de Caja / Arqueo Diario.
-La planilla contiene columnas manuscritas: PUNTO (lotes/montos en Bs), PAGO MOVIL (montos y refs), EFECTIVOS BS (montos en Bs), EFECTIVOS $ (montos en $), e INICIO BS EN CAJA (ej. 300bs / 3$).
-Devuelve ÚNICAMENTE un JSON estricto válido con las siguientes claves:
-{
-  "fecha": "YYYY-MM-DD",
-  "turno": "Turno 1 (8:00 AM a 1:00 PM)" | "Turno 2 (3:00 PM a 8:00 PM)" | "Cierre Completo del Día",
-  "inicioBs": 300,
-  "inicioUSD": 3,
-  "puntoVentaBs": suma total de los montos de punto de venta en Bs (número),
-  "puntoVentaLotes": "desglose de los montos separados por coma (ej. 140, 1480, 600, 960)",
-  "pagoMovilBs": suma total de pago móvil en Bs (número),
-  "pagoMovilRef": "referencia o banco (ej. Ref 5407)",
-  "efectivoBs": suma total de efectivo en bolívares (número),
-  "efectivoUSD": suma total de efectivo en dólares (número),
-  "observaciones": "cualquier nota u observación legible"
-}`;
-  } else {
-    promptText = `Eres un transcriptor experto para Creaciones JJ, taller de papelería creativa y diseño.
-Analiza la foto de la comanda física de pedido rápido (JJ Express).
-El formato impreso contiene: CLIENTE, TELÉFONO, FECHA DE PEDIDO, FECHA DE ENTREGA, CANT, DESCRIPCIÓN (ej. Pendón, Topper), P.UNIT, TOTAL ($), método EFECTIVO / TRANSFERENCIA, TOTAL, ANTICIPO, RESTA, NOTAS, OBSERVACIONES, MEDIDAS / TAMAÑO y ATENDIDO POR.
-IMPORTANTE: En las notas u observaciones pueden aparecer medidas o dimensiones (ej. 30x30, 30x40 cm, tamaño de torta 20cm, alto, ancho, diámetro, detalles de diseño, materiales especiales, o notas de vuelto/pago). Debes capturar TODAS las medidas y observaciones manuscritas sin omitir nada.
-Devuelve ÚNICAMENTE un JSON estricto con las siguientes claves:
-{
-  "cliente": "nombre del cliente",
-  "telefono": "teléfono (ej. 04141234567)",
-  "tipo": "tipo de producto (Topper, Pendón, Libreta, Stickers, etc.)",
-  "motivo": "personaje, motivo o temática si está indicado (ej. Spiderman, Barbie, Cashea)",
-  "medidas": "medidas o dimensiones encontradas (ej. 30x30 cm, 30x40 cm, torta 20cm)",
-  "cantidad": 1,
-  "costo": monto total en dólares (número),
-  "abono": anticipo o abono en dólares (número),
-  "resta": resta o saldo en dólares (número),
-  "metodoPago": "Efectivo $" | "Pago Móvil" | "Punto de Venta" | "Zelle",
-  "notas": "TODAS las notas, observaciones, especificaciones y medidas manuscritas",
-  "notasCobro": "observaciones, medidas o notas de vuelto/cobro",
-  "fechaEntrega": "YYYY-MM-DD",
-  "atendidoPor": "nombre del responsable"
-}`;
+  const res = await api(
+    "ai_gemini_proxy",
+    {
+      mode: "ocr",
+      sheetType: sheetType || "express",
+      imageBase64: compressedDataUrl
+    },
+    60000
+  );
+
+  if (!res || !res.data) {
+    throw new Error("El servidor IA no devolvió datos legibles. Puedes completar los campos manualmente.");
   }
-
-  try {
-    // Intentar modelos Flash rápidos en orden de disponibilidad con fallback automático
-    const payload = {
-      contents: [{
-        parts: [
-          { text: promptText },
-          { inlineData: { mimeType: "image/jpeg", data: cleanBase64 } }
-        ]
-      }],
-      generationConfig: {
-        temperature: 0.1,
-        responseMimeType: "application/json"
-      }
-    };
-
-    const modelCandidates = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-1.5-flash"];
-    let data = null;
-    let lastErrorMsg = "";
-
-    for (const modelName of modelCandidates) {
-      try {
-        console.log(`Intentando OCR con modelo ${modelName}...`);
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
-        const response = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
-
-        if (response.ok) {
-          const resJson = await response.json();
-          const rawTextResponse = resJson.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (rawTextResponse) {
-            const clean = rawTextResponse.replace(/```json/g, "").replace(/```/g, "").trim();
-            data = JSON.parse(clean);
-            console.log(`OCR exitoso con ${modelName}:`, data);
-            break;
-          }
-        } else {
-          const errText = await response.text();
-          console.warn(`Modelo ${modelName} retornó ${response.status}:`, errText);
-          lastErrorMsg = `${response.status}: ${errText}`;
-        }
-      } catch (callErr) {
-        console.warn(`Fallo al llamar a ${modelName}:`, callErr);
-        lastErrorMsg = callErr.message;
-      }
-    }
-
-    if (!data) {
-      throw new Error(`Error en transcripción (${lastErrorMsg || "No hubo respuesta del modelo"}). Puedes completar los campos manualmente.`);
-    }
-
-    return data;
-  } catch (err) {
-    console.error("Error general en transcribePhysicalSheet:", err);
-    throw err;
-  }
+  return res.data;
 };
 
 // Helper para obtener el equipo real activo de Creaciones JJ (sin nombres de relleno)
