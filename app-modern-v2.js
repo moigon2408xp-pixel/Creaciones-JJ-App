@@ -10,7 +10,7 @@
 (function () {
   'use strict';
 
-  const V2_VERSION = '2.1.0';
+  const V2_VERSION = '2.3.0';
   const V2_CONFIG_KEY = 'jj_v2_config';
   const V2_FINANCE_KEY = 'jj_v2_finance_moves';
   const V2_LAST_SYNC_KEY = 'jj_v2_last_sync';
@@ -688,64 +688,18 @@
       throw new Error('Ingresa tu nombre de usuario y tu PIN personal.');
     }
 
-    const userRec = findMergedUser(cleanName);
-    if (userRec && userRec.active === false) {
-      throw new Error(`El perfil "${userRec.name}" se encuentra desactivado.`);
-    }
-
-    // 1. Si el usuario tiene PIN SHA-256 configurado en v2, verificar criptográficamente primero
-    if (userRec && userRec.pinHash) {
-      if (!verifyLocalPinHash(userRec, cleanPin)) {
-        throw new Error(`PIN incorrecto para ${userRec.name}. Verifica tu clave personal.`);
-      }
-
-      // Intentar obtener token en línea sin bloquear si está offline o si Code.gs aún es legacy
-      let cloudSession = null;
-      try {
-        const res = await api('profile_login', {
-          name: userRec.name,
-          pin: cleanPin,
-          pinHash: userRec.pinHash,
-          rawHash: hashRawPin(cleanPin)
-        }, 9000);
-        if (res && res.session) cloudSession = res.session;
-      } catch (e) {
-        // Verificación local SHA-256 ya pasó; continuar en sesión segura verificada
-      }
-
-      const token = cloudSession?.token || btoa(unescape(encodeURIComponent(`${userRec.name}:${Date.now()}`)));
-      return sanitizeSessionObj({
-        name: userRec.name,
-        nombre: userRec.name,
-        role: userRec.role,
-        rol: userRec.role,
-        roleGroup: userRec.roleGroup,
-        tipo: cloudSession?.tipo || userRec.role,
-        token,
-        authMethod: 'sha256'
-      });
-    }
-
-    // 2. Fallback 100% compatible con Google Sheets (usuarios existentes antes de migrar a SHA-256)
+    // Autenticación estricta en servidor (PBKDF2-SHA256 + token firmado HMAC-SHA256 + Rate Limiting 429)
     const res = await api('profile_login', { name: cleanName, pin: cleanPin });
-    if (!res || !res.session) {
+    if (!res || !res.session || !(res.session.authToken || res.session.token)) {
       throw new Error('Respuesta inválida del servidor al iniciar sesión.');
     }
 
-    const cleanSess = sanitizeSessionObj(res.session);
-    // Auto-registrar hash SHA-256 en el registro v2 (sin guardar nunca el PIN plano)
-    const cfg = getV2Config();
-    const key = normUserKey(cleanSess.name);
-    cfg.security.users[key] = {
-      name: cleanSess.name,
-      role: cleanSess.role,
-      roleGroup: cleanSess.roleGroup,
-      active: true,
-      pinHash: hashUserPin(cleanSess.name, cleanPin),
-      updatedAt: new Date().toISOString(),
-      updatedBy: cleanSess.name
-    };
-    saveV2Config(cfg, true);
+    const cleanSess = sanitizeSessionObj({
+      ...res.session,
+      token: res.session.authToken || res.session.token,
+      authToken: res.session.authToken || res.session.token,
+      authMethod: 'pbkdf2_hmac_v23'
+    });
     return cleanSess;
   }
 
@@ -958,10 +912,10 @@
 
       <form id="jj-v2-pin-form" class="form-grid" style="margin-top:12px;">
         <div style="background:var(--jj-v2-accent-soft); border-left:4px solid var(--jj-v2-accent); padding:10px 12px; border-radius:8px; font-size:12px; line-height:1.45;">
-          Tu PIN se almacena únicamente como huella <strong>SHA-256</strong>. Nunca se guarda ni muestra en texto plano.
+          Tu PIN se cifra en el servidor con <strong>PBKDF2-SHA256</strong> y salt aleatorio. Nunca se almacena en el navegador ni en texto plano.
         </div>
 
-        ${!isTargetOther && hasExistingHash ? `
+        ${!isTargetOther && !currentUserIsAdmin() ? `
           <div class="jj-v2-field">
             <label for="jj-cur-pin">PIN Actual</label>
             <input type="password" id="jj-cur-pin" inputmode="numeric" maxlength="8" placeholder="Confirma tu PIN actual" required />
@@ -1009,8 +963,8 @@
         }
       };
 
-      if (!isTargetOther && hasExistingHash && !verifyLocalPinHash(userRec, curPin)) {
-        return showErr('El PIN actual ingresado no es correcto.');
+      if (!isTargetOther && !currentUserIsAdmin() && !curPin) {
+        return showErr('Ingresa tu PIN actual para confirmar el cambio.');
       }
       if (!/^\d{4,8}$/.test(p1)) {
         return showErr('El PIN debe tener entre 4 y 8 dígitos numéricos.');
@@ -1022,42 +976,25 @@
       const btn = document.getElementById('jj-pin-save-btn');
       if (btn) {
         btn.disabled = true;
-        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Cifrando y guardando...';
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Cifrando en servidor (PBKDF2)...';
       }
 
-      const newSaltedHash = hashUserPin(userName, p1);
-      const newRawHash = hashRawPin(p1);
-
-      // 1. Guardar hash SHA-256 en config local y sincronizar config nube
-      const cfg = getV2Config();
-      const key = normUserKey(userName);
-      const prev = cfg.security.users[key] || {};
-      const roleGroup = prev.roleGroup || userRec?.roleGroup || 'produccion';
-      cfg.security.users[key] = {
-        name: userRec?.name || userName,
-        role: prev.role || userRec?.role || roleGroupToBackendRole(roleGroup),
-        roleGroup,
-        active: prev.active !== false,
-        pinHash: newSaltedHash,
-        updatedAt: new Date().toISOString(),
-        updatedBy: state.session?.name || userName
-      };
-      saveV2Config(cfg, true);
-
-      // 2. Actualizar también en Google Sheets (enviando hash SHA-256 para cero texto plano)
       try {
         await api('profile_change_pin', {
           user: userRec?.name || userName,
-          newPin: newRawHash,
-          pinHash: newSaltedHash,
-          isHashed: true
+          currentPin: curPin,
+          newPin: p1
         }, 12000);
       } catch (e) {
-        // Si está offline o falla Sheets temporalmente, el hash local ya quedó guardado y activo
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fas fa-key"></i> Guardar PIN Cifrado';
+        }
+        return showErr(e?.message || 'No se pudo actualizar el PIN en el servidor.');
       }
 
       closeModal();
-      modernShowToast(`PIN cifrado SHA-256 actualizado para ${userName}.`, 'ok');
+      modernShowToast(`PIN cifrado PBKDF2-SHA256 actualizado para ${userName}.`, 'ok');
       if (typeof render === 'function') render();
     });
   }
@@ -1128,35 +1065,21 @@
       if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creando...'; }
 
       const backendRole = roleGroupToBackendRole(roleGroup);
-      const saltedHash = hashUserPin(name, pin);
-      const rawHash = hashRawPin(pin);
-
-      const cfg = getV2Config();
-      const key = normUserKey(name);
-      cfg.security.users[key] = {
-        name,
-        role: backendRole,
-        roleGroup,
-        active: true,
-        pinHash: saltedHash,
-        updatedAt: new Date().toISOString(),
-        updatedBy: state.session?.name || 'Admin'
-      };
-      saveV2Config(cfg, true);
 
       try {
         await api('profile_create_user', {
           name,
           role: backendRole,
-          pin: rawHash,
-          pinHash: saltedHash
+          pin
         }, 12000);
       } catch (err) {
-        // Persistido en configuración v2 local aunque la red falle
+        if (errEl) { errEl.textContent = err?.message || 'Error al crear el usuario en el servidor.'; errEl.style.display = 'block'; }
+        if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-check"></i> Crear Perfil'; }
+        return;
       }
 
       closeModal();
-      modernShowToast(`Usuario "${name}" creado con PIN cifrado SHA-256.`, 'ok');
+      modernShowToast(`Usuario "${name}" creado con PIN cifrado PBKDF2-SHA256.`, 'ok');
       render();
       refresh(false);
     });
@@ -2739,20 +2662,18 @@
           <!-- IA Gemini OCR & Mantenimiento Gerencial -->
           <div class="jj-cfg-card">
             <div class="jj-cfg-card-head">
-              <h3><i class="fas fa-wand-magic-sparkles" style="color:var(--jj-v2-emerald);"></i> IA Gemini (OCR de Recibos)</h3>
+              <h3><i class="fas fa-wand-magic-sparkles" style="color:var(--jj-v2-emerald);"></i> IA Gemini (Proxy Seguro en Servidor)</h3>
             </div>
-            <div class="jj-v2-field">
-              <label for="settings-gemini-key">Clave API Google Gemini</label>
-              <div style="display:flex; gap:6px;">
-                <input type="password" id="settings-gemini-key" placeholder="AIzaSy..." value="${esc(window.getGeminiApiKey ? window.getGeminiApiKey() : '')}" />
-                <button type="button" class="jj-btn jj-btn--outline jj-btn--sm" onclick="const inp=document.getElementById('settings-gemini-key'); inp.type=inp.type==='password'?'text':'password';">
-                  <i class="fas fa-eye"></i>
-                </button>
+            <div style="font-size:12px; color:var(--jj-v2-text-soft); line-height:1.5; margin-bottom:10px;">
+              La clave <code>GEMINI_API_KEY</code> vive exclusivamente en <strong>Cloudflare Secrets</strong> y jamás se descarga ni guarda en el navegador.
+              <div style="margin-top:6px;">
+                Estado: <strong style="color:${state.data?.geminiConfigured ? 'var(--jj-v2-emerald)' : 'var(--jj-v2-amber)'};">
+                  ${state.data?.geminiConfigured ? 'Configurada en servidor (Proxy activo)' : 'Pendiente (wrangler secret put GEMINI_API_KEY)'}
+                </strong>
               </div>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button type="button" class="jj-btn jj-btn--emerald jj-btn--sm" onclick="window.saveGeminiKeyFromSettings()">Guardar Clave</button>
-              <button type="button" class="jj-btn jj-btn--outline jj-btn--sm" onclick="window.testGeminiConnection()">Probar Conexión</button>
+              <button type="button" class="jj-btn jj-btn--emerald jj-btn--sm" onclick="window.testGeminiConnection()">Probar Conexión IA</button>
             </div>
             <div id="gemini-test-result" style="font-size:12px;"></div>
           </div>
@@ -4125,7 +4046,23 @@
 
   // Arranque seguro al cargar el script
   function bootModernV2() {
-    // Limpiar cualquier PIN plano heredado de sesiones viejas
+    // Limpiar cualquier PIN plano, pinHash local o GEMINI_API_KEY heredados de versiones previas
+    try {
+      localStorage.removeItem('jj_gemini_api_key');
+      if (typeof store !== 'undefined') {
+        store.remove('jj_gemini_api_key');
+        store.remove('pp_gemini_api_key');
+      }
+      const cfg = getV2Config();
+      if (cfg?.security?.users) {
+        let stripped = false;
+        Object.values(cfg.security.users).forEach((u) => {
+          if (u && u.pinHash) { delete u.pinHash; stripped = true; }
+        });
+        if (stripped) localStorage.setItem(V2_CONFIG_KEY, JSON.stringify(cfg));
+      }
+    } catch (e) {}
+
     if (state?.session) {
       state.session = sanitizeSessionObj(state.session);
       store.set('pp_profile_session', state.session);
