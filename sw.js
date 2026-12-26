@@ -1,5 +1,5 @@
-// Service Worker — Creaciones JJ App Interna v2.1
-const CACHE_NAME = 'creaciones-jj-interna-v2.2-cf';
+// Service Worker — Creaciones JJ App Interna v2.3.0 (Security Hardened)
+const CACHE_NAME = 'creaciones-jj-interna-v2.3.0';
 const STATIC_ASSETS = [
   './',
   './index.html',
