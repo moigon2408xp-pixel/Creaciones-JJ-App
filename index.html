@@ -20,16 +20,18 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
   <meta name="theme-color" content="#0f172a"/>
   <meta name="description" content="Sistema de gestión de producción, finanzas multidivisa y equipo para Creaciones JJ – Ochoa & Risquez."/>
-  <link rel="manifest" href="./manifest.webmanifest?v=20261222_v21"/>
+  <link rel="manifest" href="./manifest.webmanifest?v=20261225_v230"/>
   <link rel="icon" type="image/png" href="./logo_creaciones_jj.png"/>
   <link rel="apple-touch-icon" href="./logo_creaciones_jj.png"/>
-  <!-- FontAwesome 6, SweetAlert2 v11, Inter & JetBrains Mono (Creaciones JJ v2.1) -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <!-- FontAwesome 6.5.1 (SRI), SweetAlert2 11.14.5 (SRI), Inter & JetBrains Mono (Creaciones JJ v2.3.0) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous" referrerpolicy="no-referrer"/>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.all.min.js" integrity="sha384-YB/DdIkloKoRpclWB8bNcYXWakt57USgtQPDzvnIDHYU0lasD5eWlXVo1S4ODukY" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <link rel="stylesheet" href="./styles.css?v=80"/>
-  <link rel="stylesheet" href="./styles-modern-v2.css?v=20261222_v21"/>
-  <title>Creaciones JJ – Gestión de Producción v2.1</title>
+  <link rel="stylesheet" href="./styles-modern-v2.css?v=20261225_v230"/>
+  <title>Creaciones JJ – Gestión de Producción v2.3.0</title>
   <!-- CSS crítico: oculta workspace ANTES de que corra cualquier JS -->
   <style>
     #workspace { display: none; }
@@ -86,7 +88,7 @@
           </svg>
         </div>
 
-        <span class="jj-login-version-pill"><i class="fas fa-shield-halved"></i> Gestión Interna v2.1 · SHA-256</span>
+        <span class="jj-login-version-pill"><i class="fas fa-shield-halved"></i> Gestión Interna v2.3.0 · Seguridad Endurecida</span>
 
         <div class="login-brand">
           <p class="login-brand-sub">Sistema de Producción</p>
@@ -356,15 +358,15 @@
   <div id="jj-lock-overlay" class="jj-lock-overlay" role="dialog" aria-modal="true" aria-label="Bloqueo de sesión"></div>
   <div id="toast" class="toast" role="status"></div>
 
-  <script src="./firebase-config.js"></script>
-  <script src="./app-registrar-fix.js?v=20261222_v22cf"></script>
-  <script src="./app-modern-v2.js?v=20261222_v22cf"></script>
+  <script src="./firebase-config.js?v=20261225_v230"></script>
+  <script src="./app-registrar-fix.js?v=20261225_v230"></script>
+  <script src="./app-modern-v2.js?v=20261225_v230"></script>
 
   <script>
     /* ---- PWA y Registro de Service Worker para PC / Móvil ---- */
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function() {
-        navigator.serviceWorker.register('./sw.js?v=20261222_v21').then(function(reg) {
+        navigator.serviceWorker.register('./sw.js?v=20261225_v230').then(function(reg) {
           console.log('SW Creaciones JJ registrado:', reg.scope);
         }).catch(function(err) {
           console.warn('Error al registrar SW:', err);
